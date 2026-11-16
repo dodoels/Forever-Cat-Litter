@@ -1,0 +1,282 @@
+-- Clearcasting (Omen of Clarity) alert.
+--
+-- The buff itself can't be read in combat, but its effect can: while it is up, an ability it makes
+-- free reports a cost of 0, and C_Spell.GetSpellPowerCost stays readable in combat (verified by
+-- Catnip with Shred, 2026-10-09). So the watched ability's cost turning 0 is the proc. Out of
+-- combat the aura is read directly as a cross-check. A refresh while it is already up can't be
+-- seen (the cost stays 0), so the timer shows the time since the first proc.
+--
+-- Shows: a pulsing glow around the bars, a large icon with a timer, a thin timer line on the main
+-- bar, an optional sound. Other modules read ns.Clearcast.active and listen to CLEARCAST_CHANGED.
+local ADDON, ns = ...
+
+local Omen = ns.NewModule("Clearcasting")
+local Style = ns.Style
+local S = ns.Spells
+local DURATION = S.CLEARCASTING_DURATION
+
+ns.Clearcast = { active = false, since = 0 }
+
+local watched -- the ability whose cost we watch
+local normalCost = {} -- [spellID] = its cost without Clearcasting, once seen
+
+---------------------------------------------------------------------------------------------------
+-- Frames
+---------------------------------------------------------------------------------------------------
+local glowHolder = CreateFrame("Frame", nil, ns.hud)
+glowHolder:SetFrameLevel(ns.hud:GetFrameLevel() + 8)
+glowHolder:Hide()
+local glow = Style.CreateGlow(glowHolder, 10)
+glow:Show()
+
+local iconFrame = CreateFrame("Frame", nil, ns.hud)
+iconFrame:SetFrameLevel(ns.hud:GetFrameLevel() + 9)
+iconFrame:Hide()
+Style.CreatePanel(iconFrame)
+local icon = iconFrame:CreateTexture(nil, "ARTWORK")
+local iconCooldown = CreateFrame("Cooldown", nil, iconFrame, "CooldownFrameTemplate")
+iconCooldown:SetDrawEdge(false)
+iconCooldown:SetReverse(true)
+local iconGlow = Style.CreateGlow(iconFrame, 8)
+iconGlow:Show()
+
+local timer = CreateFrame("StatusBar", nil, ns.hud)
+timer:SetFrameLevel(ns.hud:GetFrameLevel() + 7)
+timer:SetMinMaxValues(0, DURATION)
+timer:Hide()
+
+local flash = ns.hud:CreateTexture(nil, "OVERLAY", nil, 7)
+flash:SetTexture(ns.Media.WHITE)
+flash:SetBlendMode("ADD")
+flash:SetAllPoints(ns.hud)
+flash:Hide()
+
+-- One OnUpdate drives the pulse, the timer line and the flash. All plain numbers (our own clock).
+local driver = CreateFrame("Frame")
+driver:Hide()
+local flashUntil = 0
+driver:SetScript("OnUpdate", function()
+    local now = GetTime()
+    local elapsed = now - ns.Clearcast.since
+    local cfg = ns.db.omen
+    if cfg.glow then
+        local pulse = 0.55 + 0.45 * math.sin(now * 6)
+        glowHolder:SetAlpha(pulse)
+    end
+    if cfg.timer then
+        timer:SetValue(math.max(0, DURATION - elapsed))
+    end
+    if now < flashUntil then
+        flash:SetAlpha((flashUntil - now) / 0.35 * 0.6)
+    elseif flash:IsShown() then
+        flash:Hide()
+    end
+end)
+
+---------------------------------------------------------------------------------------------------
+-- State
+---------------------------------------------------------------------------------------------------
+local endTimer
+
+local function Show(isNew)
+    local cfg = ns.db.omen
+    glowHolder:SetShown(cfg.glow)
+    iconFrame:SetShown(cfg.icon)
+    timer:SetShown(cfg.timer and ns.db.primary.enabled)
+    if cfg.icon then
+        iconCooldown:SetCooldown(ns.Clearcast.since, DURATION)
+    end
+    driver:Show()
+    if isNew then
+        if cfg.flash then
+            flashUntil = GetTime() + 0.35
+            flash:SetAlpha(0.6)
+            flash:Show()
+        end
+        if cfg.sound and cfg.sound ~= "none" then
+            ns.Media.PlaySound(cfg.sound)
+        end
+    end
+end
+
+local function HideAll()
+    glowHolder:Hide()
+    iconFrame:Hide()
+    timer:Hide()
+    flash:Hide()
+    driver:Hide()
+end
+
+local function Set(active, isNew)
+    local state = ns.Clearcast
+    if active == state.active then
+        return
+    end
+    state.active = active
+    if endTimer then
+        endTimer:Cancel()
+        endTimer = nil
+    end
+    if active then
+        state.since = GetTime()
+        if ns.db.omen.enabled then
+            Show(isNew)
+        end
+        -- Safety net: if the buff's end is never seen, stop at its full duration.
+        endTimer = C_Timer.NewTimer(DURATION + 0.5, function()
+            endTimer = nil
+            Set(false)
+        end)
+    else
+        HideAll()
+    end
+    ns.Fire("CLEARCAST_CHANGED", active)
+end
+
+-- true / false, or nil when it can't be told right now.
+local function ReadFromCost()
+    if not watched then
+        return nil
+    end
+    local cost = S.Cost(watched)
+    if cost == nil then
+        return nil
+    end
+    if cost > 0 then
+        normalCost[watched] = cost
+        return false
+    end
+    -- A cost of 0 only means Clearcasting if the ability normally costs something.
+    if normalCost[watched] then
+        return true
+    end
+    return nil
+end
+
+local function ReadFromAura()
+    if ns.Restricted() or not (C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID) then
+        return nil
+    end
+    local ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, S.CLEARCASTING)
+    if not ok then
+        return nil
+    end
+    return aura ~= nil
+end
+
+local function Check(isEvent)
+    if ns.Forms.IsPreview() then
+        return
+    end
+    local active = ReadFromCost()
+    if active == nil then
+        active = ReadFromAura()
+    end
+    if active == nil then
+        return
+    end
+    Set(active, isEvent)
+end
+
+local function PickWatched()
+    local list = S.CLEARCAST_WATCH[ns.Forms.real] or S.CLEARCAST_WATCH.caster
+    local spell = S.FirstKnown(list)
+    watched = spell
+    -- Learn every candidate's normal cost while Clearcasting isn't up, so a form change in
+    -- combat still has a baseline to compare against.
+    for _, candidates in pairs(S.CLEARCAST_WATCH) do
+        for _, id in ipairs(candidates) do
+            local known = S.Known(id)
+            local cost = known and S.Cost(known)
+            if cost and cost > 0 then
+                normalCost[known] = cost
+            end
+        end
+    end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Preview (options window)
+---------------------------------------------------------------------------------------------------
+function Omen:SetPreview(on)
+    if on then
+        ns.Clearcast.active = false
+        Set(true, false)
+    else
+        Set(false)
+        Check(false)
+    end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Layout and look
+---------------------------------------------------------------------------------------------------
+-- Layout.lua passes the bar group's extent so the glow wraps every bar.
+function Omen:Place(top, bottom)
+    local half = ns.db.hud.width / 2
+    glowHolder:ClearAllPoints()
+    glowHolder:SetPoint("TOPLEFT", ns.hud, "CENTER", -half, top)
+    glowHolder:SetPoint("BOTTOMRIGHT", ns.hud, "CENTER", half, bottom)
+end
+
+function Omen:Refresh()
+    local db = ns.db
+    local cfg = db.omen
+    local r, g, b = Style.Color(cfg.glowColor)
+    glow:SetVertexColor(r, g, b, 1)
+    iconGlow:SetVertexColor(r, g, b, 0.9)
+    flash:SetVertexColor(r, g, b, 1)
+
+    iconFrame:SetSize(cfg.iconSize, cfg.iconSize)
+    iconFrame:ClearAllPoints()
+    iconFrame:SetPoint("CENTER", ns.hud, "CENTER", cfg.iconX, cfg.iconY)
+    local inset = Style.ApplyPanel(iconFrame)
+    Style.Inset(icon, iconFrame, inset)
+    Style.Inset(iconCooldown, iconFrame, inset)
+    icon:SetTexture(S.Icon(S.CLEARCASTING) or "Interface\\Icons\\Spell_Shadow_ManaBurn")
+    Style.CropIcon(icon)
+
+    -- Timer line: a thin strip along the top edge of the main bar.
+    local primary = ns.modules.ResourceBars.primary
+    local thickness = math.max(Style.Pixel(ns.hud) * 2, 2)
+    timer:ClearAllPoints()
+    timer:SetPoint("BOTTOMLEFT", primary, "TOPLEFT", 0, 0)
+    timer:SetPoint("BOTTOMRIGHT", primary, "TOPRIGHT", 0, 0)
+    timer:SetHeight(thickness)
+    timer:SetStatusBarTexture(ns.Media.WHITE)
+    timer:SetStatusBarColor(r, g, b, 1)
+
+    if ns.Clearcast.active and cfg.enabled then
+        Show(false)
+    else
+        HideAll()
+        if ns.Clearcast.active then
+            driver:Hide()
+        end
+    end
+end
+
+function Omen:OnEnable()
+    PickWatched()
+    ns.OnUnit("UNIT_AURA", function()
+        Check(true)
+    end)
+    ns.On("SPELLS_CHANGED", function()
+        PickWatched()
+        Check(false)
+    end)
+    ns.On("PLAYER_ENTERING_WORLD", function()
+        PickWatched()
+        Check(false)
+    end)
+    ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", function()
+        -- The cast that spends Clearcasting: look again once the aura update has landed.
+        C_Timer.After(0.1, function()
+            Check(false)
+        end)
+    end)
+    ns.Listen("FORM_CHANGED", function()
+        PickWatched()
+        Check(false)
+    end)
+end

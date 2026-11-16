@@ -1,0 +1,262 @@
+-- Themes (the look: colours, textures, fonts, borders) and layouts (the geometry: sizes, order,
+-- which side things sit on). Both are plain override tables copied over the active profile when
+-- picked, so every value stays individually editable afterwards. A profile that has been edited
+-- after picking keeps its theme/layout name, shown as "(customised)" in the options.
+local ADDON, ns = ...
+
+ns.THEMES = {
+    {
+        key = "feral",
+        name = "Feral",
+        desc = "Black borders, red combo points and a warm energy bar.",
+        apply = {
+            style = {
+                barTexture = "smooth", font = "default", fontSize = 12, fontOutline = "OUTLINE",
+                borderSize = 1, borderColor = { 0, 0, 0, 1 }, backdropColor = { 0.06, 0.05, 0.05, 0.8 },
+                iconZoom = 0.08, shadow = false,
+            },
+            colors = {
+                mana = { 0.22, 0.48, 0.95, 1 }, energy = { 1, 0.76, 0.16, 1 }, rage = { 0.86, 0.14, 0.12, 1 },
+                combo = { 0.92, 0.12, 0.1, 1 }, comboLast = { 1, 0.5, 0.08, 1 },
+                backgroundEnergy = { 0.95, 0.55, 0.1, 1 }, text = { 1, 1, 1, 1 },
+                accent = { 1, 0.49, 0.04, 1 },
+            },
+            combo = { shape = "square" },
+            omen = { glowColor = { 1, 0.85, 0.3, 1 } },
+        },
+    },
+    {
+        key = "ellesmere",
+        name = "Ellesmere",
+        desc = "Flat and dark with a mint accent, to sit next to EllesmereUI.",
+        apply = {
+            style = {
+                barTexture = "flat", font = "default", fontSize = 12, fontOutline = "OUTLINE",
+                borderSize = 1, borderColor = { 0, 0, 0, 1 }, backdropColor = { 0.03, 0.045, 0.05, 0.85 },
+                iconZoom = 0.1, shadow = false,
+            },
+            colors = {
+                mana = { 0.2, 0.55, 0.95, 1 }, energy = { 0.98, 0.83, 0.25, 1 }, rage = { 0.82, 0.2, 0.2, 1 },
+                combo = { 0.047, 0.824, 0.624, 1 }, comboLast = { 0.047, 0.824, 0.624, 1 },
+                backgroundEnergy = { 0.98, 0.83, 0.25, 0.85 }, text = { 1, 1, 1, 1 },
+                accent = { 0.047, 0.824, 0.624, 1 },
+            },
+            combo = { shape = "square" },
+            omen = { glowColor = { 0.047, 0.824, 0.624, 1 } },
+        },
+    },
+    {
+        key = "blizzard",
+        name = "Blizzard",
+        desc = "The stock bar texture and power colours.",
+        apply = {
+            style = {
+                barTexture = "blizzard", font = "friz", fontSize = 12, fontOutline = "OUTLINE",
+                borderSize = 1, borderColor = { 0.25, 0.25, 0.25, 1 }, backdropColor = { 0, 0, 0, 0.6 },
+                iconZoom = 0.04, shadow = true,
+            },
+            colors = {
+                mana = { 0, 0.44, 0.87, 1 }, energy = { 1, 1, 0, 1 }, rage = { 1, 0, 0, 1 },
+                combo = { 1, 0.82, 0, 1 }, comboLast = { 1, 0.3, 0.1, 1 },
+                backgroundEnergy = { 1, 1, 0, 0.8 }, text = { 1, 1, 1, 1 },
+                accent = { 1, 0.82, 0, 1 },
+            },
+            combo = { shape = "circle" },
+            omen = { glowColor = { 0.4, 0.8, 1, 1 } },
+        },
+    },
+    {
+        key = "midnight",
+        name = "Midnight",
+        desc = "Glassy bars in cool blues and violets.",
+        apply = {
+            style = {
+                barTexture = "glass", font = "inter", fontSize = 12, fontOutline = "OUTLINE",
+                borderSize = 1, borderColor = { 0.08, 0.07, 0.16, 1 }, backdropColor = { 0.04, 0.03, 0.1, 0.8 },
+                iconZoom = 0.08, shadow = true,
+            },
+            colors = {
+                mana = { 0.3, 0.45, 1, 1 }, energy = { 1, 0.86, 0.4, 1 }, rage = { 0.9, 0.25, 0.4, 1 },
+                combo = { 0.7, 0.45, 1, 1 }, comboLast = { 1, 0.5, 0.9, 1 },
+                backgroundEnergy = { 1, 0.86, 0.4, 0.85 }, text = { 0.95, 0.95, 1, 1 },
+                accent = { 0.62, 0.45, 1, 1 },
+            },
+            combo = { shape = "smooth" },
+            omen = { glowColor = { 0.55, 0.75, 1, 1 } },
+        },
+    },
+    {
+        key = "kitten",
+        name = "Kitten",
+        desc = "Soft pastel colours with paw-print combo points.",
+        apply = {
+            style = {
+                barTexture = "gloss", font = "default", fontSize = 12, fontOutline = "OUTLINE",
+                borderSize = 1, borderColor = { 0.16, 0.1, 0.14, 1 }, backdropColor = { 0.12, 0.08, 0.1, 0.75 },
+                iconZoom = 0.08, shadow = false,
+            },
+            colors = {
+                mana = { 0.45, 0.72, 1, 1 }, energy = { 1, 0.8, 0.45, 1 }, rage = { 1, 0.45, 0.5, 1 },
+                combo = { 0.45, 0.78, 1, 1 }, comboLast = { 1, 0.55, 0.6, 1 },
+                backgroundEnergy = { 1, 0.8, 0.45, 0.85 }, text = { 1, 1, 1, 1 },
+                accent = { 1, 0.6, 0.7, 1 },
+            },
+            combo = { shape = "paw" },
+            omen = { glowColor = { 1, 0.75, 0.85, 1 } },
+        },
+    },
+    {
+        key = "mono",
+        name = "Mono",
+        desc = "Minimal: thin flat bars, white on black.",
+        apply = {
+            style = {
+                barTexture = "flat", font = "fira", fontSize = 11, fontOutline = "OUTLINE",
+                borderSize = 1, borderColor = { 0, 0, 0, 1 }, backdropColor = { 0, 0, 0, 0.55 },
+                iconZoom = 0.1, shadow = false,
+            },
+            colors = {
+                mana = { 0.5, 0.7, 1, 1 }, energy = { 0.95, 0.95, 0.95, 1 }, rage = { 0.95, 0.4, 0.4, 1 },
+                combo = { 0.95, 0.95, 0.95, 1 }, comboLast = { 1, 0.8, 0.2, 1 },
+                backgroundEnergy = { 0.8, 0.8, 0.8, 0.8 }, text = { 1, 1, 1, 1 },
+                accent = { 0.9, 0.9, 0.9, 1 },
+            },
+            combo = { shape = "square" },
+            omen = { glowColor = { 1, 1, 1, 1 } },
+        },
+    },
+}
+
+-- Block keys: cdTop, combo, primary, mana, energy, cdBottom. `order` runs top to bottom; the
+-- primary bar is the fixed point (its centre is the HUD's saved position), so blocks that come
+-- and go with the form never move it.
+ns.LAYOUTS = {
+    {
+        key = "classic",
+        name = "Classic",
+        desc = "Combo points above the bar, mana below, cooldowns top and bottom.",
+        apply = {
+            hud = { width = 240, gap = 2, order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" } },
+            primary = { height = 18, text = "value" },
+            mana = { height = 6, text = "none" },
+            energy = { height = 6, text = "none", mode = "bar" },
+            combo = { height = 9, gap = 2 },
+            shift = { side = "RIGHT", size = 0 },
+            cdTop = { size = 36, gap = 2, perRow = 6 },
+            cdBottom = { size = 28, gap = 2, perRow = 8 },
+        },
+    },
+    {
+        key = "compact",
+        name = "Compact",
+        desc = "Narrow and thin for small screens or a busy centre.",
+        apply = {
+            hud = { width = 190, gap = 1, order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" } },
+            primary = { height = 12, text = "value" },
+            mana = { height = 4, text = "none" },
+            energy = { height = 4, text = "none", mode = "bar" },
+            combo = { height = 6, gap = 1 },
+            shift = { side = "RIGHT", size = 0 },
+            cdTop = { size = 28, gap = 1, perRow = 6 },
+            cdBottom = { size = 22, gap = 1, perRow = 8 },
+        },
+    },
+    {
+        key = "wide",
+        name = "Wide",
+        desc = "A long bar for ultrawide screens, with large cooldown icons.",
+        apply = {
+            hud = { width = 340, gap = 3, order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" } },
+            primary = { height = 22, text = "value" },
+            mana = { height = 8, text = "percent" },
+            energy = { height = 8, text = "none", mode = "bar" },
+            combo = { height = 12, gap = 3 },
+            shift = { side = "RIGHT", size = 0 },
+            cdTop = { size = 42, gap = 3, perRow = 8 },
+            cdBottom = { size = 32, gap = 3, perRow = 10 },
+        },
+    },
+    {
+        key = "stacked",
+        name = "Stacked",
+        desc = "Bar on top, combo points under it, every cooldown below.",
+        apply = {
+            hud = { width = 240, gap = 2, order = { "hints", "primary", "combo", "mana", "energy", "cdTop", "cdBottom" } },
+            primary = { height = 18, text = "value" },
+            mana = { height = 6, text = "none" },
+            energy = { height = 6, text = "none", mode = "bar" },
+            combo = { height = 9, gap = 2 },
+            shift = { side = "LEFT", size = 0 },
+            cdTop = { size = 34, gap = 2, perRow = 7 },
+            cdBottom = { size = 26, gap = 2, perRow = 9 },
+        },
+    },
+    {
+        key = "underlay",
+        name = "Underlay",
+        desc = "Background energy drawn behind the main bar instead of on its own line.",
+        apply = {
+            hud = { width = 240, gap = 2, order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" } },
+            primary = { height = 20, text = "value" },
+            mana = { height = 6, text = "none" },
+            energy = { height = 6, text = "none", mode = "underlay" },
+            combo = { height = 9, gap = 2 },
+            shift = { side = "RIGHT", size = 0 },
+            cdTop = { size = 36, gap = 2, perRow = 6 },
+            cdBottom = { size = 28, gap = 2, perRow = 8 },
+        },
+    },
+}
+
+local function Find(list, key)
+    for _, entry in ipairs(list) do
+        if entry.key == key then
+            return entry
+        end
+    end
+    return nil
+end
+
+function ns.FindTheme(key)
+    return Find(ns.THEMES, key)
+end
+
+function ns.FindLayout(key)
+    return Find(ns.LAYOUTS, key)
+end
+
+-- Copies `overrides` over `target`, replacing leaves and arrays, descending into maps.
+local function Overwrite(target, overrides)
+    for key, value in pairs(overrides) do
+        if type(value) == "table" and value[1] == nil and type(target[key]) == "table" then
+            Overwrite(target[key], value)
+        else
+            target[key] = ns.DeepCopy(value)
+        end
+    end
+end
+ns.Overwrite = Overwrite
+
+function ns.ApplyTheme(key)
+    local theme = ns.FindTheme(key)
+    if not theme or not ns.db then
+        return false
+    end
+    Overwrite(ns.db, theme.apply)
+    ns.db.theme = key
+    ns.db.themeEdited = false
+    ns.RefreshAll()
+    return true
+end
+
+function ns.ApplyLayout(key)
+    local layout = ns.FindLayout(key)
+    if not layout or not ns.db then
+        return false
+    end
+    Overwrite(ns.db, layout.apply)
+    ns.db.layout = key
+    ns.db.layoutEdited = false
+    ns.RefreshAll()
+    return true
+end

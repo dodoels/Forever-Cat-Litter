@@ -1,0 +1,222 @@
+-- Druid spell data for WoW Forever. IDs come from the wowsims Forever database
+-- (sim/druid/spell_data_auto_gen.go, build 1.60.x); names are always read from the client, so
+-- nothing here is language dependent. See docs/game-data.md for the source of each fact.
+local ADDON, ns = ...
+
+local S = {}
+ns.Spells = S
+
+-- Shapeshift forms. `kind` is what the HUD cares about.
+S.FORMS = {
+    { key = "cat", spell = 768, kind = "cat" },
+    { key = "bear", spell = 5487, kind = "bear" },
+    { key = "direbear", spell = 9634, kind = "bear" },
+    { key = "moonkin", spell = 24858, kind = "moonkin" },
+    { key = "travel", spell = 783, kind = "travel" },
+    { key = "aquatic", spell = 1066, kind = "travel" },
+}
+
+S.CAT_FORM = 768
+S.BEAR_FORM = 5487
+S.DIRE_BEAR_FORM = 9634
+S.MOONKIN_FORM = 24858
+S.TRAVEL_FORM = 783
+S.AQUATIC_FORM = 1066
+
+-- Shifting Power: Feral talent, Cat Form only, 8 s cooldown, restores 40 energy, costs 55% of base
+-- mana (the same share as a shapeshift). Unusable at full energy (hotfix of 2026-10-08).
+S.SHIFTING_POWER = 1322605
+
+-- Clearcasting (Omen of Clarity's proc): 15 s, one charge.
+S.CLEARCASTING = 16870
+S.CLEARCASTING_DURATION = 15
+S.OMEN_OF_CLARITY = 16864
+
+-- The Classic global cooldown spell; retail's 61304 doesn't exist on Forever.
+S.GCD = 29515
+
+-- Abilities Clearcasting makes free, by form. The first known one is watched: its cost reads 0
+-- while Clearcasting is up, in combat too (see docs/api-notes.md, "Clearcasting through cost").
+S.CLEARCAST_WATCH = {
+    cat = { 5221, 1082, 1822 }, -- Shred, Claw, Rake
+    bear = { 6807, 779 }, -- Maul, Swipe
+    caster = { 5176, 8921, 5185 }, -- Wrath, Moonfire, Healing Touch
+}
+S.CLEARCAST_WATCH.moonkin = S.CLEARCAST_WATCH.caster
+S.CLEARCAST_WATCH.travel = S.CLEARCAST_WATCH.caster
+
+-- Cooldown catalogue: what the cooldown rows offer when the native Cooldown Manager can't be read,
+-- and what the "add a cooldown" list in the options shows. `id` is rank 1 (or the only rank); the
+-- known rank is resolved by name at run time. `row` is the default row; `forms` marks where the
+-- ability is usable ("any" when it isn't tied to a form).
+S.COOLDOWNS = {
+    -- Cat
+    { id = 1322605, row = "top", forms = "cat" }, -- Shifting Power
+    { id = 5217, row = "top", forms = "cat" }, -- Tiger's Fury
+    { id = 417141, row = "top", forms = "cat" }, -- Berserk
+    { id = 407995, row = "top", forms = "cat" }, -- Primal Bite
+    { id = 1850, row = "bottom", forms = "cat" }, -- Dash
+    { id = 5215, row = "bottom", forms = "cat" }, -- Prowl
+    { id = 8998, row = "bottom", forms = "cat" }, -- Cower
+    -- Bear
+    { id = 5229, row = "top", forms = "bear" }, -- Enrage
+    { id = 6795, row = "top", forms = "bear" }, -- Growl
+    { id = 5211, row = "top", forms = "bear" }, -- Bash
+    { id = 22842, row = "top", forms = "bear" }, -- Frenzied Regeneration
+    { id = 5209, row = "bottom", forms = "bear" }, -- Challenging Roar
+    { id = 408024, row = "bottom", forms = "feral" }, -- Survival Instincts
+    -- Cat and Bear
+    { id = 1238122, row = "top", forms = "feral" }, -- Feral Charge
+    { id = 16857, row = "bottom", forms = "feral" }, -- Faerie Fire (Feral)
+    -- Any form / caster
+    { id = 22812, row = "top", forms = "any" }, -- Barkskin
+    { id = 29166, row = "bottom", forms = "caster" }, -- Innervate
+    { id = 17116, row = "bottom", forms = "caster" }, -- Nature's Swiftness
+    { id = 18562, row = "bottom", forms = "caster" }, -- Swiftmend
+    { id = 16689, row = "bottom", forms = "caster" }, -- Nature's Grasp
+    { id = 20484, row = "bottom", forms = "caster" }, -- Rebirth
+    { id = 740, row = "bottom", forms = "caster" }, -- Tranquility
+    { id = 16914, row = "bottom", forms = "caster" }, -- Hurricane
+    { id = 408120, row = "bottom", forms = "caster" }, -- Wild Growth
+    { id = 417157, row = "top", forms = "caster" }, -- Starsurge
+    { id = 20580, row = "bottom", forms = "any" }, -- Shadowmeld
+}
+
+local catalogueByID = {}
+for _, entry in ipairs(S.COOLDOWNS) do
+    catalogueByID[entry.id] = entry
+end
+
+function S.CatalogueEntry(spellID)
+    return catalogueByID[spellID]
+end
+
+---------------------------------------------------------------------------------------------------
+-- Lookups. All guarded: a missing API or a secret result reads as "unknown", never an error.
+---------------------------------------------------------------------------------------------------
+local function IsSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
+function S.Name(spellID)
+    if not spellID then
+        return nil
+    end
+    local name
+    if C_Spell and C_Spell.GetSpellName then
+        local ok, result = pcall(C_Spell.GetSpellName, spellID)
+        if ok then
+            name = result
+        end
+    elseif GetSpellInfo then
+        name = GetSpellInfo(spellID)
+    end
+    if name == nil or IsSecret(name) then
+        return nil
+    end
+    return name
+end
+
+function S.Icon(spellID)
+    if not spellID then
+        return nil
+    end
+    local icon
+    if C_Spell and C_Spell.GetSpellTexture then
+        local ok, result = pcall(C_Spell.GetSpellTexture, spellID)
+        if ok then
+            icon = result
+        end
+    elseif GetSpellTexture then
+        icon = GetSpellTexture(spellID)
+    end
+    if icon == nil or IsSecret(icon) then
+        return nil
+    end
+    return icon
+end
+
+local function PlayerHas(spellID)
+    if IsPlayerSpell then
+        local ok, known = pcall(IsPlayerSpell, spellID)
+        if ok and not IsSecret(known) and known then
+            return true
+        end
+    end
+    if IsSpellKnown then
+        local ok, known = pcall(IsSpellKnown, spellID)
+        if ok and not IsSecret(known) and known then
+            return true
+        end
+    end
+    if C_SpellBook and C_SpellBook.IsSpellKnown then
+        local ok, known = pcall(C_SpellBook.IsSpellKnown, spellID)
+        if ok and not IsSecret(known) and known then
+            return true
+        end
+    end
+    return false
+end
+S.PlayerHas = PlayerHas
+
+-- The rank of spellID's spell the player actually knows, or nil. Forever keeps Classic's ranks,
+-- each with its own ID; looking the name up returns the highest known one.
+function S.Known(spellID)
+    if not spellID then
+        return nil
+    end
+    if PlayerHas(spellID) then
+        -- Rank 1 is known, but a higher rank may be too: prefer the name lookup below.
+        local name = S.Name(spellID)
+        if name and C_Spell and C_Spell.GetSpellInfo then
+            local ok, info = pcall(C_Spell.GetSpellInfo, name)
+            if ok and type(info) == "table" and info.spellID and not IsSecret(info.spellID)
+                and PlayerHas(info.spellID) then
+                return info.spellID
+            end
+        end
+        return spellID
+    end
+    local name = S.Name(spellID)
+    if name and C_Spell and C_Spell.GetSpellInfo then
+        local ok, info = pcall(C_Spell.GetSpellInfo, name)
+        if ok and type(info) == "table" and info.spellID and not IsSecret(info.spellID)
+            and PlayerHas(info.spellID) then
+            return info.spellID
+        end
+    end
+    return nil
+end
+
+-- First known spell of a list of IDs.
+function S.FirstKnown(list)
+    for _, spellID in ipairs(list) do
+        local known = S.Known(spellID)
+        if known then
+            return known
+        end
+    end
+    return nil
+end
+
+-- Cost of a spell in one power type, as a plain number; nil when unknown or secret.
+function S.Cost(spellID, powerType)
+    if not (spellID and C_Spell and C_Spell.GetSpellPowerCost) then
+        return nil
+    end
+    local ok, costs = pcall(C_Spell.GetSpellPowerCost, spellID)
+    if not ok or type(costs) ~= "table" or IsSecret(costs) then
+        return nil
+    end
+    for _, entry in ipairs(costs) do
+        if type(entry) == "table" then
+            local entryType, cost = entry.type, entry.cost
+            if not IsSecret(entryType) and not IsSecret(cost) and type(cost) == "number" then
+                if powerType == nil or entryType == powerType then
+                    return cost
+                end
+            end
+        end
+    end
+    return nil
+end

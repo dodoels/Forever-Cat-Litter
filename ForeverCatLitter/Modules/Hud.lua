@@ -1,0 +1,88 @@
+-- The HUD root. Its rectangle is the main bar's: every other block is placed around it by
+-- Layout.lua, so blocks that come and go with the form never move the bar. Owns position, scale,
+-- strata and the show/fade rules.
+local ADDON, ns = ...
+
+local Hud = ns.NewModule("Hud")
+
+local root = CreateFrame("Frame", "ForeverCatLitterHUD", UIParent)
+root:SetSize(240, 18)
+root:SetPoint("CENTER", UIParent, "CENTER", 0, -170)
+root:SetClampedToScreen(true)
+root:Hide()
+ns.hud = root
+
+ns.blocks = {} -- key -> { frame = Frame, Height = function() return number end }
+
+function ns.RegisterBlock(key, frame, heightFn, widthFn)
+    ns.blocks[key] = { frame = frame, Height = heightFn, Width = widthFn }
+end
+
+local function ShouldShow()
+    local db = ns.db
+    if not ns.isDruid or not db.enabled then
+        return false
+    end
+    if ns.unlocked or ns.Forms.IsPreview() then
+        return true
+    end
+    if db.hud.hideMounted and IsMounted and IsMounted() then
+        return false
+    end
+    local mode = db.hud.visibility
+    if mode == "always" then
+        return true
+    end
+    local combat = ns.InCombat()
+    local target = UnitExists and UnitExists("target") and true or false
+    if mode == "combat" then
+        return combat
+    elseif mode == "target" then
+        return target
+    elseif mode == "combat_or_target" then
+        return combat or target
+    end
+    return true
+end
+
+local function UpdateVisibility()
+    if not ns.ready then
+        return
+    end
+    local show = ShouldShow()
+    root:SetShown(show)
+    if show then
+        local db = ns.db.hud
+        local alpha = ns.InCombat() and db.alphaCombat or db.alphaIdle
+        if ns.unlocked or ns.Forms.IsPreview() then
+            alpha = 1
+        end
+        root:SetAlpha(alpha)
+    end
+end
+Hud.UpdateVisibility = UpdateVisibility
+
+function Hud:ApplyPosition()
+    local db = ns.db.hud
+    root:ClearAllPoints()
+    root:SetPoint(db.point or "CENTER", UIParent, db.point or "CENTER", db.x or 0, db.y or 0)
+end
+
+function Hud:Refresh()
+    local db = ns.db
+    root:SetScale(ns.Clamp(db.hud.scale or 1, 0.4, 3))
+    root:SetFrameStrata(db.hud.strata or "MEDIUM")
+    root:SetSize(db.hud.width, math.max(1, db.primary.height))
+    self:ApplyPosition()
+    UpdateVisibility()
+end
+
+function Hud:OnEnable()
+    for _, event in ipairs({
+        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED",
+        "PLAYER_ENTERING_WORLD", "PLAYER_MOUNT_DISPLAY_CHANGED",
+    }) do
+        ns.On(event, UpdateVisibility)
+    end
+    ns.Listen("FORM_CHANGED", UpdateVisibility)
+end

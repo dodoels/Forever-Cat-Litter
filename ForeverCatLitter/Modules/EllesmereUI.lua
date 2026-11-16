@@ -1,0 +1,189 @@
+-- EllesmereUI integration. Everything here is optional and guarded: without EllesmereUI the
+-- addon is fully standalone. Only EllesmereUI's documented surfaces are used (PLUGINS_API.md,
+-- the unlock-mode registration and GetAccentColor); nothing of theirs is hooked or replaced, and
+-- no `_`-prefixed field is read.
+--
+--   accent  the options window and the mover take EllesmereUI's accent colour
+--   plugin  a "Cat Litter" section in EllesmereUI's options with the main switches
+--   unlock  the HUD is a movable element in EllesmereUI's unlock mode
+--   CDM     if EllesmereUI's Cooldown Manager is loaded it owns Blizzard's viewers; NativeCDM.lua
+--           then leaves them alone (see Native.EllesmereOwnsViewers)
+local ADDON, ns = ...
+
+local Integration = ns.NewModule("EllesmereUI")
+local E = {}
+ns.Ellesmere = E
+
+local function EUI()
+    return rawget(_G, "EllesmereUI")
+end
+
+function E.Loaded()
+    return type(EUI()) == "table"
+end
+
+function E.ModuleLoaded(folder)
+    if C_AddOns and C_AddOns.IsAddOnLoaded then
+        local ok, loaded = pcall(C_AddOns.IsAddOnLoaded, folder)
+        return ok and loaded and true or false
+    end
+    return false
+end
+
+-- Accent colour for our own UI: EllesmereUI's when present and wanted, else the profile's.
+function ns.AccentColor()
+    local eui = EUI()
+    if eui and ns.db and ns.db.ellesmere.accent and type(eui.GetAccentColor) == "function" then
+        local ok, r, g, b = pcall(eui.GetAccentColor)
+        if ok and type(r) == "number" and type(g) == "number" and type(b) == "number" then
+            return r, g, b
+        end
+    end
+    local c = ns.db and ns.db.colors.accent or { 1, 0.49, 0.04 }
+    return c[1], c[2], c[3]
+end
+
+local unlockRegistered = false
+
+-- While registered with EllesmereUI's unlock mode, positions are moved there, not by our handle.
+function E.OwnsPosition()
+    local eui = EUI()
+    if not (unlockRegistered and eui and type(eui.IsUnlockModeActive) == "function") then
+        return false
+    end
+    local ok, active = pcall(eui.IsUnlockModeActive, eui)
+    return ok and active and true or false
+end
+
+local function RegisterUnlock()
+    local eui = EUI()
+    if unlockRegistered or not eui or not ns.db.ellesmere.unlock then
+        return
+    end
+    if type(eui.RegisterUnlockElements) ~= "function" or type(eui.MakeUnlockElement) ~= "function" then
+        return
+    end
+    local L = ns.L
+    local ok, element = pcall(eui.MakeUnlockElement, {
+        key = "ForeverCatLitter_HUD",
+        label = L["Cat Litter HUD"],
+        group = "Forever Cat Litter",
+        order = 1,
+        noResize = true,
+        getFrame = function()
+            return ns.hud
+        end,
+        getSize = function()
+            return ns.hud:GetWidth(), ns.hud:GetHeight()
+        end,
+        savePos = function(_, point, relPoint, x, y)
+            local db = ns.db.hud
+            db.point = point or "CENTER"
+            db.x, db.y = x or 0, y or 0
+        end,
+        loadPos = function()
+            local db = ns.db.hud
+            return { point = db.point or "CENTER", relPoint = db.point or "CENTER", x = db.x or 0, y = db.y or 0 }
+        end,
+        clearPos = function()
+            local db = ns.db.hud
+            db.point, db.x, db.y = "CENTER", ns.DEFAULTS.hud.x, ns.DEFAULTS.hud.y
+        end,
+        applyPos = function()
+            ns.modules.Hud:ApplyPosition()
+        end,
+    })
+    if ok and element then
+        local okRegister = pcall(eui.RegisterUnlockElements, eui, { element }, ADDON)
+        unlockRegistered = okRegister and true or false
+    end
+end
+
+local pluginRegistered = false
+
+local function RegisterPlugin()
+    local eui = EUI()
+    if pluginRegistered or not eui or not ns.db.ellesmere.plugin or type(eui.RegisterPlugin) ~= "function" then
+        return
+    end
+    local L = ns.L
+    local function Toggle(W, parent, y, text, get, set)
+        local _, height = W:Toggle(parent, text, y, get, function(value)
+            set(value)
+            ns.RefreshAll()
+        end)
+        return y - height
+    end
+    local ok, registered = pcall(eui.RegisterPlugin, "ForeverCatLitter", {
+        label = "Cat Litter",
+        modules = {
+            {
+                key = "General",
+                title = "Forever Cat Litter",
+                description = L["Druid HUD: resource bars, combo points, shapeshift counter, cooldowns and cat rotation hints."],
+                pages = { L["General"] },
+                buildPage = function(_, parent, yOffset)
+                    local W = eui.Widgets
+                    local y = yOffset
+                    if not W then
+                        return 0
+                    end
+                    local prebuild = type(eui.IsSearchPrebuild) == "function" and eui.IsSearchPrebuild()
+                    local _, height = W:SectionHeader(parent, L["MODULES"], y)
+                    y = y - height
+                    local db = ns.db
+                    y = Toggle(W, parent, y, L["Enable the HUD"], function() return db.enabled end, function(v) db.enabled = v end)
+                    y = Toggle(W, parent, y, L["Combo points"], function() return db.combo.enabled end, function(v) db.combo.enabled = v end)
+                    y = Toggle(W, parent, y, L["Shapeshift counter"], function() return db.shift.enabled end, function(v) db.shift.enabled = v end)
+                    y = Toggle(W, parent, y, L["Clearcasting alert"], function() return db.omen.enabled end, function(v) db.omen.enabled = v end)
+                    y = Toggle(W, parent, y, L["Cat rotation hints"], function() return db.hints.enabled end, function(v) db.hints.enabled = v end)
+                    y = Toggle(W, parent, y, L["Cooldowns above the bars"], function() return db.cdTop.enabled end, function(v) db.cdTop.enabled = v end)
+                    y = Toggle(W, parent, y, L["Cooldowns below the bars"], function() return db.cdBottom.enabled end, function(v) db.cdBottom.enabled = v end)
+                    _, height = W:SectionHeader(parent, L["MORE"], y)
+                    y = y - height
+                    _, height = W:WideButton(parent, L["Open the full Cat Litter settings"], y, function()
+                        if not prebuild and ns.OpenOptions then
+                            if type(eui.Hide) == "function" then
+                                pcall(eui.Hide, eui)
+                            end
+                            ns.OpenOptions()
+                        end
+                    end)
+                    y = y - height
+                    return math.abs(y - yOffset)
+                end,
+            },
+        },
+    })
+    pluginRegistered = ok and registered and true or false
+end
+
+-- What the options page reports about the neighbours.
+function E.Status()
+    return {
+        loaded = E.Loaded(),
+        cooldownManager = E.ModuleLoaded("EllesmereUICooldownManager"),
+        resourceBars = E.ModuleLoaded("EllesmereUIResourceBars"),
+        resourceBarShown = (function()
+            local bar = rawget(_G, "ERB_PrimaryBar")
+            return bar and bar.IsShown and bar:IsShown() and true or false
+        end)(),
+        plugin = pluginRegistered,
+        unlock = unlockRegistered,
+    }
+end
+
+function Integration:OnEnable()
+    if not E.Loaded() then
+        return
+    end
+    ns.Try("EllesmereUI.unlock", RegisterUnlock)
+    ns.Try("EllesmereUI.plugin", RegisterPlugin)
+end
+
+function Integration:Refresh()
+    if E.Loaded() then
+        ns.Try("EllesmereUI.unlock", RegisterUnlock)
+        ns.Try("EllesmereUI.plugin", RegisterPlugin)
+    end
+end

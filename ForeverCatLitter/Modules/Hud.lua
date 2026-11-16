@@ -68,12 +68,26 @@ function Hud:ApplyPosition()
     root:SetPoint(db.point or "CENTER", UIParent, db.point or "CENTER", db.x or 0, db.y or 0)
 end
 
-function Hud:Refresh()
+local geometryPending = false
+
+-- Position, scale and strata. Held back in combat (the HUD carries AuraContainers, see
+-- Layout.lua) and applied when combat ends.
+local function ApplyGeometry()
+    if ns.InCombat() then
+        geometryPending = true
+        return
+    end
+    geometryPending = false
     local db = ns.db
     root:SetScale(ns.Clamp(db.hud.scale or 1, 0.4, 3))
     root:SetFrameStrata(db.hud.strata or "MEDIUM")
+    Hud:ApplyPosition()
+end
+
+function Hud:Refresh()
+    local db = ns.db
     root:SetSize(db.hud.width, math.max(1, db.primary.height))
-    self:ApplyPosition()
+    ApplyGeometry()
     UpdateVisibility()
 end
 
@@ -85,4 +99,9 @@ function Hud:OnEnable()
         ns.On(event, UpdateVisibility)
     end
     ns.Listen("FORM_CHANGED", UpdateVisibility)
+    ns.On("PLAYER_REGEN_ENABLED", function()
+        if geometryPending then
+            ApplyGeometry()
+        end
+    end)
 end

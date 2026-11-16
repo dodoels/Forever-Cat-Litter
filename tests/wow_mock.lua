@@ -1,0 +1,449 @@
+-- A small stand-in for the WoW client API, enough to load the addon and drive it from tests.
+-- It checks Lua logic and the secret-value discipline; it cannot prove in-game behaviour.
+--
+-- Secrets: Mock.secret(value) wraps a value in a table that errors on arithmetic, comparison and
+-- concatenation (as real secrets do). Widget setters that accept secrets in the real client accept
+-- them here; anything else that receives one records a violation.
+local Mock = { time = 1000, events = {}, timers = {}, violations = {}, frames = {}, sounds = {} }
+
+---------------------------------------------------------------------------------------------------
+-- Secrets
+---------------------------------------------------------------------------------------------------
+local secretMeta = {}
+local function Forbidden(what)
+    return function()
+        error("secret value used in " .. what, 2)
+    end
+end
+for _, op in ipairs({ "__add", "__sub", "__mul", "__div", "__mod", "__unm", "__lt", "__le", "__concat", "__call", "__index" }) do
+    secretMeta[op] = Forbidden(op)
+end
+secretMeta.__eq = Forbidden("__eq")
+secretMeta.__tostring = function()
+    return "<secret>"
+end
+
+function Mock.secret(value)
+    return setmetatable({}, secretMeta), value
+end
+
+local secretValues = setmetatable({}, { __mode = "k" })
+function Mock.Secret(value)
+    local s = setmetatable({}, secretMeta)
+    secretValues[s] = value
+    return s
+end
+
+function issecretvalue(value)
+    return type(value) == "table" and getmetatable(value) == secretMeta
+end
+
+local function Reveal(value)
+    if issecretvalue(value) then
+        return secretValues[value]
+    end
+    return value
+end
+Mock.Reveal = Reveal
+
+---------------------------------------------------------------------------------------------------
+-- Game state the tests set
+---------------------------------------------------------------------------------------------------
+Mock.state = {
+    class = "DRUID",
+    combat = false,
+    formID = nil, -- GetShapeshiftFormID
+    power = { [0] = 5000, [1] = 0, [3] = 100, [4] = 0 },
+    powerMax = { [0] = 8000, [1] = 100, [3] = 100, [4] = 5 },
+    comboPoints = 0,
+    target = false,
+    known = {}, -- [spellID] = true
+    costs = {}, -- [spellID] = { { type = n, cost = n } }
+    cooldowns = {}, -- [spellID] = { isActive = bool, isOnGCD = bool }
+    names = {},
+    auras = {}, -- [spellID] = true (player auras, readable out of combat only)
+    cdm = nil, -- { essential = { spellIDs }, utility = { spellIDs } }
+    locale = "enUS",
+    addons = {},
+}
+local state = Mock.state
+
+local function MaybeSecret(value)
+    if state.combat then
+        return Mock.Secret(value)
+    end
+    return value
+end
+
+---------------------------------------------------------------------------------------------------
+-- Frames
+---------------------------------------------------------------------------------------------------
+-- Setters that accept secret values in the real client.
+local SECRET_OK = {
+    SetValue = true, SetMinMaxValues = true, SetText = true, SetAlpha = true, SetFormattedText = true,
+    SetCooldownFromDurationObject = true, SetVertexColor = true, SetDesaturation = true,
+    SetTimerDuration = true, SetStatusBarColor = false,
+}
+
+local Frame = {}
+local FrameMeta = {}
+FrameMeta.__index = function(self, key)
+    local method = Frame[key]
+    if method then
+        return method
+    end
+    if type(key) == "string" and key:match("^[A-Z]") then
+        -- Unknown widget method: a no-op that still polices secrets.
+        local fn = function(obj, ...)
+            if not SECRET_OK[key] then
+                for i = 1, select("#", ...) do
+                    if issecretvalue((select(i, ...))) then
+                        Mock.violations[#Mock.violations + 1] = key .. " received a secret"
+                    end
+                end
+            end
+            if key:match("^Get") or key:match("^Is") or key:match("^Has") then
+                return nil
+            end
+        end
+        return fn
+    end
+    return nil
+end
+
+local function NewObject(kind, parent)
+    local object = setmetatable({
+        __kind = kind, __parent = parent, __shown = true, __scripts = {}, __alpha = 1,
+        __width = 0, __height = 0, __scale = 1, __points = {}, __level = 1, __children = {}, __regions = {},
+    }, FrameMeta)
+    Mock.frames[#Mock.frames + 1] = object
+    return object
+end
+
+function Frame:SetSize(w, h) self.__width, self.__height = w, h end
+function Frame:SetWidth(w) self.__width = w end
+function Frame:SetHeight(h) self.__height = h end
+function Frame:GetWidth() return self.__width end
+function Frame:GetHeight() return self.__height end
+function Frame:GetSize() return self.__width, self.__height end
+function Frame:SetScale(s) self.__scale = s end
+function Frame:GetScale() return self.__scale end
+function Frame:GetEffectiveScale() return self.__scale * (self.__parent and self.__parent.GetEffectiveScale and self.__parent:GetEffectiveScale() or 1) end
+function Frame:Show() self.__shown = true; local f = self.__scripts.OnShow; if f then f(self) end end
+function Frame:Hide() self.__shown = false; local f = self.__scripts.OnHide; if f then f(self) end end
+function Frame:SetShown(shown)
+    if issecretvalue(shown) then
+        Mock.violations[#Mock.violations + 1] = "SetShown received a secret"
+        return
+    end
+    if shown then self:Show() else self:Hide() end
+end
+function Frame:IsShown() return self.__shown end
+function Frame:IsVisible()
+    local object = self
+    while object do
+        if not object.__shown then return false end
+        object = object.__parent
+    end
+    return true
+end
+function Frame:SetAlpha(a) self.__alpha = a end
+function Frame:GetAlpha() return self.__alpha end
+function Frame:SetPoint(...) self.__points[#self.__points + 1] = { ... } end
+function Frame:ClearAllPoints() self.__points = {} end
+function Frame:SetAllPoints() self.__points = { { "ALL" } } end
+function Frame:GetCenter() return 500, 400 end
+function Frame:GetLeft() return 0 end
+function Frame:GetParent() return self.__parent end
+function Frame:SetParent(parent) self.__parent = parent end
+function Frame:SetFrameLevel(level) self.__level = level end
+function Frame:GetFrameLevel() return self.__level end
+function Frame:SetScript(name, fn) self.__scripts[name] = fn end
+function Frame:GetScript(name) return self.__scripts[name] end
+function Frame:HookScript(name, fn)
+    local old = self.__scripts[name]
+    self.__scripts[name] = function(...)
+        if old then old(...) end
+        fn(...)
+    end
+end
+function Frame:RegisterEvent(event)
+    if Mock.unknownEvents and Mock.unknownEvents[event] then
+        error("unknown event " .. event)
+    end
+    Mock.events[event] = Mock.events[event] or {}
+    Mock.events[event][self] = true
+end
+function Frame:RegisterUnitEvent(event) Frame.RegisterEvent(self, event) end
+function Frame:UnregisterEvent(event) if Mock.events[event] then Mock.events[event][self] = nil end end
+function Frame:CreateTexture() local t = NewObject("Texture", self); self.__regions[#self.__regions + 1] = t; return t end
+function Frame:CreateFontString() local t = NewObject("FontString", self); self.__regions[#self.__regions + 1] = t; return t end
+function Frame:GetRegions() return unpack(self.__regions) end
+function Frame:GetChildren() return unpack(self.__children) end
+function Frame:SetText(text) self.__text = text end
+function Frame:GetText() return self.__text or "" end
+function Frame:SetFont(path, size, flags) self.__font = { path, size, flags } end
+function Frame:GetFont() if self.__font then return unpack(self.__font) end end
+function Frame:GetStringHeight() return 14 end
+function Frame:GetStringWidth() return 40 end
+function Frame:SetTexture(path) self.__texture = path end
+function Frame:GetTexture() return self.__texture end
+function Frame:SetMinMaxValues(low, high) self.__min, self.__max = low, high end
+function Frame:SetValue(value) self.__value = value end
+function Frame:GetValue() return self.__value end
+function Frame:SetStatusBarTexture(path) self.__barTexture = self.__barTexture or NewObject("Texture", self); self.__barTexture.__texture = path end
+function Frame:GetStatusBarTexture() return self.__barTexture end
+function Frame:SetCooldown(start, duration)
+    if issecretvalue(start) or issecretvalue(duration) then
+        Mock.violations[#Mock.violations + 1] = "SetCooldown received a secret"
+    end
+    self.__cooldown = { start, duration }
+end
+function Frame:Clear() self.__cooldown = nil end
+function Frame:HasFocus() return false end
+function Frame:SetVerticalScroll(v) self.__scroll = v end
+function Frame:SetScrollChild(child) self.__scrollChild = child end
+function Frame:IsMouseOver() return false end
+function Frame:StartMoving() end
+function Frame:StopMovingOrSizing() end
+-- AuraContainer
+function Frame:AddAuraGroup(key, filter, options)
+    self.__groups = self.__groups or {}
+    self.__groups[key] = options
+    if options and options.initializeFrame then
+        local button = NewObject("AuraButton", self)
+        button.SetDurationCooldown = function() end
+        button.SetDurationText = function(_, fontString, opts)
+            assert(opts.textFormat and opts.textColor and opts.textColor.curve, "bad duration text options")
+        end
+        options.initializeFrame(button)
+        self.__button = button
+    end
+end
+
+function CreateFrame(kind, name, parent, template)
+    if kind == "AuraContainer" and state.combat then
+        error("AuraContainer created in combat")
+    end
+    local frame = NewObject(kind, parent)
+    frame.__template = template
+    if parent and parent.__children then
+        parent.__children[#parent.__children + 1] = frame
+    end
+    if name then
+        _G[name] = frame
+    end
+    return frame
+end
+
+UIParent = NewObject("Frame", nil)
+UIParent.__width, UIParent.__height = 1920, 1080
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) Mock.chat = Mock.chat or {}; Mock.chat[#Mock.chat + 1] = text end }
+GameTooltip = NewObject("GameTooltip", UIParent)
+ColorPickerFrame = NewObject("Frame", UIParent)
+UISpecialFrames = {}
+STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+SlashCmdList = {}
+
+---------------------------------------------------------------------------------------------------
+-- Globals
+---------------------------------------------------------------------------------------------------
+Enum = {
+    PowerType = { Mana = 0, Rage = 1, Energy = 3, ComboPoints = 4 },
+    LuaCurveType = { Linear = 0, Step = 1 },
+    StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 },
+    CooldownViewerCategory = { Essential = 0, Utility = 1, TrackedBuff = 2, TrackedBar = 3 },
+    DurationTextBindingProperty = { RemainingDuration = 0 },
+    UITextureSliceMode = { Stretched = 0 },
+}
+CurveConstants = { ScaleTo100 = { scale = 100 } }
+AnchorUtil = { FlowDirection = { Right = 1, Down = 2 } }
+SOUNDKIT = { MAP_PING = 3175 }
+
+function GetTime() return Mock.time end
+function GetLocale() return state.locale end
+function UnitClass() return "Druid", state.class end
+function UnitGUID() return "Player-1-00000001" end
+function UnitExists(unit) return unit == "player" or (unit == "target" and state.target) end
+function UnitCanAttack() return state.target end
+function UnitIsDead() return false end
+function InCombatLockdown() return state.combat end
+function IsMounted() return false end
+function IsLoggedIn() return true end
+function GetPhysicalScreenSize() return 1920, 1080 end
+function GetCursorPosition() return 0, 0 end
+function PlaySound(kit) Mock.sounds[#Mock.sounds + 1] = kit end
+function ReloadUI() Mock.reloaded = true end
+function CreateColor(r, g, b, a) return { r = r, g = g, b = b, a = a } end
+function GetShapeshiftFormID() return state.formID end
+function GetNumShapeshiftForms() return 0 end
+function UnitPowerType()
+    if state.formID == 1 then return 3 elseif state.formID == 5 or state.formID == 8 then return 1 end
+    return 0
+end
+function UnitPower(_, powerType) return MaybeSecret(state.power[powerType or UnitPowerType()] or 0) end
+function UnitPowerMax(_, powerType) return MaybeSecret(state.powerMax[powerType or UnitPowerType()] or 0) end
+function GetComboPoints() return MaybeSecret(state.comboPoints) end
+function UnitPowerPercent(_, powerType, _, curve)
+    local fraction = (state.power[powerType] or 0) / math.max(1, state.powerMax[powerType] or 1)
+    local result
+    if curve == CurveConstants.ScaleTo100 then
+        result = fraction * 100
+    elseif type(curve) == "table" and curve.Evaluate then
+        result = curve:Evaluate(fraction)
+    else
+        result = fraction
+    end
+    return MaybeSecret(result)
+end
+function IsPlayerSpell(id) return state.known[id] or false end
+function GetInventoryItemTexture() return "trinket" end
+function GetInventoryItemCooldown() return 0, 0, 1 end
+
+C_Timer = {}
+function C_Timer.After(delay, fn) Mock.timers[#Mock.timers + 1] = { at = Mock.time + delay, fn = fn } end
+function C_Timer.NewTimer(delay, fn)
+    local timer = { at = Mock.time + delay, fn = fn }
+    function timer:Cancel() self.cancelled = true end
+    Mock.timers[#Mock.timers + 1] = timer
+    return timer
+end
+function C_Timer.NewTicker(interval, fn)
+    local timer = { at = Mock.time + interval, fn = fn, every = interval }
+    function timer:Cancel() self.cancelled = true end
+    Mock.timers[#Mock.timers + 1] = timer
+    return timer
+end
+
+C_AddOns = {
+    GetAddOnMetadata = function() return "test" end,
+    IsAddOnLoaded = function(name) return state.addons[name] or false end,
+}
+C_Secrets = {
+    ShouldAurasBeSecret = function() return state.combat end,
+    ShouldCooldownsBeSecret = function() return state.combat end,
+}
+C_XMLUtil = { GetTemplateInfo = function() return {} end }
+
+local Curve = {}
+Curve.__index = Curve
+function Curve:SetType(kind) self.kind = kind end
+function Curve:AddPoint(x, y)
+    if issecretvalue(x) or issecretvalue(y) then error("secret in curve point") end
+    self.points[#self.points + 1] = { x, y }
+end
+function Curve:Evaluate(x)
+    local value = self.points[1] and self.points[1][2] or 0
+    for _, point in ipairs(self.points) do
+        if x >= point[1] then value = point[2] end
+    end
+    return value
+end
+C_CurveUtil = {
+    CreateCurve = function()
+        if Mock.refuseCurvesInCombat and state.combat then error("curves refused in combat") end
+        return setmetatable({ points = {} }, Curve)
+    end,
+    CreateColorCurve = function() return setmetatable({ points = {} }, Curve) end,
+}
+
+C_Spell = {}
+function C_Spell.GetSpellName(id) return state.names[id] or ("Spell " .. id) end
+function C_Spell.GetSpellTexture(id) return "icon:" .. id end
+function C_Spell.GetSpellInfo(nameOrID)
+    for id, name in pairs(state.names) do
+        if name == nameOrID and state.known[id] then return { spellID = id, name = name } end
+    end
+    if type(nameOrID) == "string" then
+        local id = tonumber(nameOrID:match("^Spell (%d+)$"))
+        if id and state.known[id] then return { spellID = id, name = nameOrID } end
+    end
+    return nil
+end
+function C_Spell.GetSpellPowerCost(id) return state.costs[id] or {} end
+function C_Spell.GetSpellCooldown(id)
+    local cd = state.cooldowns[id] or {}
+    return {
+        isActive = cd.isActive or false, isOnGCD = cd.isOnGCD, isEnabled = true,
+        startTime = MaybeSecret(cd.start or 0), duration = MaybeSecret(cd.duration or 0),
+    }
+end
+function C_Spell.GetSpellCooldownDuration(id) return { spell = id } end
+function C_Spell.IsSpellUsable() return true, false end
+
+C_UnitAuras = {}
+function C_UnitAuras.GetPlayerAuraBySpellID(id)
+    if state.combat then return nil end
+    return state.auras[id] and { spellId = id } or nil
+end
+
+C_CooldownViewer = {}
+function C_CooldownViewer.IsCooldownViewerAvailable() return state.cdm ~= nil end
+function C_CooldownViewer.GetCooldownViewerCategorySet(category)
+    if not state.cdm then return {} end
+    return category == 0 and state.cdm.essential or category == 1 and state.cdm.utility or {}
+end
+function C_CooldownViewer.GetCooldownViewerCooldownInfo(id) return { cooldownID = id, spellID = id, isKnown = true } end
+
+---------------------------------------------------------------------------------------------------
+-- Driving
+---------------------------------------------------------------------------------------------------
+function Mock.Fire(event, ...)
+    local listeners = Mock.events[event]
+    if not listeners then return end
+    local list = {}
+    for frame in pairs(listeners) do list[#list + 1] = frame end
+    for _, frame in ipairs(list) do
+        local handler = frame.__scripts.OnEvent
+        if handler then handler(frame, event, ...) end
+    end
+end
+
+-- Advances the clock, running due timers (and OnUpdate once per step on shown frames).
+function Mock.Advance(seconds)
+    local target = Mock.time + (seconds or 0)
+    local guard = 0
+    while true do
+        guard = guard + 1
+        assert(guard < 10000, "timer loop")
+        local nextIndex, nextAt
+        for index, timer in ipairs(Mock.timers) do
+            if not timer.cancelled and timer.at <= target and (not nextAt or timer.at < nextAt) then
+                nextIndex, nextAt = index, timer.at
+            end
+        end
+        if not nextIndex then break end
+        local timer = Mock.timers[nextIndex]
+        Mock.time = math.max(Mock.time, timer.at)
+        if timer.every then
+            timer.at = timer.at + timer.every
+        else
+            table.remove(Mock.timers, nextIndex)
+        end
+        timer.fn()
+    end
+    Mock.time = target
+    for _, frame in ipairs(Mock.frames) do
+        local update = frame.__scripts.OnUpdate
+        if update and frame:IsVisible() then update(frame, 0.016) end
+    end
+end
+
+function Mock.Load(root, addon)
+    local files = {}
+    for line in io.lines(root .. "/" .. addon .. ".toc") do
+        line = line:gsub("\r", "")
+        if line ~= "" and not line:match("^#") then
+            files[#files + 1] = line:gsub("\\", "/")
+        end
+    end
+    local ns = {}
+    for _, file in ipairs(files) do
+        local chunk, err = loadfile(root .. "/" .. file)
+        if not chunk then error(err) end
+        chunk(addon, ns)
+    end
+    return ns
+end
+
+return Mock

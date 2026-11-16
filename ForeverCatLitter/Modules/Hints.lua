@@ -406,6 +406,10 @@ local function ApplyContainer(key)
     end)
 end
 
+function Hints.HasContainers()
+    return next(containers) ~= nil
+end
+
 -- True when a debuff timer was built with other numbers than the current settings; the buttons
 -- can't be changed after setup, so the options ask for a /reload then.
 function Hints.NeedsReload()

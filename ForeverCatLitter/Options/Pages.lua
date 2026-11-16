@@ -1,0 +1,489 @@
+-- Options pages. Each page is a function(page) using the PageBuilder (Widgets.lua). Text is read
+-- from L when the page is built, so the chosen language applies.
+local ADDON, ns = ...
+
+local UI = ns.UI
+local S = ns.Spells
+
+-- { "key", "English name", ... } -> dropdown options, translated.
+local function Choices(...)
+    local list = { ... }
+    return function()
+        local L = ns.L
+        local options = {}
+        for index = 1, #list, 2 do
+            options[#options + 1] = { key = list[index], name = L[list[index + 1]] }
+        end
+        return options
+    end
+end
+
+local function Presets(list, edited)
+    return function()
+        local L = ns.L
+        local options = {}
+        for _, entry in ipairs(list) do
+            options[#options + 1] = { key = entry.key, name = L[entry.name] }
+        end
+        return options
+    end
+end
+
+local function Reload()
+    if ReloadUI then
+        ReloadUI()
+    end
+end
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
+    local L = ns.L
+    page:Header(L["HUD"])
+    page:Toggle(L["Enable the HUD"], "enabled")
+    page:Dropdown(L["Theme"], { get = function() return ns.db.theme end, set = function(key)
+        ns.ApplyTheme(key)
+        UI.SyncCurrent()
+    end }, Presets(ns.THEMES), L["A theme sets colours, textures, fonts and borders. Everything stays editable afterwards."])
+    page:Dropdown(L["Layout"], { get = function() return ns.db.layout end, set = function(key)
+        ns.ApplyLayout(key)
+        UI.SyncCurrent()
+    end }, Presets(ns.LAYOUTS), L["A layout sets sizes and the order of the blocks."])
+
+    page:Header(L["POSITION AND SIZE"])
+    page:Slider(L["Scale"], "hud.scale", 0.5, 2, 0.05, "%.2f")
+    page:Slider(L["Width"], "hud.width", 120, 500, 2, "%d")
+    page:Slider(L["Gap between blocks"], "hud.gap", 0, 12, 1, "%d")
+    page:Slider(L["Horizontal position"], "hud.x", -1200, 1200, 1, "%d")
+    page:Slider(L["Vertical position"], "hud.y", -700, 700, 1, "%d")
+    page:Dropdown(L["Frame strata"], "hud.strata", Choices("BACKGROUND", "Background", "LOW", "Low", "MEDIUM", "Medium", "HIGH", "High"))
+
+    page:Header(L["VISIBILITY"])
+    page:Dropdown(L["Show"], "hud.visibility", Choices("always", "Always", "combat", "In combat",
+        "target", "With a target", "combat_or_target", "In combat or with a target"))
+    page:Slider(L["Opacity in combat"], "hud.alphaCombat", 0, 1, 0.05, "%.2f")
+    page:Slider(L["Opacity out of combat"], "hud.alphaIdle", 0, 1, 0.05, "%.2f")
+    page:Toggle(L["Hide while mounted"], "hud.hideMounted")
+
+    page:Header(L["BLOCK ORDER"])
+    page:Note(L["Top to bottom. The main bar stays where the HUD is anchored; blocks above it grow upward, blocks below it downward."])
+    local names = {
+        cdTop = "Cooldowns (top row)", hints = "Rotation hints", combo = "Combo points", primary = "Main bar",
+        mana = "Mana bar", energy = "Background energy", cdBottom = "Cooldowns (bottom row)",
+    }
+    for _, key in ipairs({ "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" }) do
+        page:Buttons(L[names[key]], {
+            { L["Up"], function() ns.modules.Layout.Move(key, -1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
+            { L["Down"], function() ns.modules.Layout.Move(key, 1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
+        })
+    end
+
+    page:Header(L["LANGUAGE AND WINDOW"])
+    page:Dropdown(L["Language"], { get = function() return ns.global.language end, set = function(key)
+        ns.global.language = key
+        ns.Print(ns.L["Reload the interface (/reload) to apply the language."])
+    end }, function()
+        local options = {}
+        for _, language in ipairs(ns.LANGUAGES) do
+            options[#options + 1] = { key = language.key, name = language.key == "auto" and ns.L["Follow the game client"] or language.name }
+        end
+        return options
+    end)
+    page:Slider(L["Options window scale"], { get = function() return ns.global.optionsScale or 1 end, set = function(value)
+        ns.global.optionsScale = value
+    end }, 0.7, 1.5, 0.05, "%.2f", L["Applied the next time the window opens."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("appearance", function() return ns.L["Appearance"] end, function(page)
+    local L = ns.L
+    page:Header(L["TEXTURES AND FONTS"])
+    page:Dropdown(L["Bar texture"], "style.barTexture", ns.Media.BarOptions, nil, "bar")
+    page:Dropdown(L["Number font"], "style.font", ns.Media.FontOptions, L["Used for numbers. Words always use the game's font so every language displays."])
+    page:Slider(L["Font size"], "style.fontSize", 8, 24, 1, "%d")
+    page:Dropdown(L["Font outline"], "style.fontOutline", Choices("", "None (shadow)", "OUTLINE", "Outline", "THICKOUTLINE", "Thick outline"))
+
+    page:Header(L["BORDERS AND BACKGROUNDS"])
+    page:Slider(L["Border size (pixels)"], "style.borderSize", 0, 4, 1, "%d")
+    page:Color(L["Border colour"], "style.borderColor", true)
+    page:Color(L["Background colour"], "style.backdropColor", true)
+    page:Slider(L["Icon zoom"], "style.iconZoom", 0, 0.25, 0.01, "%.2f", L["Crops the border baked into spell icons."])
+    page:Toggle(L["Drop shadow"], "style.shadow")
+
+    page:Header(L["COLOURS"])
+    page:Color(L["Mana"], "colors.mana", true)
+    page:Color(L["Energy"], "colors.energy", true)
+    page:Color(L["Rage"], "colors.rage", true)
+    page:Color(L["Background energy"], "colors.backgroundEnergy", true)
+    page:Color(L["Combo points"], "colors.combo", true)
+    page:Color(L["Fifth combo point"], "colors.comboLast", true)
+    page:Color(L["Text"], "colors.text", true)
+    page:Color(L["Accent (options window)"], "colors.accent", false, L["Used when EllesmereUI's accent colour is not followed."])
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(page)
+    local L = ns.L
+    local textModes = Choices("none", "None", "value", "Value", "percent", "Percent", "both", "Value and percent")
+    page:Header(L["MAIN BAR"])
+    page:Note(L["Energy in Cat Form, rage in Bear Form, mana in every other form."])
+    page:Toggle(L["Show the main bar"], "primary.enabled")
+    page:Slider(L["Height"], "primary.height", 4, 40, 1, "%d")
+    page:Dropdown(L["Text"], "primary.text", textModes)
+    page:Dropdown(L["Text position"], "primary.textAlign", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
+    page:Toggle(L["Spark at the fill's edge"], "primary.spark")
+    page:Toggle(L["Smooth fill"], "primary.smooth")
+
+    page:Header(L["MANA BAR"])
+    page:Note(L["Mana while the main bar shows energy or rage, so mana is visible in every form."])
+    page:Toggle(L["Show the mana bar"], "mana.enabled")
+    page:Slider(L["Height"], "mana.height", 2, 24, 1, "%d")
+    page:Dropdown(L["Text"], "mana.text", Choices("none", "None", "value", "Value", "percent", "Percent"))
+    page:Toggle(L["In Cat Form"], "mana.showIn.cat")
+    page:Toggle(L["In Bear Form"], "mana.showIn.bear")
+
+    page:Header(L["BACKGROUND ENERGY"])
+    page:Note(L["The Cat Form energy waiting for you while you are in another form."])
+    page:Toggle(L["Show background energy"], "energy.enabled")
+    page:Dropdown(L["Style"], "energy.mode", Choices("bar", "Its own bar", "underlay", "Behind the main bar"))
+    page:Slider(L["Height"], "energy.height", 2, 24, 1, "%d")
+    page:Dropdown(L["Text"], "energy.text", Choices("none", "None", "value", "Value"))
+    page:Toggle(L["In Bear Form"], "energy.showIn.bear")
+    page:Toggle(L["In caster form"], "energy.showIn.caster")
+    page:Toggle(L["In Moonkin Form"], "energy.showIn.moonkin")
+    page:Toggle(L["In Travel Form"], "energy.showIn.travel")
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("combo", function() return ns.L["Combo Points"] end, function(page)
+    local L = ns.L
+    page:Header(L["COMBO POINTS"])
+    page:Toggle(L["Show combo points"], "combo.enabled")
+    page:Dropdown(L["Shape"], "combo.shape", ns.Media.ShapeOptions)
+    page:Slider(L["Height"], "combo.height", 3, 40, 1, "%d")
+    page:Slider(L["Gap"], "combo.gap", 0, 12, 1, "%d")
+    page:Toggle(L["Different colour for the fifth point"], "combo.useLastColor")
+    page:Slider(L["Empty slot opacity"], "combo.emptyAlpha", 0, 1, 0.05, "%.2f")
+    page:Note(L["Colours are on the Appearance page."])
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, function(page)
+    local L = ns.L
+    page:Header(L["SHAPESHIFT COUNTER"])
+    page:Note(L["How many more shapeshifts, and Shifting Power casts, your current mana pays for. Updates live in combat."])
+    page:Toggle(L["Show the counter"], "shift.enabled")
+    page:Toggle(L["Shapeshift count"], "shift.showShift")
+    page:Toggle(L["Shifting Power count (Cat Form)"], "shift.showPower")
+    page:Dropdown(L["Count shifts into"], "shift.target", Choices("auto", "Current form (powershift)", "cat", "Cat Form",
+        "bear", "Bear Form", "moonkin", "Moonkin Form", "travel", "Travel Form"))
+    page:Header(L["LOOK"])
+    page:Dropdown(L["Side"], "shift.side", Choices("RIGHT", "Right of the bars", "LEFT", "Left of the bars", "SPLIT", "One on each side"))
+    page:Slider(L["Size (0 = as tall as the bars)"], "shift.size", 0, 64, 1, "%d")
+    page:Slider(L["Gap"], "shift.gap", 0, 12, 1, "%d")
+    page:Toggle(L["Spell icon behind the number"], "shift.icon")
+    page:Slider(L["Number size"], "shift.fontSize", 8, 32, 1, "%d")
+    page:Slider(L["Highest number shown"], "shift.maxCount", 3, 20, 1, "%d", L["Higher counts show as this number with a plus sign."])
+    page:Color(L["Colour of zero"], "shift.zeroColor", false)
+    page:Toggle(L["Shifting Power cooldown swipe"], "shift.powerCooldown")
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("omen", function() return ns.L["Clearcasting"] end, function(page)
+    local L = ns.L
+    page:Header(L["CLEARCASTING ALERT"])
+    page:Note(L["Omen of Clarity's proc. Detected in combat through the cost of your abilities, so it needs no Cooldown Manager setup."])
+    page:Toggle(L["Enable the alert"], "omen.enabled")
+    page:Toggle(L["Pulsing glow around the bars"], "omen.glow")
+    page:Color(L["Glow colour"], "omen.glowColor", false)
+    page:Toggle(L["Flash when it procs"], "omen.flash")
+    page:Toggle(L["Timer line on the main bar"], "omen.timer")
+    page:Dropdown(L["Sound"], "omen.sound", ns.Media.SoundOptions)
+    page:Header(L["ICON"])
+    page:Toggle(L["Show a large icon"], "omen.icon")
+    page:Slider(L["Icon size"], "omen.iconSize", 16, 96, 1, "%d")
+    page:Slider(L["Icon horizontal offset"], "omen.iconX", -400, 400, 1, "%d")
+    page:Slider(L["Icon vertical offset"], "omen.iconY", -400, 400, 1, "%d")
+    page:Button(L["Test"], L["Show for a moment"], function()
+        if not ns.InCombat() then
+            ns.SetPreview(ns.PreviewKind() or "cat", true)
+        end
+    end)
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(page)
+    local L = ns.L
+    page:Header(L["CAT ROTATION HINTS"])
+    page:Note(L["Fixed slots that light up when a rule from the feral rotation holds. Nothing scrolls and nothing is queued: each slot means one thing."])
+    page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
+    page:Toggle(L["Rip about to expire"], "hints.showRip")
+    page:Toggle(L["Rake about to expire"], "hints.showRake")
+    page:Toggle(L["Bite: energy reached for your combo points"], "hints.showBite")
+    page:Toggle(L["Shifting Power: energy at or below the ceiling"], "hints.showPower")
+    page:Toggle(L["Energy pooling"], "hints.showPool", L["Lit with 4 or more combo points while energy is still below the Bite requirement: stop spending."])
+    page:Toggle(L["Also light Rip / Rake when missing"], "hints.missing", L["In combat, when the debuff is not on your target at all. Rip waits for 4 combo points."])
+
+    page:Header(L["NUMBERS"])
+    page:Dropdown(L["Build preset"], { get = function() return ns.db.hints.preset end, set = function(key)
+        local preset = ns.HINT_PRESETS[key]
+        if preset then
+            for name, value in pairs(preset) do
+                ns.db.hints[name] = value
+            end
+            ns.db.hints.preset = key
+            UI.SyncCurrent()
+        end
+    end }, Choices("shred", "Cat / Shred", "claw", "Hybrid / Claw"))
+    page:Slider(L["Bite at 4 points: energy"], "hints.bite4", 0, 100, 1, "%d")
+    page:Slider(L["Bite at 4 points with Clearcasting"], "hints.bite4cc", 0, 100, 1, "%d")
+    page:Slider(L["Bite at 5 points: energy"], "hints.bite5", 0, 100, 1, "%d")
+    page:Slider(L["Bite at 5 points with Clearcasting"], "hints.bite5cc", 0, 100, 1, "%d")
+    page:Slider(L["Shifting Power energy ceiling"], "hints.power", 0, 100, 1, "%d")
+    page:Slider(L["Rip warning (seconds left)"], "hints.ripWindow", 1, 8, 0.5, "%.1f")
+    page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
+    page:Note(L["Rip and Rake timers are built once per session: after changing their warning time or the slot size, reload the interface."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
+
+    page:Header(L["LOOK"])
+    page:Slider(L["Slot size"], "hints.size", 16, 64, 1, "%d")
+    page:Slider(L["Gap"], "hints.gap", 0, 16, 1, "%d")
+    page:Slider(L["Unlit slot opacity"], "hints.idleAlpha", 0, 1, 0.05, "%.2f")
+    page:Color(L["Glow colour"], "hints.glowColor", false)
+    page:Color(L["Warning colour (Rip / Rake)"], "hints.warnColor", false)
+    page:Color(L["Pooling colour"], "hints.poolColor", false)
+end)
+
+---------------------------------------------------------------------------------------------------
+local function EntryName(entry)
+    local L = ns.L
+    if type(entry) == "number" then
+        return (S.Name(entry) or ("#" .. entry)) .. "  |cff808080" .. entry .. "|r"
+    end
+    local slot = tostring(entry):match("^slot:(%d+)$")
+    if slot == "13" then
+        return L["Trinket 1"]
+    elseif slot == "14" then
+        return L["Trinket 2"]
+    end
+    return tostring(entry)
+end
+
+local function RowSection(page, rowKey, title)
+    local L = ns.L
+    local function cfg()
+        return ns.db[rowKey]
+    end
+    local function Rebuild()
+        ns.RefreshAll()
+        UI.SyncCurrent()
+    end
+    page:Header(title)
+    page:Toggle(L["Show this row"], rowKey .. ".enabled")
+    page:Dropdown(L["Source"], rowKey .. ".source", Choices("auto", "Automatic", "native", "Game's Cooldown Manager", "custom", "My own list"),
+        L["Automatic uses the game's Cooldown Manager when it can be read (Essential for the top row, Utility for the bottom row) and a built-in druid list otherwise."])
+    page:Slider(L["Icon size"], rowKey .. ".size", 14, 72, 1, "%d")
+    page:Slider(L["Gap"], rowKey .. ".gap", 0, 12, 1, "%d")
+    page:Slider(L["Icons per line"], rowKey .. ".perRow", 1, 16, 1, "%d")
+    page:Dropdown(L["Alignment"], rowKey .. ".align", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
+    page:Toggle(L["Countdown numbers"], rowKey .. ".showNumbers")
+    page:Toggle(L["Cooldown swipe"], rowKey .. ".showSwipe")
+    page:Toggle(L["Grey out while on cooldown"], rowKey .. ".desaturate")
+    page:Toggle(L["Only show while on cooldown"], rowKey .. ".hideReady")
+    page:Slider(L["Opacity when ready"], rowKey .. ".readyAlpha", 0, 1, 0.05, "%.2f")
+    page:Slider(L["Opacity on cooldown"], rowKey .. ".cooldownAlpha", 0, 1, 0.05, "%.2f")
+    page:Toggle(L["Tint when not usable"], rowKey .. ".dimUnusable")
+    page:Dropdown(L["Abilities of another form"], rowKey .. ".offForm", Choices("show", "Show", "dim", "Dim", "hide", "Hide"))
+
+    -- List editing. In native mode additions go to `extra` and removals to `hidden`.
+    local function TargetList()
+        local source = ns.modules.Cooldowns.ActiveSource(rowKey)
+        if source == "native" then
+            return cfg().extra, "native"
+        end
+        if source == "catalogue" then
+            -- Start a custom list from what is showing now.
+            local list = {}
+            for _, entry in ipairs(ns.modules.Cooldowns.rows[rowKey].entries) do
+                list[#list + 1] = entry.kind == "spell" and entry.id or (entry.kind .. ":" .. entry.id)
+            end
+            cfg().list = list
+            cfg().source = "custom"
+        end
+        return cfg().list, "custom"
+    end
+    local function Add(entry)
+        local list = TargetList()
+        for _, existing in ipairs(list) do
+            if existing == entry then
+                return
+            end
+        end
+        list[#list + 1] = entry
+        cfg().hidden[tostring(entry)] = nil
+        if type(entry) == "number" then
+            cfg().hidden[entry] = nil
+        end
+        Rebuild()
+    end
+    page:Input(L["Add a spell by ID"], function(text)
+        local id = tonumber(text)
+        if id and S.Name(id) then
+            Add(id)
+        else
+            ns.Print(L["That is not a spell ID the game knows."])
+        end
+    end, L["Type a spell ID and press Enter. Wowhead and the wowsims database list them."])
+    page:Dropdown(L["Add from the druid list"], { get = function() return nil end, set = function(id)
+        Add(id)
+    end }, function()
+        local options = { { key = "slot:13", name = L["Trinket 1"] }, { key = "slot:14", name = L["Trinket 2"] } }
+        for _, entry in ipairs(S.COOLDOWNS) do
+            local known = S.Known(entry.id)
+            if known then
+                options[#options + 1] = { key = known, name = S.Name(known) or tostring(known) }
+            end
+        end
+        return options
+    end)
+    page:Dropdown(L["Remove from this row"], { get = function() return nil end, set = function(key)
+        local list, mode = TargetList()
+        local removed = false
+        for index = #list, 1, -1 do
+            if list[index] == key then
+                table.remove(list, index)
+                removed = true
+            end
+        end
+        if not removed and mode == "native" then
+            cfg().hidden[tostring(key)] = true
+        end
+        Rebuild()
+    end }, function()
+        local options = {}
+        for _, entry in ipairs(ns.modules.Cooldowns.rows[rowKey].entries) do
+            local key = entry.kind == "spell" and entry.id or (entry.kind .. ":" .. entry.id)
+            options[#options + 1] = { key = key, name = EntryName(key) }
+        end
+        return options
+    end)
+    page:Buttons(L["Start over"], {
+        { L["Unhide all"], function()
+            cfg().hidden = {}
+            Rebuild()
+        end, 110 },
+        { L["Clear my list"], function()
+            cfg().list, cfg().extra = {}, {}
+            Rebuild()
+        end, 110 },
+    })
+end
+
+UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(page)
+    local L = ns.L
+    page:Note(L["Two icon rows replace the game's Cooldown Manager display. By default they show what you track there, so the game's own Cooldown Manager settings remain the place to pick and order cooldowns."])
+    RowSection(page, "cdTop", L["TOP ROW (ESSENTIAL)"])
+    RowSection(page, "cdBottom", L["BOTTOM ROW (UTILITY)"])
+    page:Header(L["GAME'S COOLDOWN MANAGER"])
+    page:Toggle(L["Hide the Essential bar"], "blizzard.hideEssential")
+    page:Toggle(L["Hide the Utility bar"], "blizzard.hideUtility")
+    page:Toggle(L["Hide the tracked buff icons"], "blizzard.hideBuffIcon")
+    page:Toggle(L["Hide the tracked buff bars"], "blizzard.hideBuffBar")
+    page:Note(L["Hidden bars keep working in the background. With EllesmereUI's Cooldown Manager enabled these switches do nothing: it owns those bars."])
+    page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
+        local settings = rawget(_G, "CooldownViewerSettings")
+        if settings and settings.Show and not ns.InCombat() then
+            pcall(settings.Show, settings)
+        end
+    end)
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, function(page)
+    local L = ns.L
+    local status = ns.Ellesmere.Status()
+    page:Header(L["ELLESMEREUI"])
+    if not status.loaded then
+        page:Note(L["EllesmereUI is not loaded. Cat Litter works on its own; these options take effect when EllesmereUI is installed."])
+    else
+        local function yes(flag)
+            return flag and L["yes"] or L["no"]
+        end
+        page:Note(string.format(L["Detected: Cooldown Manager %s, Resource Bars %s (its power bar showing: %s)."],
+            yes(status.cooldownManager), yes(status.resourceBars), yes(status.resourceBarShown)))
+        if status.cooldownManager then
+            page:Note(L["EllesmereUI's Cooldown Manager is running and owns the game's cooldown bars, so Cat Litter does not hide them. To use Cat Litter's rows only, turn that module off in EllesmereUI; to use EllesmereUI's only, turn off both cooldown rows here."])
+        end
+        if status.resourceBarShown then
+            page:Note(L["EllesmereUI's power bar is showing as well. Turn one of the two off to avoid a duplicate."])
+        end
+    end
+    page:Toggle(L["Follow EllesmereUI's accent colour"], "ellesmere.accent", L["For this window and the mover. Reload to recolour an open window."])
+    page:Toggle(L["Add a page to EllesmereUI's options"], "ellesmere.plugin", L["Takes effect after a reload."])
+    page:Toggle(L["Movable in EllesmereUI's unlock mode"], "ellesmere.unlock", L["Takes effect after a reload."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("profiles", function() return ns.L["Profiles"] end, function(page)
+    local L = ns.L
+    page:Header(L["PROFILES"])
+    page:Dropdown(L["Active profile (this character)"], { get = function() return ns.profileName end, set = function(name)
+        ns.SetProfile(name)
+        UI.SyncCurrent()
+    end }, function()
+        local options = {}
+        for _, name in ipairs(ns.ProfileNames()) do
+            options[#options + 1] = { key = name, name = name }
+        end
+        return options
+    end)
+    page:Input(L["New profile (copy of this one)"], function(text)
+        text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if text ~= "" then
+            ns.CopyProfile(text)
+            UI.SyncCurrent()
+        end
+    end, L["Type a name and press Enter."])
+    page:Buttons(L["This profile"], {
+        { L["Reset"], function()
+            ns.ResetProfile()
+            UI.SyncCurrent()
+        end, 100 },
+        { L["Delete"], function()
+            if not ns.DeleteProfile(ns.profileName) then
+                ns.Print(L["The Default profile cannot be deleted."])
+            end
+            UI.SyncCurrent()
+        end, 100 },
+    })
+
+    page:Header(L["SHARE"])
+    page:Note(L["Export gives a text string for this profile. To import, paste a string into the box and press Enter; it replaces this profile's settings. Strings are parsed, never executed."])
+    local _, exportBox = page:Input(L["Export"], nil)
+    page:Button(L["Create the export string"], L["Export"], function()
+        exportBox:SetText(ns.ExportProfile())
+        exportBox:SetFocus()
+        exportBox:HighlightText()
+    end)
+    page:Input(L["Import (paste, then Enter)"], function(text)
+        local ok, reason = ns.ImportProfile(text)
+        if ok then
+            ns.Print(L["Profile imported."])
+            UI.SyncCurrent()
+        else
+            ns.Print(L["Import failed: the text is not a Cat Litter profile."], reason or "")
+        end
+    end)
+end)
+
+---------------------------------------------------------------------------------------------------
+UI.RegisterPage("about", function() return ns.L["About"] end, function(page)
+    local L = ns.L
+    page:Header(L["FOR KURON"])
+    page:Note(L["The cat in the icon is for Kuron, a contributor to the Druid Discord community who passed away a year ago. Thank you for everything you gave to druids."])
+    page:Header(L["COMMANDS"])
+    page:Note(L["/fcl  open this window\n/fcl unlock  ·  /fcl lock  move the HUD\n/fcl preview cat|bear|caster|moonkin|off\n/fcl reset  reset the position\n/fcl debug  toggle debug messages\n/fcl status  what the addon detected"])
+    page:Header(L["CREDITS"])
+    page:Note(L["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."])
+end)

@@ -1,0 +1,311 @@
+-- The options window: header, sidebar navigation, a preview strip and a scrolling content area.
+-- Built on first open. Pages register themselves in Pages.lua and are built lazily.
+local ADDON, ns = ...
+
+local UI = ns.UI
+local WIDTH, HEIGHT = 880, 620
+local SIDEBAR, HEADER, STRIP = 190, 64, 44
+local CONTENT_WIDTH = WIDTH - SIDEBAR
+
+local pages = {} -- ordered { key, title = fn, build = fn(page), page = built PageBuilder }
+local window, content, scroll, navButtons, current
+
+function UI.RegisterPage(key, titleFn, buildFn)
+    pages[#pages + 1] = { key = key, title = titleFn, build = buildFn }
+end
+
+-- Rebuild-free refresh of the page in view.
+function UI.SyncCurrent()
+    if current and current.page then
+        current.page:Sync()
+    end
+end
+
+local function UpdateScrollBar()
+    local range = math.max(0, (current and current.page and current.page.frame:GetHeight() or 0) - scroll:GetHeight())
+    scroll.range = range
+    local offset = ns.Clamp(scroll.offset or 0, 0, range)
+    scroll.offset = offset
+    scroll:SetVerticalScroll(offset)
+    local thumb = scroll.thumb
+    if range <= 0 then
+        thumb:Hide()
+        return
+    end
+    local track = scroll:GetHeight()
+    local size = math.max(24, track * track / (track + range))
+    thumb:SetHeight(size)
+    thumb:ClearAllPoints()
+    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", -2, -(track - size) * (offset / range))
+    thumb:Show()
+end
+
+local function ShowPage(entry)
+    UI.CloseMenu()
+    if current and current.page then
+        current.page.frame:Hide()
+    end
+    current = entry
+    if not entry.page then
+        local page = UI.NewPage(content, CONTENT_WIDTH - 12)
+        entry.page = page
+        page.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+        ns.Try("options." .. entry.key, entry.build, page)
+    end
+    entry.page.frame:Show()
+    entry.page:Sync()
+    content:SetHeight(entry.page.frame:GetHeight())
+    scroll.offset = 0
+    UpdateScrollBar()
+    local r, g, b = UI.Accent()
+    for _, button in ipairs(navButtons) do
+        local selected = button.entry == entry
+        button.bar:SetShown(selected)
+        button.glow:SetShown(selected)
+        button.bar:SetVertexColor(r, g, b, 1)
+        button.glow:SetVertexColor(r, g, b, 0.12)
+        button.label:SetTextColor(1, 1, 1, selected and 1 or 0.6)
+    end
+end
+
+function UI.ShowPageByKey(key)
+    for _, entry in ipairs(pages) do
+        if entry.key == key then
+            ShowPage(entry)
+            return
+        end
+    end
+end
+
+local function BuildStrip(parent)
+    local L = ns.L
+    local strip = CreateFrame("Frame", nil, parent)
+    strip:SetPoint("TOPLEFT", parent, "TOPLEFT", SIDEBAR, -HEADER)
+    strip:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, -HEADER)
+    strip:SetHeight(STRIP)
+    local bg = UI.Tex(strip, "BACKGROUND", 0, 0, 0, 0.18)
+    bg:SetAllPoints()
+    local line = UI.Tex(strip, "ARTWORK", 1, 1, 1, 0.06)
+    line:SetPoint("BOTTOMLEFT")
+    line:SetPoint("BOTTOMRIGHT")
+    line:SetHeight(1)
+
+    local label = UI.Text(strip, 11, 0.5)
+    label:SetPoint("LEFT", strip, "LEFT", UI.PAD, 0)
+    label:SetText(L["Preview"])
+
+    local buttons = {}
+    local function Mark()
+        local kind = ns.PreviewKind()
+        local r, g, b = UI.Accent()
+        for _, button in ipairs(buttons) do
+            if button.kind == kind or (button.kind == "off" and kind == nil) then
+                UI.SetBorderColor(button, r, g, b, 0.9)
+                button.label:SetTextColor(1, 1, 1, 1)
+            else
+                UI.SetBorderColor(button, 1, 1, 1, 0.18)
+                button.label:SetTextColor(1, 1, 1, 0.6)
+            end
+        end
+    end
+    local specs = {
+        { "off", L["Live"] }, { "cat", L["Cat"] }, { "bear", L["Bear"] },
+        { "caster", L["Caster"] }, { "moonkin", L["Moonkin"] },
+    }
+    local x = 78
+    for _, spec in ipairs(specs) do
+        local button = UI.Button(strip, spec[2], 64, 22, function()
+            if ns.InCombat() then
+                ns.Print(L["Preview is not available in combat."])
+                return
+            end
+            ns.SetPreview(spec[1] ~= "off" and spec[1] or nil, strip.clearcast)
+            Mark()
+        end)
+        button.kind = spec[1]
+        button:SetPoint("LEFT", strip, "LEFT", x, 0)
+        button:HookScript("OnLeave", Mark)
+        x = x + 68
+        buttons[#buttons + 1] = button
+    end
+    local omen = UI.Button(strip, L["Clearcasting"], 96, 22, function()
+        strip.clearcast = not strip.clearcast
+        local kind = ns.PreviewKind()
+        if kind and not ns.InCombat() then
+            ns.SetPreview(kind, strip.clearcast)
+        end
+    end)
+    omen:SetPoint("LEFT", strip, "LEFT", x + 8, 0)
+
+    local unlock = UI.Button(strip, L["Unlock"], 96, 22, function(self)
+        ns.SetUnlocked(not ns.unlocked)
+        self.label:SetText(ns.unlocked and L["Lock"] or L["Unlock"])
+    end)
+    unlock:SetPoint("RIGHT", strip, "RIGHT", -UI.PAD, 0)
+    strip.Mark = Mark
+    ns.Listen("PREVIEW_ENDED", Mark)
+    ns.Listen("UNLOCK_CHANGED", function(unlocked)
+        unlock.label:SetText(unlocked and L["Lock"] or L["Unlock"])
+    end)
+    Mark()
+    return strip
+end
+
+local function Build()
+    local L = ns.L
+    window = CreateFrame("Frame", "ForeverCatLitterOptions", UIParent)
+    window:SetSize(WIDTH, HEIGHT)
+    window:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
+    window:SetFrameStrata("DIALOG")
+    window:SetFrameLevel(50)
+    window:SetClampedToScreen(true)
+    window:EnableMouse(true)
+    window:SetMovable(true)
+    window:Hide()
+    local bg = UI.Tex(window, "BACKGROUND", UI.C.panel[1], UI.C.panel[2], UI.C.panel[3], 0.98)
+    bg:SetAllPoints()
+    UI.Border(window, 1, 1, 1, 0.1)
+
+    -- Header (drag handle)
+    local header = CreateFrame("Frame", nil, window)
+    header:SetPoint("TOPLEFT")
+    header:SetPoint("TOPRIGHT")
+    header:SetHeight(HEADER)
+    header:EnableMouse(true)
+    header:RegisterForDrag("LeftButton")
+    header:SetScript("OnDragStart", function()
+        window:StartMoving()
+    end)
+    header:SetScript("OnDragStop", function()
+        window:StopMovingOrSizing()
+    end)
+    local headerBg = UI.Tex(header, "BACKGROUND", UI.C.header[1], UI.C.header[2], UI.C.header[3], 1)
+    headerBg:SetAllPoints()
+    local r, g, b = UI.Accent()
+    local accentLine = UI.Tex(header, "ARTWORK", r, g, b, 0.9)
+    accentLine:SetPoint("BOTTOMLEFT")
+    accentLine:SetPoint("BOTTOMRIGHT")
+    accentLine:SetHeight(2)
+    local logo = header:CreateTexture(nil, "ARTWORK")
+    logo:SetTexture(ns.Media.LOGO)
+    logo:SetSize(44, 44)
+    logo:SetPoint("LEFT", header, "LEFT", 14, 1)
+    local title = UI.Text(header, 20, 1)
+    title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 12, -3)
+    title:SetText(L["Forever Cat Litter"])
+    local subtitle = UI.Text(header, 11, 0.5)
+    subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
+    subtitle:SetText(string.format(L["Druid HUD for WoW Forever  ·  v%s"], ns.version))
+    local close = UI.Button(header, "X", 26, 22, function()
+        window:Hide()
+    end)
+    close:SetPoint("RIGHT", header, "RIGHT", -14, 0)
+
+    -- Sidebar
+    local sidebar = CreateFrame("Frame", nil, window)
+    sidebar:SetPoint("TOPLEFT", window, "TOPLEFT", 0, -HEADER)
+    sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, 0)
+    sidebar:SetWidth(SIDEBAR)
+    local sidebarBg = UI.Tex(sidebar, "BACKGROUND", UI.C.sidebar[1], UI.C.sidebar[2], UI.C.sidebar[3], 1)
+    sidebarBg:SetAllPoints()
+    navButtons = {}
+    for index, entry in ipairs(pages) do
+        local button = CreateFrame("Button", nil, sidebar)
+        button:SetHeight(32)
+        button:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 0, -8 - (index - 1) * 32)
+        button:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", 0, -8 - (index - 1) * 32)
+        button.entry = entry
+        button.glow = UI.Tex(button, "BACKGROUND", 1, 1, 1, 0.1)
+        button.glow:SetAllPoints()
+        button.glow:Hide()
+        button.hover = UI.Tex(button, "BACKGROUND", 1, 1, 1, 0.05)
+        button.hover:SetAllPoints()
+        button.hover:Hide()
+        button.bar = UI.Tex(button, "ARTWORK", 1, 1, 1, 1)
+        button.bar:SetPoint("TOPLEFT")
+        button.bar:SetPoint("BOTTOMLEFT")
+        button.bar:SetWidth(3)
+        button.bar:Hide()
+        button.label = UI.Text(button, 13, 0.6)
+        button.label:SetPoint("LEFT", button, "LEFT", 20, 0)
+        button.label:SetText(entry.title())
+        button:SetScript("OnEnter", function(self)
+            self.hover:Show()
+        end)
+        button:SetScript("OnLeave", function(self)
+            self.hover:Hide()
+        end)
+        button:SetScript("OnClick", function(self)
+            ShowPage(self.entry)
+        end)
+        navButtons[index] = button
+    end
+
+    local strip = BuildStrip(window)
+    window.strip = strip
+
+    -- Scrolling content
+    scroll = CreateFrame("ScrollFrame", nil, window)
+    scroll:SetPoint("TOPLEFT", window, "TOPLEFT", SIDEBAR, -HEADER - STRIP)
+    scroll:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", 0, 1)
+    scroll:EnableMouseWheel(true)
+    content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(CONTENT_WIDTH - 12, 10)
+    scroll:SetScrollChild(content)
+    scroll.thumb = UI.Tex(scroll, "OVERLAY", 1, 1, 1, 0.27)
+    scroll.thumb:SetWidth(4)
+    scroll.offset = 0
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        UI.CloseMenu()
+        self.offset = (self.offset or 0) - delta * 60
+        UpdateScrollBar()
+    end)
+
+    window:SetScript("OnShow", function()
+        strip.Mark()
+        if current then
+            current.page:Sync()
+            UpdateScrollBar()
+        end
+    end)
+    window:SetScript("OnHide", function()
+        UI.CloseMenu()
+        -- Leaving the options ends any preview: the HUD goes back to the real form.
+        if ns.PreviewKind() then
+            ns.SetPreview(nil)
+        end
+    end)
+    if UISpecialFrames then
+        table.insert(UISpecialFrames, "ForeverCatLitterOptions")
+    end
+    ShowPage(pages[1])
+end
+
+function ns.OpenOptions(pageKey)
+    if not ns.ready then
+        return
+    end
+    if not window then
+        Build()
+    end
+    window:SetScale(ns.Clamp(ns.global.optionsScale or 1, 0.6, 1.6))
+    window:Show()
+    if pageKey then
+        UI.ShowPageByKey(pageKey)
+    end
+end
+
+function ns.ToggleOptions()
+    if window and window:IsShown() then
+        window:Hide()
+    else
+        ns.OpenOptions()
+    end
+end
+
+function UI.RescrollCurrent()
+    if window and current and current.page then
+        content:SetHeight(current.page.frame:GetHeight())
+        UpdateScrollBar()
+    end
+end

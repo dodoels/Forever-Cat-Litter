@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-- New **Cast Sounds** tab: play your own .ogg or .wav file when you cast a spell. Add as many as
+- New **Cast Sounds** tab: play your own .ogg, .wav or .mp3 file when you cast a spell. Add as many as
   you like; each has a spell (every rank counts), a sound file, when it plays (cast succeeds, or
   cast / channel starts), a volume channel, a note, and a Test button.
 

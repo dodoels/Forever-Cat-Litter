@@ -23,7 +23,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 14 | **The HUD must not move or resize when the form changes** | `Layout.lua`, `ResourceBars.lua`, `ComboPoints.lua`, `Cooldowns.lua` | built (tested offline: identical geometry in caster, cat, bear, moonkin) |
 | 15 | Command `/miao`; author, links and "personal use" note | `Commands.lua`, `GamePanel.lua`, About page, README | built |
 | 16 | Light on CPU and memory | see "Performance" | built |
-| 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
+| 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav / .mp3, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
 
 ## Layout: nothing moves on a shapeshift
 
@@ -115,7 +115,7 @@ Dialog, Ambience, Music) and a free-text note. A master switch turns them all of
 
 - The path is relative to the game folder (`_forever_`), e.g.
   `Interface\AddOns\MiaoSounds\rip.ogg`; a full Windows path is cut to the part from
-  `Interface\`, forward slashes become backslashes. Only `.ogg` and `.wav` are accepted.
+  `Interface\`, forward slashes become backslashes. Only `.ogg`, `.wav` and `.mp3` are accepted.
 - The page lists every rule with a Test button, up / down and delete; "Add" appends an empty rule.
   The spell is picked from the druid spells the character knows (from the game data, shapeshift
   forms included) or typed as an ID or a name.

@@ -137,6 +137,7 @@ refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` retu
 |---|---|
 | `UNIT_SPELLCAST_SUCCEEDED` / `_START` / `_CHANNEL_START` for the player carry the spell ID as a plain number, in combat too | reported (Catnip) for SUCCEEDED; assumed for START and CHANNEL_START. A secret ID is skipped |
 | `PlaySoundFile(path, channel)` plays an .ogg or .wav from inside the game folder and returns `willPlay` | reported (ForeverAuras' custom sound path) |
+| .mp3 plays the same way | assumed (the client has long played .mp3 through `PlaySoundFile`); not yet tried on Forever |
 | A path outside `Interface\AddOns\` (e.g. `Interface\MiaoSounds\`) works too | assumed; the page suggests a folder under `AddOns` to be safe |
 | A file added while the client runs is found after `/reload` | reported for textures (Catnip, 2026-09-27); assumed for sounds, the page says a restart may be needed |
 

@@ -47,7 +47,7 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] A rule set to "cast or channel starts" on Healing Touch plays as the cast begins; one on
       Tranquility plays as the channel begins.
 - [ ] A file copied in while the game runs: does `/reload` find it, or is a restart needed?
-- [ ] A .wav file plays too; the channel setting follows that volume slider.
+- [ ] A .wav file and an .mp3 file play too; the channel setting follows that volume slider.
 - [ ] Add, delete, move up / down, and the note all keep their values after `/reload`.
 
 ## Open: assumptions still unverified

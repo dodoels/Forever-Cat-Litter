@@ -1,0 +1,75 @@
+# Runs on every push and pull request: checks the addon, runs the offline tests and builds the
+# installable zip. The zip is kept as a workflow artifact, so every green commit has a build.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Check, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+
+      # Two Lua 5.1 implementations: the reference interpreter's compiler for syntax (the game
+      # runs Lua 5.1), and gopher-lua to run the tests (the same one used locally).
+      - name: Install Lua tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.1
+          go install github.com/yuin/gopher-lua/cmd/glua@v1.1.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Structure (toc, class gate, media, paths)
+        run: python tools/check.py
+
+      - name: Lua 5.1 syntax
+        run: |
+          status=0
+          while IFS= read -r file; do
+            luac5.1 -p "$file" || status=1
+          done < <(find ForeverCatLitter tests -name '*.lua' | sort)
+          exit $status
+
+      - name: Translations
+        run: python tools/locales.py
+
+      - name: Offline tests
+        run: |
+          glua tests/run.lua
+          glua tests/run_other_class.lua
+
+      - name: Build the zip
+        run: python tools/package.py
+
+      - name: Read the version
+        id: version
+        run: echo "version=$(grep -m1 '^## Version:' ForeverCatLitter/ForeverCatLitter.toc | sed 's/^## Version: *//' | tr -d '\r')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiaoLitter-${{ steps.version.outputs.version }}-${{ github.sha }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30

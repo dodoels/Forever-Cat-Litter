@@ -2,8 +2,10 @@
 
 ## Steps
 
-1. **Build the zip**: `python tools/package.py` → `dist/MiaoLitter-<version>.zip`. It holds one
-   folder, `ForeverCatLitter/`, with `LICENSE` and `NOTICE.md` inside it.
+1. **Get the zip.** Either from GitHub (every green CI run keeps it as an artifact; every version
+   tag publishes it as a release, through `.github/workflows/release.yml`) or locally with
+   `python tools/package.py` → `dist/MiaoLitter-<version>.zip`. It holds one folder,
+   `ForeverCatLitter/`, with `LICENSE` and `NOTICE.md` inside it.
 2. **Create the project** at <https://authors.curseforge.com> (sign in, *Create Project*):
    - Game: World of Warcraft. Type: Addons.
    - Name: `Miao Litter`. Summary: the one-line summary below.
@@ -19,7 +21,7 @@
 5. **Record the project ID.** It is shown on the project page. Add it to the `.toc` as
    `## X-Curse-Project-ID: <id>` so the CurseForge app can match installs.
 6. **Each release after that**: bump `## Version` in the `.toc`, add the entry to `CHANGELOG.md`,
-   run the tests, `python tools/package.py`, upload the new zip.
+   push, tag `v<version>`; download the zip from the GitHub release and upload it.
 
 Optional later: upload automatically from a git tag with the BigWigsMods packager in a GitHub
 Action. It needs a CurseForge API token stored as the repository secret `CF_API_KEY` and a

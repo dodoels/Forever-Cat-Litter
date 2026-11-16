@@ -122,8 +122,13 @@ powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game "C:\Program Fil
 
 ## 🛠️ 开发者看这里
 
+[![CI](https://github.com/dodoels/Forever-Cat-Litter/actions/workflows/ci.yml/badge.svg)](https://github.com/dodoels/Forever-Cat-Litter/actions/workflows/ci.yml)
+
+每次推送都会由 GitHub Actions 检查、测试并打出可安装的 zip；打版本 tag 会自动发布成 release。
+
 ```bash
 glua tests/run.lua              # 离线测试（Lua 5.1，gopher-lua 即可）
+python tools/check.py           # 检查 toc、职业限制、素材文件
 python tools/locales.py         # 检查每条文本都有中文翻译
 python tools/make_textures.py   # 重新生成材质和图标
 python tools/mockup.py          # 重画主题示意图

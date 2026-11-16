@@ -136,8 +136,14 @@ The full story, with what's verified and what's still a guess, is in
 
 ## 🛠️ For developers
 
+[![CI](https://github.com/dodoels/Forever-Cat-Litter/actions/workflows/ci.yml/badge.svg)](https://github.com/dodoels/Forever-Cat-Litter/actions/workflows/ci.yml)
+
+Every push is checked and tested by GitHub Actions, which also builds the installable zip;
+a version tag publishes it as a release.
+
 ```bash
 glua tests/run.lua              # offline tests (Lua 5.1; gopher-lua works)
+python tools/check.py           # toc, class gate, media files
 python tools/locales.py         # every string has a Chinese translation
 python tools/make_textures.py   # regenerate textures and the logo
 python tools/mockup.py          # redraw the theme picture

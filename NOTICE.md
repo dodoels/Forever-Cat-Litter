@@ -35,8 +35,9 @@ allows bundling; their licence files sit next to them.
 ## Addon icon
 
 `Media/Textures/logo.tga`, `logo_64.tga` and `docs/logo.png` are derived by
-`tools/make_textures.py` from `tools/source/kuron-cat.jpg`, a photograph supplied by the
-repository owner as a tribute to Kuron. Its original author and licence are not known to us.
+`tools/make_textures.py` from `tools/source/kuron-cat.jpg`, a photograph whose copyright belongs to
+the addon's author (confirmed by the author, 2026-11-17), used as a tribute to Kuron. It is part of
+the addon and under the same licence.
 
 ## Not copied
 

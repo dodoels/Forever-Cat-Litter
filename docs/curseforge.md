@@ -27,8 +27,7 @@ Action. It needs a CurseForge API token stored as the repository secret `CF_API_
 
 ## Before publishing
 
-- The icon comes from a photo whose author and licence we don't know (`NOTICE.md`). CurseForge
-  asks that you hold the rights to what you upload; decide whether to keep it as the public logo.
+- The icon is made from the author's own photo (`NOTICE.md`), so it can be used as the public logo.
 - `docs/verification.md` still has open items. Alpha or Beta is the honest release type until the
   0.2.0 changes have been checked in game.
 

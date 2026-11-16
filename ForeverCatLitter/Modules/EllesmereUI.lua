@@ -67,7 +67,7 @@ local function RegisterUnlock()
     local ok, element = pcall(eui.MakeUnlockElement, {
         key = "ForeverCatLitter_HUD",
         label = L["Cat Litter HUD"],
-        group = "Forever Cat Litter",
+        group = "Cat Litter",
         order = 1,
         noResize = true,
         getFrame = function()
@@ -119,7 +119,7 @@ local function RegisterPlugin()
         modules = {
             {
                 key = "General",
-                title = "Forever Cat Litter",
+                title = L["Cat Litter"],
                 description = L["Druid HUD: resource bars, combo points, shapeshift counter, cooldowns and cat rotation hints."],
                 pages = { L["General"] },
                 buildPage = function(_, parent, yOffset)

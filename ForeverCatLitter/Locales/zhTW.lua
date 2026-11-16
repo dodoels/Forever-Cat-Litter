@@ -3,7 +3,7 @@
 local ADDON, ns = ...
 
 ns.RegisterLocale("zhTW", {
-    ["Forever Cat Litter"] = "貓砂 Forever Cat Litter",
+    ["Cat Litter"] = "貓砂",
     ["General"] = "一般",
     ["Appearance"] = "外觀",
     ["Resource Bars"] = "資源條",

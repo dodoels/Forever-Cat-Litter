@@ -1,6 +1,6 @@
 # Third-party material
 
-Forever Cat Litter's own code and generated textures are under GPL-3.0 (`LICENSE`).
+Cat Litter's own code and generated textures are under GPL-3.0 (`LICENSE`).
 
 ## From ForeverAuras (github.com/neroxrw/foreverauras)
 

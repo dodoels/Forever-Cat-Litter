@@ -1,11 +1,11 @@
--- Forever Cat Litter: namespace, module registry, event and message buses.
+-- Cat Litter (猫砂): namespace, module registry, event and message buses.
 --
 -- Every file starts with `local ADDON, ns = ...`. Nothing here creates globals except the
 -- SavedVariables table and the slash commands (Options/Commands.lua).
 local ADDON, ns = ...
 
 ns.name = ADDON
-ns.title = "Forever Cat Litter"
+ns.title = "Cat Litter"
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 

@@ -4,7 +4,7 @@ local ADDON, ns = ...
 
 ns.RegisterLocale("zhCN", {
     -- Window, navigation
-    ["Forever Cat Litter"] = "猫砂 Forever Cat Litter",
+    ["Cat Litter"] = "猫砂",
     ["Druid HUD for WoW Forever  ·  v%s"] = "无限服德鲁伊专用监控  ·  v%s",
     ["General"] = "常规",
     ["Appearance"] = "外观",

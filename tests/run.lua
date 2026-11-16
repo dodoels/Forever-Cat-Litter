@@ -248,7 +248,7 @@ clean("slash commands")
 
 -- Chinese: every key resolves, language switch works.
 ns.SetLanguage("zhCN")
-check(ns.L["General"] == "常规", "zhCN strings load")
+check(ns.L["General"] == "常规" and ns.L["Cat Litter"] == "猫砂", "zhCN strings load, addon is named 猫砂")
 ns.SetLanguage("zhTW")
 check(ns.L["General"] == "一般" and ns.L["Scale"] == "缩放", "zhTW falls back to zhCN")
 ns.SetLanguage("enUS")

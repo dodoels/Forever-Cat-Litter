@@ -1,85 +1,149 @@
-# Forever Cat Litter
+<div align="center">
 
-<img src="docs/logo.png" width="96" alt="Forever Cat Litter" />
+<img src="docs/logo.png" width="128" alt="Cat Litter" />
 
-A Druid HUD for **WoW Forever** (interface 16001). Resource bars in every form, combo points, a
-shapeshift counter, a Clearcasting alert, cat rotation hints and cooldown rows that replace the
-game's Cooldown Manager display. English and 简体中文 built in. [中文说明](README.zh-CN.md)
+# 🐾 Cat Litter
 
-> **Status: 0.1.0, not yet verified in game.** The code passes its offline tests (a mock client
-> with secret values), but nothing here has run in the real client yet. `docs/verification.md` is
-> the checklist for the first in-game session.
+**Everything a druid needs to see, in one tidy box.**
 
-## For Kuron
+A Druid HUD for **WoW Forever** · interface 16001 · English & 简体中文
+
+[中文说明 🇨🇳](README.zh-CN.md) · [What's inside](#-whats-in-the-box) · [Install](#-install) · [Commands](#%EF%B8%8F-commands)
+
+</div>
+
+---
+
+> 🚧 **0.1.0 — fresh out of the bag, not yet tested in game.**
+> The code passes its offline tests (a mock client that hands out secret values), but it has never
+> run in the real client. [`docs/verification.md`](docs/verification.md) is the checklist for the
+> first session. Expect rough edges and please report them.
+
+## 🕯️ For Kuron
 
 The cat in the icon is for **Kuron**, a contributor to the Druid Discord community who passed away
-a year ago. Thank you for everything you gave to druids.
+a year ago. Thank you for everything you gave to druids. This one's for you. 🧡
+
+## 👀 A look
 
 ![Themes](docs/mockup.png)
 
-*The six themes in Cat Form with the Classic layout. A drawing from the addon's own numbers
-(`tools/mockup.py`), not a screenshot: icons are placeholders.*
+<sub>The six themes in Cat Form with the Classic layout. Drawn from the addon's own numbers
+(`tools/mockup.py`); not a screenshot, and the icons are placeholders.</sub>
 
-## What it does
+## 📦 What's in the box
 
-| | |
+### 🔋 Resource bars, in every form
+The main bar follows you: ⚡ energy as a cat, 😤 rage as a bear, 💧 mana as everything else. Your
+mana never disappears: a thin mana bar rides along in Cat and Bear Form. And while you're a bear
+or casting, a thin **background energy** bar shows what's waiting for you back in Cat Form — on
+its own line, or tucked behind the main bar.
+
+### 🔴 Combo points
+Five segments that follow your target the way Forever counts them. Squares, soft squares, circles,
+diamonds… or **paw prints** 🐾.
+
+### 🔄 Shapeshift counter
+*"Can I shift again?"* Answered before you ask. One badge counts how many more shapeshifts your
+mana pays for; another counts Shifting Power casts in Cat Form. Both stay live **in combat**.
+
+### ✨ Clearcasting alert
+Omen of Clarity procs and you'll know: a pulsing glow around the bars, a flash, a timer line, a
+big icon, and a sound if you want one. No Cooldown Manager setup needed.
+
+### 🎯 Cat rotation hints
+Not a scrolling "press this next" queue. Five **fixed slots** that light up when a rule holds, so
+each spot always means the same thing:
+
+| Slot | Lights up when |
 |---|---|
-| **Resource bars** | The main bar follows the form: energy (Cat), rage (Bear), mana (everything else). A thin mana bar shows mana in Cat and Bear Form; a thin *background energy* bar shows the Cat Form energy waiting for you in Bear and caster form (as its own line or drawn behind the main bar). |
-| **Combo points** | Five segments (square, soft, circle, diamond or paw), per-target as Forever counts them. |
-| **Shapeshift counter** | How many more shapeshifts your mana pays for, and how many Shifting Power casts (Cat Form). Live in combat. |
-| **Clearcasting alert** | Pulsing glow around the bars, a flash, a timer line, a large icon, an optional sound. Works in combat with no Cooldown Manager setup. |
-| **Cat rotation hints** | Five fixed slots that light up: Rip / Rake about to expire (or missing), Bite's energy requirement met at 4 or 5 points, Shifting Power at or below its energy ceiling, and "pool energy". Not a scrolling queue. Each has a switch; numbers come in *Cat / Shred* and *Hybrid / Claw* presets and are editable. |
-| **Cooldown rows** | Icons above and below the bars. By default they mirror the game's Cooldown Manager (Essential on top, Utility below) and hide its bars, so you keep choosing cooldowns in the game's own settings. Or use your own list: spell IDs, trinket slots. |
-| **Themes and layouts** | Six themes (Feral, Ellesmere, Blizzard, Midnight, Kitten, Mono) and five layouts (Classic, Compact, Wide, Stacked, Underlay); every value stays editable. Bar textures and fonts from LibSharedMedia are offered when present. |
-| **EllesmereUI** | Follows its accent colour, adds a page to its options, registers the HUD in its unlock mode, and leaves the game's cooldown bars alone when EllesmereUI's Cooldown Manager owns them. Fully standalone without it. |
-| **Profiles** | Per character, with copy, reset, and text export / import (parsed, never executed). |
+| 🩸 **Rip** | it's about to fall off (or isn't on the target at 4+ points) |
+| 🩸 **Rake** | it's about to fall off (or is missing) |
+| 🦷 **Bite** | you have the energy for it at 4 or 5 combo points |
+| 💠 **Shifting Power** | it's ready, affordable, and your energy is at or below the ceiling |
+| ⏳ **Pool** | 4+ points but not enough energy for Bite yet — stop spending |
 
-## Install
+Every hint has its own switch. The numbers come as **Cat / Shred** and **Hybrid / Claw** presets
+from the wowsims feral rotation, and every one of them is yours to change.
 
-Copy the `ForeverCatLitter` folder into `World of Warcraft/_forever_/Interface/AddOns/`, or from a
-checkout on Windows:
+### ⏱️ Cooldown rows
+Icons above and below the bars that **replace the game's Cooldown Manager display** — while still
+using it as the source. Essential cooldowns go on top, Utility below, in the order you set in the
+game's own settings. Prefer your own list? Add spell IDs and trinket slots.
+
+### 🎨 Make it yours
+- **6 themes** — Feral, Ellesmere, Blizzard, Midnight, Kitten, Mono
+- **5 layouts** — Classic, Compact, Wide, Stacked, Underlay
+- Textures, fonts, borders, colours, sizes, block order: all editable afterwards
+- LibSharedMedia textures and fonts show up automatically
+- A **live preview** of every form right from the settings window
+- Profiles per character, with copy, reset, and text export / import
+
+### 🤝 Plays nice with EllesmereUI
+Follows its accent colour, adds a page to its options, joins its unlock mode, and keeps its hands
+off the game's cooldown bars when EllesmereUI's Cooldown Manager owns them. Works completely on
+its own too.
+
+## 📥 Install
+
+1. Copy the `ForeverCatLitter` folder into `World of Warcraft/_forever_/Interface/AddOns/`
+2. `/reload`
+3. `/fcl` to open the settings
+
+From a checkout on Windows, one line does the copy:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game "C:\Program Files (x86)\World of Warcraft\_forever_"
 ```
 
-Then `/reload`. Open the settings with `/fcl`.
+## ⌨️ Commands
 
-## Commands
-
-| Command | |
+| Command | What it does |
 |---|---|
-| `/fcl` | Open the settings |
-| `/fcl unlock`, `/fcl lock` | Move the HUD |
-| `/fcl preview cat\|bear\|caster\|moonkin\|off` | Show the HUD as it looks in a form, with sample values |
-| `/fcl reset` | Reset the position |
-| `/fcl status` | What the addon detected (Cooldown Manager, EllesmereUI, curves, last error) |
-| `/fcl debug` | Toggle debug messages |
+| `/fcl` | ⚙️ Open the settings |
+| `/fcl unlock` · `/fcl lock` | 🖱️ Move the HUD |
+| `/fcl preview cat` (or `bear`, `caster`, `moonkin`, `off`) | 👁️ See the HUD in a form, with sample values |
+| `/fcl reset` | 📍 Put it back in the middle |
+| `/fcl status` | 🔍 What the addon detected, and the last error if any |
+| `/fcl debug` | 🐛 Toggle debug messages |
 
-## How it works in combat
+`/catlitter` works too.
 
-Forever uses the modern addon API, where power, cooldown timings and auras are *secret* in combat:
-an addon can display them but not compare them. Everything here is built on that rule. Bars take
-the raw values; counts and thresholds are step curves the game engine evaluates; debuff timers are
-AuraContainer buttons the engine drives. `docs/api-notes.md` has the details and what is still
-unverified.
+## 🧠 How it survives combat
 
-## Development
+Forever uses the modern addon API, where power, cooldown timings and auras are **secret** in
+combat: an addon may *show* them but may not *read* them. Cat Litter is built around that rule
+from the ground up:
+
+- 📊 Bars are handed the raw values and draw themselves
+- 🔢 Counts and thresholds are step curves the game engine evaluates for us
+- ⏳ Debuff timers are buttons the engine drives
+- 💡 Clearcasting is spotted by watching an ability's cost drop to zero
+
+The full story, with what's verified and what's still a guess, is in
+[`docs/api-notes.md`](docs/api-notes.md).
+
+## 🛠️ For developers
 
 ```bash
-glua tests/run.lua          # offline tests (Lua 5.1; gopher-lua works)
-python tools/locales.py     # every string has a zhCN translation
+glua tests/run.lua              # offline tests (Lua 5.1; gopher-lua works)
+python tools/locales.py         # every string has a Chinese translation
 python tools/make_textures.py   # regenerate textures and the logo
+python tools/mockup.py          # redraw the theme picture
 ```
 
-Start with `docs/spec.md`, `docs/architecture.md` and `docs/api-notes.md`.
+Start with [`docs/spec.md`](docs/spec.md),
+[`docs/architecture.md`](docs/architecture.md) and [`docs/api-notes.md`](docs/api-notes.md).
 
-## Credits and licence
+## 💛 Credits
 
-GPL-3.0 (see `LICENSE`). Game data and rotation rules come from
-[wowsims Forever](https://github.com/wowsims/forever). API research leans on
-[Catnip](https://github.com/DurtsGaming/Catnip) by Durts,
-[ForeverAuras](https://github.com/neroxrw/foreverauras),
-[EllesmereUI](https://github.com/EllesmereGaming/EllesmereUI) and
-[Lychee Dev](https://github.com/Follen/Lychee-Dev). Some textures and fonts are from ForeverAuras;
-`NOTICE.md` lists every third-party file and its licence, including one open question.
+- 🧮 Game data and rotation rules: [wowsims Forever](https://github.com/wowsims/forever)
+- 🔬 API research: [Catnip](https://github.com/DurtsGaming/Catnip) by Durts,
+  [ForeverAuras](https://github.com/neroxrw/foreverauras),
+  [EllesmereUI](https://github.com/EllesmereGaming/EllesmereUI),
+  [Lychee Dev](https://github.com/Follen/Lychee-Dev)
+- 🖼️ Some textures and fonts come from ForeverAuras
+- 🐱 And Kuron, always
+
+Licensed under GPL-3.0 (see [`LICENSE`](LICENSE)). [`NOTICE.md`](NOTICE.md) lists every
+third-party file and its licence, including one open question.

@@ -1,12 +1,22 @@
-# Publishes a GitHub release when a version tag is pushed (v0.2.0, v0.3.0-beta.1 ...).
-# The same checks as CI run first; the tag must match `## Version` in the .toc. The release
-# carries the installable zip, which is also what gets uploaded to CurseForge by hand
-# (docs/curseforge.md). A tag with a hyphen is published as a pre-release.
+# Publishes a version when a tag is pushed (v1.0.0, v1.1.0-beta.1 ...):
+#   1. the same checks as CI; the tag must match `## Version` in the .toc
+#   2. a GitHub release with the installable zip
+#   3. an upload to CurseForge, if the project is set up (see below)
+# A tag with a hyphen is a pre-release on GitHub; a tag containing "alpha" or "beta" is uploaded
+# to CurseForge as that release type.
+#
+# CurseForge needs two things, both set once:
+#   * the repository secret CF_API_KEY (an API token from https://authors.curseforge.com/account/api-tokens)
+#   * `## X-Curse-Project-ID: <id>` in the .toc
+# Without them the upload step runs as a dry run: it packages but uploads nothing.
+#
+# "Run workflow" (manual) is always a dry run of everything: no release, no upload.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,7 +25,10 @@ jobs:
   release:
     name: Test, build, publish
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,8 +48,19 @@ jobs:
           go install github.com/yuin/gopher-lua/cmd/glua@v1.1.1
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
+      - name: Version and tag
+        id: version
+        run: |
+          version=$(python -c "import re; print(re.search(r'^## Version: (.+)$', open('ForeverCatLitter/ForeverCatLitter.toc', encoding='utf-8').read(), re.M).group(1).strip())")
+          project=$(python -c "import re; m = re.search(r'^## X-Curse-Project-ID: *(\d+)', open('ForeverCatLitter/ForeverCatLitter.toc', encoding='utf-8').read(), re.M); print(m.group(1) if m else '')")
+          if [ "$DRY_RUN" = "yes" ]; then tag="v$version"; else tag="$GITHUB_REF_NAME"; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version $version, tag $tag, CurseForge project '${project:-not set}', dry run: $DRY_RUN"
+
       - name: Structure, and the tag matches the .toc version
-        run: python tools/check.py --tag "$GITHUB_REF_NAME"
+        run: python tools/check.py --tag "${{ steps.version.outputs.tag }}"
 
       - name: Lua 5.1 syntax
         run: |
@@ -57,11 +81,64 @@ jobs:
       - name: Build the zip
         run: python tools/package.py
 
-      - name: Publish the release
+      - name: Publish the GitHub release
+        if: env.DRY_RUN == 'no'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           prerelease=""
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease="--prerelease"; fi
           gh release create "$GITHUB_REF_NAME" dist/*.zip \
-            --title "Miao Litter $GITHUB_REF_NAME" --generate-notes $prerelease
+            --title "Miao Litter $GITHUB_REF_NAME" --notes-file <(python tools/package.py --notes) $prerelease
+
+      # CurseForge. The BigWigsMods packager knows WoW Forever (interface 16xxx) and picks the game
+      # version from the .toc. It wants the addon at the root of a git checkout, so a small flat
+      # repository is made from the addon folder first.
+      - name: Prepare the package for CurseForge
+        run: |
+          flat="$RUNNER_TEMP/flat"
+          mkdir -p "$flat"
+          cp -r ForeverCatLitter/. "$flat/"
+          cp LICENSE NOTICE.md CHANGELOG.md "$flat/"
+          python tools/package.py --notes > "$flat/RELEASE_NOTES.md"
+          cat > "$flat/.pkgmeta" <<'EOF'
+          package-as: ForeverCatLitter
+          manual-changelog:
+            filename: RELEASE_NOTES.md
+            markup-type: markdown
+          ignore:
+            - RELEASE_NOTES.md
+          EOF
+          sed -i 's/^          //' "$flat/.pkgmeta"
+          cd "$flat"
+          git init -q
+          git config user.name "release"
+          git config user.email "release@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Miao Litter ${{ steps.version.outputs.tag }}"
+          git tag "${{ steps.version.outputs.tag }}"
+          cat .pkgmeta
+
+      - name: Upload to CurseForge
+        run: |
+          cd "$RUNNER_TEMP/flat"
+          curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/packager.sh"
+          project="${{ steps.version.outputs.project }}"
+          if [ "$DRY_RUN" = "no" ] && [ -n "$CF_API_KEY" ] && [ -n "$project" ]; then
+            echo "Uploading to CurseForge project $project"
+            bash "$RUNNER_TEMP/packager.sh" -p "$project"
+          else
+            echo "Dry run (tag push: $([ "$DRY_RUN" = "no" ] && echo yes || echo no), API key: $([ -n "$CF_API_KEY" ] && echo set || echo missing), project ID: ${project:-missing}): packaging only, nothing is uploaded"
+            unset CF_API_KEY
+            bash "$RUNNER_TEMP/packager.sh" -d -p 0
+          fi
+          ls -la .release/*.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.version.outputs.tag }}
+          path: |
+            dist/*.zip
+            ${{ runner.temp }}/flat/.release/*.zip
+          if-no-files-found: error
+          retention-days: 30

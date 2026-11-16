@@ -1,24 +1,45 @@
 """Builds the release zip for CurseForge (or any manual install).
 
-    python tools/package.py
+    python tools/package.py            build dist/MiaoLitter-<version>.zip
+    python tools/package.py --notes    print this version's section of CHANGELOG.md (release notes)
 
-Writes dist/MiaoLitter-<version>.zip holding one folder, ForeverCatLitter/, ready to drop into
-Interface/AddOns. LICENSE and NOTICE.md are copied into that folder inside the zip: the GPL asks
-for the licence to travel with every copy. The version is read from the .toc.
+The zip holds one folder, ForeverCatLitter/, ready to drop into Interface/AddOns. LICENSE and
+NOTICE.md are copied into that folder inside the zip: the GPL asks for the licence to travel with
+every copy. The version is read from the .toc.
 """
 import os
 import re
+import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = "ForeverCatLitter"
 
 
-def main():
+def version():
     toc = open(os.path.join(ROOT, ADDON, ADDON + ".toc"), encoding="utf-8").read()
-    version = re.search(r"^## Version: (.+)$", toc, flags=re.M).group(1).strip()
+    return re.search(r"^## Version: (.+)$", toc, flags=re.M).group(1).strip()
+
+
+def notes(current):
+    """The CHANGELOG.md section whose heading starts with this version."""
+    text = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
+    sections = re.split(r"(?m)^## ", text)
+    for section in sections[1:]:
+        heading, _, body = section.partition("\n")
+        if heading.strip().split(" ")[0] == current:
+            return body.strip() + "\n"
+    return "Version %s.\n" % current
+
+
+def main():
+    current = version()
+    if "--notes" in sys.argv:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdout.write(notes(current))
+        return
     os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
-    target = os.path.join(ROOT, "dist", "MiaoLitter-%s.zip" % version)
+    target = os.path.join(ROOT, "dist", "MiaoLitter-%s.zip" % current)
     count = 0
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for folder, _, files in os.walk(os.path.join(ROOT, ADDON)):

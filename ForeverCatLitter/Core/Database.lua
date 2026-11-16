@@ -191,7 +191,7 @@ end
 local function Migrate(root)
     local from = tonumber(root.version) or DB_VERSION
     if from < 2 and type(root.profiles) == "table" then
-        -- 0.2.0: fixed-size bar group, single-line top row, hints on the cooldown icons, blue
+        -- 1.0.0: fixed-size bar group, single-line top row, hints on the cooldown icons, blue
         -- Clearcasting arcs. Profiles from 0.1.0 take the new defaults for what changed shape.
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" then

@@ -381,7 +381,7 @@ end
 section_12()
 
 local function section_13()
-    -- A 0.1.0 profile is brought to the 0.2.0 shape.
+    -- A 0.1.0 profile is brought to the 1.0.0 shape.
         local old = { version = 1, profiles = { Default = {
             hud = { order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" } },
             cdTop = { offForm = "dim" }, omen = { glow = true }, hints = { preset = "shred" },

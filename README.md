@@ -14,7 +14,7 @@ A Druid HUD for **WoW Forever** · interface 16001 · English & 简体中文
 
 ---
 
-> 🚧 **0.2.0 — early days.** It runs in the game and the basics are confirmed there (bars,
+> 🚧 **1.0.0 — early days.** It runs in the game and the basics are confirmed there (bars,
 > background energy, shapeshift counter, reading the Cooldown Manager). The rest is still being
 > checked: [`docs/verification.md`](docs/verification.md) keeps the list.
 >

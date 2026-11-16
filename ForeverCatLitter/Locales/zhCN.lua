@@ -342,7 +342,7 @@ ns.RegisterLocale("zhCN", {
     ["Step curves available:"] = "可用阶梯曲线：",
     ["restricted now:"] = "当前受限：",
     ["last error:"] = "最近的错误：",
-    -- 0.2.0
+    -- 1.0.0
     ["/miao  open this window\n/miao unlock  ·  /miao lock  move the HUD\n/miao preview cat|bear|caster|moonkin|off\n/miao reset  reset the position\n/miao debug  toggle debug messages\n/miao status  what the addon detected"] = "/miao  打开本窗口\n/miao unlock  ·  /miao lock  移动监控\n/miao preview cat|bear|caster|moonkin|off  预览形态\n/miao reset  重置位置\n/miao debug  开关调试信息\n/miao status  查看插件检测到的状态",
     ["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug"] = "命令：/miao、/miao unlock、/miao lock、/miao preview <形态>、/miao reset、/miao status、/miao debug",
     ["Drag to move. /miao lock when done."] = "拖动以移动，完成后输入 /miao lock。",
@@ -394,7 +394,7 @@ ns.RegisterLocale("zhCN", {
     ["Resource bars in every form, combo points, shapeshift counter, Clearcasting alert, cat rotation hints and cooldown rows. Everything is configured in Miao Litter's own window."] = "全形态资源条、连击点、变形计数、清晰预兆提示、猫德循环提示和冷却图标排。所有设置都在猫砂自己的窗口里。",
     ["Build detected:"] = "判断的流派：",
     ["game's own cooldown display on:"] = "游戏自带冷却显示开启：",
-    -- 0.2.1
+    -- 1.0.0
     ["One-stop feral druid guide"] = "野德一站式攻略站",
     ["Combat simulator for every class"] = "全职业战斗模拟器",
     ["The author's page"] = "我的个人主页",

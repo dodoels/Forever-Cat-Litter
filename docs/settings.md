@@ -24,5 +24,5 @@ Colours are `{ r, g, b, a }`. Cooldown entries are spell IDs (numbers), `"slot:1
 or `"item:<id>"`. Export strings start with `FCL1:`; import keeps only keys that exist in the
 defaults with the same type.
 
-Saved-variable version 2 (0.2.0). `Migrate` in `Core/Database.lua` brings a version 1 profile over:
+Saved-variable version 2 (1.0.0). `Migrate` in `Core/Database.lua` brings a version 1 profile over:
 block order reset, top row hides off-form abilities, Clearcasting arcs on, build preset `auto`.

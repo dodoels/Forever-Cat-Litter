@@ -12,14 +12,14 @@ prints the last error.
 - [x] Background energy reads correctly outside Cat Form.
 - [x] The shapeshift counter is right.
 - [x] The game's Cooldown Manager list is read correctly.
-- [x] Hiding the game's Cooldown Manager from the addon does **not** work. Removed in 0.2.0; the
+- [x] Hiding the game's Cooldown Manager from the addon does **not** work. Removed in 1.0.0; the
       player switches the game's own display off in the game's settings.
 
-Found in the same session and fixed in 0.2.0 (need a re-check): the HUD moved when the form
+Found in the same session and fixed in 1.0.0 (need a re-check): the HUD moved when the form
 changed; the top row wrapped to a second line; abilities of other forms showed in the top row;
 hints sat in their own row; paw combo points were tiny and bunched.
 
-## Open: 0.2.0 changes to check first
+## Open: 1.0.0 changes to check first
 
 - [ ] **Nothing moves on a shapeshift.** Cat ↔ Bear ↔ caster, in and out of combat: the main bar,
       second row, combo row and badges stay exactly where they are.

@@ -18,14 +18,23 @@
    early), the changelog for this version from `CHANGELOG.md`, and the game version: pick the WoW
    Forever entry that matches interface 16001. (The exact label in their list has not been checked
    by us; Catnip publishes for Forever the same way.)
-5. **Record the project ID.** It is shown on the project page. Add it to the `.toc` as
-   `## X-Curse-Project-ID: <id>` so the CurseForge app can match installs.
-6. **Each release after that**: bump `## Version` in the `.toc`, add the entry to `CHANGELOG.md`,
-   push, tag `v<version>`; download the zip from the GitHub release and upload it.
+5. **Turn on automatic uploads** (once):
+   - Add `## X-Curse-Project-ID: <id>` to `ForeverCatLitter/ForeverCatLitter.toc` (the ID is on
+     the project page). The CurseForge app also uses it to match installs.
+   - Create an API token at <https://authors.curseforge.com/account/api-tokens> and store it in
+     GitHub: repository → Settings → Secrets and variables → Actions → New repository secret,
+     name `CF_API_KEY`.
+6. **Each release after that**: set `## Version` in the `.toc`, add the entry to `CHANGELOG.md`,
+   push, wait for CI to pass, then tag:
+   `git tag v<version>` and `git push origin v<version>`.
+   `.github/workflows/release.yml` checks and tests again, publishes the GitHub release and
+   uploads the same build to CurseForge, with the changelog entry as its release notes. A tag
+   containing `alpha` or `beta` (e.g. `v1.1.0-beta.1`) is uploaded as that release type.
 
-Optional later: upload automatically from a git tag with the BigWigsMods packager in a GitHub
-Action. It needs a CurseForge API token stored as the repository secret `CF_API_KEY` and a
-`.pkgmeta` file; Catnip's repository has a working example.
+Until the token and the project ID are both set, the upload step only packages (a dry run) and the
+zip is uploaded by hand. "Run workflow" on the Release workflow is always a dry run, useful to
+check the pipeline without publishing anything. Verified 2026-11-17: the packager recognises the
+addon as a WoW Forever build (game version 1.60.1, from interface 16001).
 
 ## Before publishing
 

@@ -13,7 +13,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form) |
 | `mana` | `enabled`, `text`, `showIn.cat`, `showIn.bear` |
 | `energy` | `enabled`, `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
-| `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `emptyAlpha` |
+| `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
 | `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor` |

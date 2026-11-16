@@ -162,6 +162,15 @@ local function section_2()
     check(shift.shiftBadge.spell == 9634 and shift.otherBadges[1].spell == 768 and shift.otherBadges[2].spell == 783,
         "bear: the big badge counts Dire Bear, the small cells Cat and Travel")
     check(geometry() == casterGeometry, "layout: cat -> bear moves nothing in the bar group")
+    check(combo.placeholder:IsShown() and not combo.points:IsShown(), "bear: a dark bar fills the combo row")
+    ns.db.combo.offForm = "empty"
+    ns.RefreshAll()
+    check(combo.points:IsShown() and not combo.placeholder:IsShown() and combo.points:GetAlpha() < 1, "bear: empty points, dimmed, when chosen")
+    ns.db.combo.offForm = "gap"
+    ns.RefreshAll()
+    check(not combo.points:IsShown() and not combo.placeholder:IsShown() and geometry() == casterGeometry, "bear: a gap when chosen, still nothing moves")
+    ns.db.combo.offForm = "bar"
+    ns.RefreshAll()
     setForm(31)
     check(ns.Forms.kind == "moonkin" and geometry() == casterGeometry, "layout: moonkin keeps the same geometry")
 end

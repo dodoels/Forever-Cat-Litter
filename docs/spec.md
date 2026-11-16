@@ -31,8 +31,8 @@ Blocks stack around the main bar, which is the anchor (`hud.order`, default top 
 cooldowns top, combo points, **main bar**, second row, cooldowns bottom).
 
 - The **main bar** has a fixed width and height.
-- The **combo row** keeps its height in every form; the points are hidden outside Cat Form but
-  the room stays.
+- The **combo row** keeps its height in every form. Outside Cat Form the room is filled by a dark
+  bar (default), or the five points empty and dimmed, or left as a gap (`combo.offForm`).
 - The **second row** has one fixed height. Its content depends on the form (below).
 - The **top cooldown row** is always a single line growing both ways from the centre, so its
   height never changes. Only its icons change.

@@ -438,4 +438,10 @@ ns.RegisterLocale("zhCN", {
     ["Anything you want to remember about this sound. Only you see it."] = "关于这条音效你想记下的任何内容，只有你自己看得到。",
     ["This sound"] = "这条音效",
     ["Could not play %s. Check the path; a file added while the game is running may need a /reload or a restart."] = "无法播放 %s。请检查路径；游戏运行中新放进去的文件，可能要 /reload 或重启游戏。",
+    -- 1.1.0: combo row outside Cat Form
+    ["Outside Cat Form"] = "非猎豹形态时",
+    ["A dark bar"] = "一条深色底条",
+    ["Empty points, dimmed"] = "空的连击点（变暗）",
+    ["Nothing (a gap)"] = "什么都不显示（留空）",
+    ["The row keeps its room in every form; this is what fills it when there are no combo points."] = "连击点这一行在任何形态下都保留位置；这里决定没有连击点时用什么填充。",
 })

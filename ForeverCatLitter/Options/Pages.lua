@@ -168,6 +168,8 @@ UI.RegisterPage("combo", function() return ns.L["Combo Points"] end, function(pa
     page:Dropdown(L["Shape"], "combo.shape", ns.Media.ShapeOptions)
     page:Slider(L["Height"], "combo.height", 3, 40, 1, "%d", L["Shaped points (circle, diamond, paw) are as large as the row is tall."])
     page:Slider(L["Gap"], "combo.gap", 0, 12, 1, "%d")
+    page:Dropdown(L["Outside Cat Form"], "combo.offForm", Choices("bar", "A dark bar", "empty", "Empty points, dimmed", "gap", "Nothing (a gap)"),
+        L["The row keeps its room in every form; this is what fills it when there are no combo points."])
     page:Toggle(L["Different colour for the fifth point"], "combo.useLastColor")
     page:Slider(L["Empty slot opacity"], "combo.emptyAlpha", 0, 1, 0.05, "%.2f")
     page:Note(L["Colours are on the Appearance page."])

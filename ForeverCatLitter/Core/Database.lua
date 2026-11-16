@@ -114,6 +114,7 @@ ns.DEFAULTS = {
         gap = 2,
         shape = "square",
         useLastColor = true,
+        offForm = "bar", -- outside Cat Form: bar (a dark bar) | empty (empty points, dimmed) | gap
         emptyAlpha = 1, -- alpha of the empty slot's backdrop
     },
     -- Shapeshift counter: how many more shifts (and Shifting Power casts) the mana pays for.

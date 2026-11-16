@@ -1,7 +1,8 @@
 -- Combo points (Cat Form): five segments spread across the HUD's width.
 --
--- The row keeps its height in every form (the points are hidden outside Cat Form, the room is
--- not given back), so the HUD doesn't shift on a shapeshift.
+-- The row keeps its height in every form, so the HUD doesn't shift on a shapeshift. Outside Cat
+-- Form the room shows, by choice (combo.offForm): a dark bar across the row (default), the five
+-- points empty and dimmed, or nothing.
 --
 -- Forever keeps combo points on the target (Classic rules), so the count comes from
 -- GetComboPoints("player", "target"); UnitPower keeps the previous target's count after a swap.
@@ -21,6 +22,11 @@ holder:SetSize(240, 9)
 Combo.frame = holder
 local points = CreateFrame("Frame", nil, holder) -- hidden outside Cat Form; the holder keeps the room
 points:SetAllPoints(holder)
+local placeholder = CreateFrame("Frame", nil, holder) -- the dark bar shown in its place
+placeholder:SetAllPoints(holder)
+placeholder:Hide()
+Style.CreatePanel(placeholder)
+Combo.placeholder, Combo.points = placeholder, points
 
 local segments = {}
 for i = 1, MAX do
@@ -55,7 +61,7 @@ local function Update()
     if not points:IsShown() then
         return
     end
-    local count = Points()
+    local count = InCat() and Points() or 0
     for i = 1, MAX do
         segments[i].bar:SetValue(count)
     end
@@ -63,8 +69,13 @@ end
 Combo.Update = Update
 
 local function ApplyForm()
-    holder:SetShown(ns.db.combo.enabled)
-    points:SetShown(InCat())
+    local cfg = ns.db.combo
+    local inCat = InCat()
+    local mode = cfg.offForm or "bar"
+    holder:SetShown(cfg.enabled)
+    points:SetShown(inCat or mode == "empty")
+    points:SetAlpha(inCat and 1 or 0.45)
+    placeholder:SetShown(not inCat and mode == "bar")
     Update()
 end
 
@@ -74,6 +85,8 @@ function Combo:Refresh()
     local width, height = db.hud.width, math.max(2, cfg.height)
     local shape = ns.Media.Shape(cfg.shape)
     holder:SetSize(width, height)
+    Style.ApplyPanel(placeholder)
+    Style.ApplyShadow(placeholder)
 
     local pixel = Style.Pixel(holder)
     local gap = Style.Snap(holder, cfg.gap)

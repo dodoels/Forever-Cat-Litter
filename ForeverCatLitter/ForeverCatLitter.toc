@@ -9,7 +9,7 @@
 ## X-Website: https://miao.tips
 ## X-License: GPL-2.0-only
 ## X-Curse-Project-ID: 1810878
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: ForeverCatLitterDB
 ## OptionalDeps: EllesmereUI, LibSharedMedia-3.0
 ## IconTexture: Interface\AddOns\ForeverCatLitter\Media\Textures\logo
@@ -40,6 +40,7 @@ Modules\Clearcasting.lua
 Modules\NativeCDM.lua
 Modules\Cooldowns.lua
 Modules\Hints.lua
+Modules\CastSounds.lua
 Modules\Layout.lua
 Modules\Mover.lua
 Modules\Preview.lua

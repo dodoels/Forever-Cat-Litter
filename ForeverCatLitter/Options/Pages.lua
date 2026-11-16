@@ -400,6 +400,139 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
 end)
 
 ---------------------------------------------------------------------------------------------------
+-- Cast sounds: a list of rules that grows and shrinks, so the page is rebuilt after each change
+-- to the list's shape (UI.RebuildPage).
+UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(page)
+    local L = ns.L
+    local Sounds = ns.modules.CastSounds
+    local db = ns.db.sounds
+    local function Rebuild()
+        ns.RefreshAll()
+        UI.RebuildPage("sounds")
+    end
+
+    page:Header(L["CAST SOUNDS"])
+    page:Note(L["Play a sound file of your own when you cast a spell: a click when Rip goes out, a chime on Shifting Power, a voice line on Innervate. Each sound has a spell, a file, when it plays, a channel and a note of your own."])
+    page:Note(string.format(L["Sound files: .ogg or .wav, placed anywhere inside the game folder (_forever_). Write the path from there, for example %s. You can also paste the full path from Explorer; the part before \"Interface\" is removed. A file added while the game is running may need a /reload, or a restart of the game, before it plays."],
+        Sounds.FOLDER .. "rip.ogg"))
+    page:Toggle(L["Play cast sounds"], "sounds.enabled")
+    page:Button(L["New sound"], L["Add"], function()
+        table.insert(db.rules, Sounds.NewRule())
+        Rebuild()
+    end, L["Adds an empty sound at the end of the list."])
+
+    local whenChoices = function()
+        return {
+            { key = "success", name = L["When the cast succeeds"] },
+            { key = "start", name = L["When the cast or channel starts"] },
+        }
+    end
+    -- Literal keys, so tools/locales.py sees them.
+    local channelNames = {
+        Master = L["Master volume"], SFX = L["Sound effects"], Dialog = L["Dialog"],
+        Ambience = L["Ambience"], Music = L["Music"],
+    }
+    local channelChoices = function()
+        local options = {}
+        for _, channel in ipairs(Sounds.CHANNELS) do
+            options[#options + 1] = { key = channel, name = channelNames[channel] }
+        end
+        return options
+    end
+
+    if #db.rules == 0 then
+        page:Note(L["No sounds yet. Press Add."])
+    end
+
+    for index, rule in ipairs(db.rules) do
+        local spellName = rule.spell and rule.spell > 0 and S.Name(rule.spell)
+        page:Header(string.format(L["SOUND %d"], index) .. "  ·  " .. (spellName or L["no spell chosen"]))
+        page:Toggle(L["Enabled"], { get = function() return rule.enabled end, set = function(value)
+            rule.enabled = value
+        end })
+        page:Dropdown(L["Spell"], { get = function() return rule.spell end, set = function(id)
+            rule.spell = id
+            Rebuild()
+        end }, function()
+            local options = Sounds.SpellChoices()
+            if rule.spell and rule.spell > 0 then
+                local found = false
+                for _, option in ipairs(options) do
+                    if option.key == rule.spell then
+                        found = true
+                        break
+                    end
+                end
+                if not found then
+                    table.insert(options, 1, { key = rule.spell, name = S.Name(rule.spell) or ("#" .. rule.spell) })
+                end
+            end
+            return options
+        end, L["Every rank of the spell counts."])
+        page:TextField(L["Or type a spell ID or name"], function() return "" end, function(text)
+            text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+            if text == "" then
+                return
+            end
+            local id = tonumber(text)
+            if not id and C_Spell and C_Spell.GetSpellInfo then
+                local ok, info = pcall(C_Spell.GetSpellInfo, text)
+                id = ok and type(info) == "table" and ns.PlainNumber(info.spellID) or nil
+            end
+            if id and S.Name(id) then
+                rule.spell = id
+                Rebuild()
+            else
+                ns.Print(L["That is not a spell ID the game knows."])
+            end
+        end, L["A spell ID, or the name of a spell you know."])
+        page:Dropdown(L["When"], { get = function() return rule.when end, set = function(value)
+            rule.when = value
+        end }, whenChoices)
+        page:TextField(L["Sound file"], function() return rule.path end, function(text)
+            rule.path = Sounds.NormalizePath(text)
+            local check = Sounds.CheckPath(rule.path)
+            if check == "extension" then
+                ns.Print(L["Only .ogg and .wav files can be played."])
+            end
+            ns.QueueRefresh()
+            UI.SyncCurrent()
+        end, L["Path inside the game folder, ending in .ogg or .wav."], 300)
+        page:Dropdown(L["Channel"], { get = function() return rule.channel end, set = function(value)
+            rule.channel = value
+        end }, channelChoices, L["Which volume slider in the game's sound settings controls it."])
+        page:TextField(L["Note"], function() return rule.note end, function(text)
+            rule.note = text
+        end, L["Anything you want to remember about this sound. Only you see it."], 300)
+        page:Buttons(L["This sound"], {
+            { L["Test"], function()
+                if Sounds.CheckPath(rule.path) ~= "ok" then
+                    ns.Print(L["Only .ogg and .wav files can be played."])
+                elseif not Sounds.Play(rule) then
+                    ns.Print(string.format(L["Could not play %s. Check the path; a file added while the game is running may need a /reload or a restart."], rule.path))
+                end
+            end, 70 },
+            { L["Up"], function()
+                if index > 1 then
+                    db.rules[index], db.rules[index - 1] = db.rules[index - 1], db.rules[index]
+                    Rebuild()
+                end
+            end, 60 },
+            { L["Down"], function()
+                if index < #db.rules then
+                    db.rules[index], db.rules[index + 1] = db.rules[index + 1], db.rules[index]
+                    Rebuild()
+                end
+            end, 60 },
+            { L["Delete"], function()
+                table.remove(db.rules, index)
+                Rebuild()
+            end, 70 },
+        })
+    end
+end)
+
+---------------------------------------------------------------------------------------------------
 UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, function(page)
     local L = ns.L
     local status = ns.Ellesmere.Status()

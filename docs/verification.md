@@ -40,6 +40,16 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] **Game settings page.** Esc → Options → AddOns shows Miao Litter; its button opens the window.
 - [ ] **Old profile.** The 0.1.0 profile came through the upgrade without errors.
 
+## Open: 1.1.0 cast sounds
+
+- [ ] Put an .ogg in `_forever_\Interface\AddOns\MiaoSounds\`, add a rule for Rip with that
+      path: Test plays it; casting Rip (any rank) plays it, in and out of combat.
+- [ ] A rule set to "cast or channel starts" on Healing Touch plays as the cast begins; one on
+      Tranquility plays as the channel begins.
+- [ ] A file copied in while the game runs: does `/reload` find it, or is a restart needed?
+- [ ] A .wav file plays too; the channel setting follows that volume slider.
+- [ ] Add, delete, move up / down, and the note all keep their values after `/reload`.
+
 ## Open: assumptions still unverified
 
 - [ ] Curves work on energy in combat (Bite, Pool, Shifting Power hints and nothing else depend on it).

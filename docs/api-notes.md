@@ -131,6 +131,15 @@ refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` retu
 | Showing/hiding a parent of a container in combat works | reported (Catnip hides its Lacerate gate by form) |
 | **Moving** a container (or what it is anchored to) in combat may be blocked | reported second-hand; the timers' holders are only re-anchored out of combat, and only when their icon frame actually changed |
 
+## Cast events and sound files
+
+| Fact | Confidence |
+|---|---|
+| `UNIT_SPELLCAST_SUCCEEDED` / `_START` / `_CHANNEL_START` for the player carry the spell ID as a plain number, in combat too | reported (Catnip) for SUCCEEDED; assumed for START and CHANNEL_START. A secret ID is skipped |
+| `PlaySoundFile(path, channel)` plays an .ogg or .wav from inside the game folder and returns `willPlay` | reported (ForeverAuras' custom sound path) |
+| A path outside `Interface\AddOns\` (e.g. `Interface\MiaoSounds\`) works too | assumed; the page suggests a folder under `AddOns` to be safe |
+| A file added while the client runs is found after `/reload` | reported for textures (Catnip, 2026-09-27); assumed for sounds, the page says a restart may be needed |
+
 ## Game settings page
 
 `Settings.RegisterCanvasLayoutCategory(frame, name)` then `Settings.RegisterAddOnCategory(category)`

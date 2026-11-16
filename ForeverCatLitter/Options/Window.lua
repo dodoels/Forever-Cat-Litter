@@ -71,6 +71,25 @@ local function ShowPage(entry)
     end
 end
 
+-- Throws the page away and builds it again, keeping the scroll position. For pages whose rows
+-- depend on data (the cast sound list).
+function UI.RebuildPage(key)
+    for _, entry in ipairs(pages) do
+        if entry.key == key and entry.page then
+            local offset = scroll and scroll.offset or 0
+            entry.page.frame:Hide()
+            entry.page = nil
+            if current == entry then
+                current = nil
+                ShowPage(entry)
+                scroll.offset = offset
+                UpdateScrollBar()
+            end
+            return
+        end
+    end
+end
+
 function UI.ShowPageByKey(key)
     for _, entry in ipairs(pages) do
         if entry.key == key then

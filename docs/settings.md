@@ -18,11 +18,12 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor` |
 | `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
+| `sounds` | `enabled`, `rules` (list of `{ enabled, spell, path, when = "success" / "start", channel, note }`) |
 | `ellesmere` | `cdmChoice` (ask / ours / theirs / both), `accent`, `plugin`, `unlock` |
 
 Colours are `{ r, g, b, a }`. Cooldown entries are spell IDs (numbers), `"slot:13"`, `"slot:14"`
 or `"item:<id>"`. Export strings start with `FCL1:`; import keeps only keys that exist in the
-defaults with the same type.
+defaults with the same type; lists of records (cast sound rules) keep their plain fields.
 
 Saved-variable version 2 (1.0.0). `Migrate` in `Core/Database.lua` brings a version 1 profile over:
 block order reset, top row hides off-form abilities, Clearcasting arcs on, build preset `auto`.

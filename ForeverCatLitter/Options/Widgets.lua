@@ -713,6 +713,37 @@ function Page:Input(text, onCommit, tip, placeholder)
     return row, box
 end
 
+-- A text setting. Commits on Enter or when focus leaves the box; Escape puts the old text back.
+function Page:TextField(text, get, set, tip, width)
+    local row = self:Row()
+    self:Label(row, text, tip)
+    local box = UI.Input(row, width or 230, nil)
+    box:SetPoint("RIGHT", row, "RIGHT", -UI.PAD, 0)
+    local committed = ""
+    local function Commit()
+        local value = box:GetText()
+        if value ~= committed then
+            committed = value
+            set(value)
+        end
+    end
+    box:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+    end)
+    box:SetScript("OnEditFocusLost", Commit)
+    box:SetScript("OnEscapePressed", function(self)
+        self:SetText(committed)
+        self:ClearFocus()
+    end)
+    self.syncs[#self.syncs + 1] = function()
+        committed = get() or ""
+        if not box:HasFocus() then
+            box:SetText(committed)
+        end
+    end
+    return row, box
+end
+
 function Page:Sync()
     for _, sync in ipairs(self.syncs) do
         sync()

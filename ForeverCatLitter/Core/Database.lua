@@ -171,6 +171,11 @@ ns.DEFAULTS = {
         warnColor = { 1, 0.2, 0.15, 1 },
         poolColor = { 0.35, 0.7, 1, 1 },
     },
+    -- Cast sounds (CastSounds.lua): { enabled, spell, path, when, channel, note } per rule.
+    sounds = {
+        enabled = true,
+        rules = {},
+    },
     cdTop = Row(36, 6, "hide"),
     cdBottom = Row(28, 8, "dim"),
     ellesmere = {
@@ -490,6 +495,16 @@ local function Sanitize(input, defaults)
                         local valueType = type(listValue)
                         if keyOK and (valueType == "number" or valueType == "string" or valueType == "boolean") then
                             list[listKey] = listValue
+                        elseif keyOK and type(listKey) == "number" and valueType == "table" then
+                            -- A list of records (cast sound rules): plain fields only, one level.
+                            local record = {}
+                            for field, fieldValue in pairs(listValue) do
+                                local fieldType = type(fieldValue)
+                                if type(field) == "string" and (fieldType == "number" or fieldType == "string" or fieldType == "boolean") then
+                                    record[field] = fieldValue
+                                end
+                            end
+                            list[listKey] = record
                         end
                     end
                     clean[key] = list

@@ -24,6 +24,7 @@ ForeverCatLitter/
   Modules/NativeCDM.lua      reads the game's Cooldown Manager (read only)
   Modules/Cooldowns.lua      cdTop / cdBottom icon rows
   Modules/Hints.lua          hint borders on cooldown icons, energy bar marks, Rip/Rake timers
+  Modules/CastSounds.lua     "when I cast X, play sound file Y" rules
   Modules/Layout.lua         stacks blocks around the main bar
   Modules/Mover.lua          unlock mode drag handle
   Modules/Preview.lua        ns.SetPreview(kind, clearcast)

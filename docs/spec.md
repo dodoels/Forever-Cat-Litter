@@ -23,6 +23,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 14 | **The HUD must not move or resize when the form changes** | `Layout.lua`, `ResourceBars.lua`, `ComboPoints.lua`, `Cooldowns.lua` | built (tested offline: identical geometry in caster, cat, bear, moonkin) |
 | 15 | Command `/miao`; author, links and "personal use" note | `Commands.lua`, `GamePanel.lua`, About page, README | built |
 | 16 | Light on CPU and memory | see "Performance" | built |
+| 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
 
 ## Layout: nothing moves on a shapeshift
 
@@ -105,6 +106,22 @@ bottom row also icons per line and alignment. Lists accept spell IDs, `slot:13` 
 
 The addon does not hide the game's own Cooldown Manager display; the player switches it off in
 the game's settings, and the tracked list stays readable.
+
+## Cast sounds
+
+A list of rules in `sounds.rules`, each: on/off, a spell (every rank counts, matched by name), a
+sound file path, when (cast succeeds, or cast / channel starts), a sound channel (Master, SFX,
+Dialog, Ambience, Music) and a free-text note. A master switch turns them all off.
+
+- The path is relative to the game folder (`_forever_`), e.g.
+  `Interface\AddOns\MiaoSounds\rip.ogg`; a full Windows path is cut to the part from
+  `Interface\`, forward slashes become backslashes. Only `.ogg` and `.wav` are accepted.
+- The page lists every rule with a Test button, up / down and delete; "Add" appends an empty rule.
+  The spell is picked from the druid spells the character knows (from the game data, shapeshift
+  forms included) or typed as an ID or a name.
+- A rule plays at most once per 0.15 s, so a start and a channel start, or a doubled event, don't
+  stack. Casts whose spell ID is secret are ignored.
+- The sound files are the player's own; the addon ships none.
 
 ## Class gate
 

@@ -335,7 +335,7 @@ local function section_10()
     clean("preview")
     ns.SetPreview(nil)
     ns.OpenOptions()
-    for _, key in ipairs({ "general", "appearance", "bars", "combo", "shift", "omen", "hints", "cooldowns", "integrations", "profiles", "about" }) do
+    for _, key in ipairs({ "general", "appearance", "bars", "combo", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
         ns.UI.ShowPageByKey(key)
         clean("options page " .. key)
     end
@@ -439,6 +439,73 @@ local function section_14()
     clean("cooldown conflict")
 end
 section_14()
+
+local function section_cast_sounds()
+    -- Cast sounds.
+    local played = {}
+    PlaySoundFile = function(path, channel)
+        played[#played + 1] = path .. "|" .. tostring(channel)
+        return true, 1
+    end
+    local Sounds = ns.modules.CastSounds
+    check(Sounds.NormalizePath([[C:\Games\World of Warcraft\_forever_\Interface\AddOns\MiaoSounds\rip.ogg]]) == [[Interface\AddOns\MiaoSounds\rip.ogg]],
+        "sounds: a full Windows path is cut down to the part from Interface")
+    check(Sounds.NormalizePath(' "Interface/AddOns/MiaoSounds/a.wav" ') == [[Interface\AddOns\MiaoSounds\a.wav]],
+        "sounds: forward slashes and quotes are cleaned")
+    check(Sounds.CheckPath("x.mp3") == "extension" and Sounds.CheckPath("x.OGG") == "ok" and Sounds.CheckPath("") == "empty",
+        "sounds: only .ogg and .wav")
+
+    state.names[1079], state.names[9896] = "Rip", "Rip"
+    state.names[5185] = "Healing Touch"
+    state.known[9896] = true
+    ns.db.sounds.rules = {
+        { enabled = true, spell = 1079, path = [[Interface\AddOns\MiaoSounds\rip.ogg]], when = "success", channel = "SFX", note = "rip" },
+        { enabled = true, spell = 5185, path = [[Interface\AddOns\MiaoSounds\ht.wav]], when = "start", channel = "Master", note = "" },
+        { enabled = false, spell = 1079, path = [[Interface\AddOns\MiaoSounds\off.ogg]], when = "success", channel = "Master", note = "" },
+        { enabled = true, spell = 1079, path = [[Interface\AddOns\MiaoSounds\bad.mp3]], when = "success", channel = "Master", note = "" },
+    }
+    ns.RefreshAll()
+    setCombat(true)
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid-1", 9896)
+    check(#played == 1 and played[1] == [[Interface\AddOns\MiaoSounds\rip.ogg|SFX]],
+        "sounds: a higher rank of Rip plays Rip's sound, on its channel, in combat (" .. tostring(played[1]) .. ")")
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid-1", 9896)
+    check(#played == 1, "sounds: the same rule does not play twice in the same moment")
+    Mock.Advance(0.5)
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "guid-2", 1079)
+    check(#played == 1, "sounds: a success rule ignores the cast start")
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "guid-3", 5185)
+    check(#played == 2 and played[2]:find("ht.wav", 1, true), "sounds: a start rule plays on cast start")
+    Mock.Advance(0.5)
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid-4", Mock.Secret(1079))
+    check(#played == 2, "sounds: a secret spell ID is ignored")
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid-5", 5221)
+    check(#played == 2, "sounds: other spells play nothing")
+    ns.db.sounds.enabled = false
+    ns.RefreshAll()
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid-6", 1079)
+    check(#played == 2, "sounds: the master switch turns every sound off")
+    ns.db.sounds.enabled = true
+    ns.RefreshAll()
+    setCombat(false)
+    clean("cast sounds")
+
+    -- The page lists the rules and is rebuilt when the list changes.
+    ns.OpenOptions("sounds")
+    ns.UI.RebuildPage("sounds")
+    table.insert(ns.db.sounds.rules, Sounds.NewRule())
+    ns.UI.RebuildPage("sounds")
+    check(#Sounds.SpellChoices() > 5, "sounds: the spell list offers the spells this druid knows")
+    clean("cast sounds page")
+
+    -- Rules survive export and import.
+    local text = ns.ExportProfile()
+    ns.db.sounds.rules = {}
+    check(ns.ImportProfile(text) and #ns.db.sounds.rules == 5 and ns.db.sounds.rules[1].note == "rip"
+        and ns.db.sounds.rules[1].channel == "SFX", "sounds: rules come back through export and import")
+    clean("cast sounds import")
+end
+section_cast_sounds()
 
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then

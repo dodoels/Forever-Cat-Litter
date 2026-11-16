@@ -69,6 +69,10 @@ Summary published by the sim's author in the Druid Discord (#forever-feral-dps, 
 
 While pooling: pause paid builders; keep bleeds and Shifting Power going.
 
+Which set applies is decided from talents: Shredding Attacks (16966, 3 ranks) lowers Shred's
+energy cost by 6 per rank (and Lacerate's rage cost), so a Shred cost below its base 60 means the
+Cat / Shred build; otherwise Hybrid / Claw.
+
 These are `ns.HINT_PRESETS` in `Modules/Hints.lua`. The APL itself
 (`ui/specs/druid/feralcat/apls/adaptive.apl.json`, 238 variables) branches on talents, gear and
 fight length; the addon does not reproduce that. Two differences to know:

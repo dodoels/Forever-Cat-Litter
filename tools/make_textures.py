@@ -135,7 +135,58 @@ def logo():
     canvas.resize((512, 512), Image.LANCZOS).save(os.path.join(ROOT, "docs", "logo.png"))
 
 
+def hint_ring():
+    """A bright square outline with a soft glow, hollow in the middle: the hint border drawn
+    around a cooldown icon (stretched over the icon plus a margin)."""
+    size = 64
+    image = Image.new("RGBA", (size, size))
+    pixels = image.load()
+    edge, core = 9.0, 3.0  # the icon's edge sits about `edge` px in from the texture's edge
+    for y in range(size):
+        for x in range(size):
+            d = min(x, y, size - 1 - x, size - 1 - y)  # distance in from the outside
+            dist = abs(d - edge)
+            if dist <= core / 2:
+                alpha = 1.0
+            else:
+                reach = 8.0 if d < edge else 5.0  # glow spreads further outward than inward
+                alpha = max(0.0, 1.0 - (dist - core / 2) / reach) ** 2 * 0.75
+            pixels[x, y] = (255, 255, 255, int(alpha * 255))
+    save(image, "hint_ring")
+
+
+def omen_side():
+    """Clearcasting side art: a glowing arc, convex to the left (the right one is mirrored in
+    game), brightest in the middle and fading to points at both ends, with a few sparks."""
+    width, height = 64, 128
+    scale = 2
+    big = Image.new("L", (width * scale, height * scale), 0)
+    pixels = big.load()
+    W, H = width * scale, height * scale
+    for y in range(H):
+        t = (y - (H - 1) / 2) / (H / 2)  # -1 .. 1 along the arc
+        taper = max(0.0, 1.0 - t * t)
+        centre = W * 0.30 + W * 0.42 * (t * t)  # the arc bows to the left in the middle
+        thick = 1.5 + W * 0.075 * taper
+        for x in range(W):
+            dist = abs(x - centre)
+            core = max(0.0, 1.0 - dist / thick)
+            halo = max(0.0, 1.0 - dist / (thick * 4.5)) ** 2 * 0.55
+            value = min(1.0, core ** 0.7 + halo) * (taper ** 0.6)
+            pixels[x, y] = int(value * 255)
+    draw = ImageDraw.Draw(big)
+    for cx, cy, r in ((0.62, 0.22, 3.0), (0.74, 0.47, 2.2), (0.58, 0.71, 2.8), (0.80, 0.83, 1.8), (0.70, 0.10, 1.6)):
+        draw.ellipse([cx * W - r * scale, cy * H - r * scale, cx * W + r * scale, cy * H + r * scale], fill=230)
+    big = big.filter(ImageFilter.GaussianBlur(1.2 * scale))
+    alpha = big.resize((width, height), Image.LANCZOS)
+    image = Image.new("RGBA", (width, height), (255, 255, 255, 0))
+    image.putalpha(alpha)
+    save(image, "omen_side")
+
+
 glow_box()
+hint_ring()
+omen_side()
 spark()
 shape("shape_diamond", diamond)
 shape("shape_paw", paw)

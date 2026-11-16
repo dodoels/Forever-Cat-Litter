@@ -46,7 +46,7 @@ local function Choose(choice)
         ns.RefreshAll()
         ns.Print(L["Cat Litter's cooldown rows are hidden. Use EllesmereUI's unlock mode to place its bars."])
     else
-        ns.Print(L["Keeping both. Move Cat Litter with /fcl unlock and EllesmereUI's bars with its unlock mode."])
+        ns.Print(L["Keeping both. Move Cat Litter with /miao unlock and EllesmereUI's bars with its unlock mode."])
     end
     if UI.SyncCurrent then
         UI.SyncCurrent()
@@ -107,7 +107,7 @@ local function Build()
 
     local footer = UI.Text(dialog, 10, 0.4)
     footer:SetPoint("BOTTOMLEFT", dialog, "BOTTOMLEFT", 18, 14)
-    footer:SetText(L["You can change this later: /fcl, EllesmereUI page."])
+    footer:SetText(L["You can change this later: /miao, EllesmereUI page."])
 end
 
 function ns.ShowCooldownConflict()

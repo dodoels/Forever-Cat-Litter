@@ -6,7 +6,7 @@ What this addon relies on, where each fact comes from, and how sure it is. Confi
   1.60.1 build 70938) or its generated API docs.
 - **reported** — verified in game by another addon's author (named), not by us.
 - **assumed** — inferred; needs an in-game check (listed in `verification.md`).
-- **verified** — seen by us in the Forever client. *Nothing yet.*
+- **verified** — seen in the Forever client by the owner, with the date.
 
 When something is checked in game, change its confidence here and add the date.
 
@@ -49,6 +49,27 @@ Step semantics used here: a point `(x, v)` means "from fraction x upward the val
 | A StatusBar with range `i-1..i` fed the raw count is full from `i` points | reported (EllesmereUI, Catnip) |
 | `UNIT_COMBO_POINTS` exists | assumed (registration is guarded) |
 
+## Shapeshift cost
+
+`C_Spell.GetSpellPowerCost(formSpell)` gives the mana cost the counter divides by; the counts
+matched in game. **verified 2026-11-17.**
+
+## Which form can cast what
+
+`Core/Stances.lua` is generated from the wowsims spell rows (`tools/gen_stances.py`):
+`StanceMask` lists the forms a spell needs (bit 0x1 Cat, 0x10 Bear, 0x80 Dire Bear, 0x4 Travel,
+0x8 Aquatic, 0x40000000 Moonkin); a masked spell with attribute 2 bit 0x80000 can also be cast
+unshifted; an unmasked spell is a caster spell (and a Moonkin one unless `StanceExclude` says
+otherwise). *source (game data).* It matches what the owner saw: Primal Bite is Bear only and
+Starfire cannot be cast as a cat. Ranks missing from the data are matched by spell name.
+
+## Build detection
+
+Shredding Attacks (16966) lowers Shred's energy cost by 6 per rank, so a Shred cost below its base
+60 means the talent is taken. The cost is read with `C_Spell.GetSpellPowerCost`, using the value
+seen without Clearcasting. *source for the talent's effect; the base cost of 60 is reported
+(Catnip); the approach is* **assumed** *until checked in game.*
+
 ## Forms
 
 `GetShapeshiftFormID()`: 1 Cat, 5 Bear, 8 Dire Bear, 31/35 Moonkin, 3 Travel, 4 Aquatic, 27/29
@@ -58,10 +79,9 @@ flight; nil in caster. Plain in combat. *reported (EllesmereUI).* Fallbacks: the
 ## Background energy
 
 The sim models Furor as: energy kept from Cat Form, regenerating outside Bear forms, paused in
-them (`game-data.md`). The addon assumes the client reports that pool through
-`UnitPower("player", Enum.PowerType.Energy)` while in another form, as Classic does. **assumed** —
-if it reads 0 or stale, the bar needs a model driven by form changes instead (first item in
-`verification.md`). Power events for a non-displayed power aren't relied on: the bar is also
+them (`game-data.md`). The client reports that pool through
+`UnitPower("player", Enum.PowerType.Energy)` while in another form. **verified 2026-11-17** (the
+bar is right in game). Power events for a non-displayed power aren't relied on: the bar is also
 polled every 0.2 s while visible.
 
 ## Cooldowns
@@ -90,9 +110,10 @@ refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` retu
 | Fact | Confidence |
 |---|---|
 | `C_CooldownViewer.GetCooldownViewerCategorySet(category, allowUnlearned)` and `GetCooldownViewerCooldownInfo(id)` (`spellID`, `overrideSpellID`, `isKnown`, ...) | source |
-| `viewer:GetCooldownIDs()` returns the player's ordered list for that viewer | source (`CooldownViewerMixin:GetCooldownIDs`) |
+| `viewer:GetCooldownIDs()` returns the player's ordered list for that viewer | source (`CooldownViewerMixin:GetCooldownIDs`); **verified 2026-11-17**: the rows match the game's lists |
 | Calling it from addon code doesn't taint | assumed (read-only; wrapped in `pcall`) |
-| `SetAlpha(0)` + `EnableMouse(false)` on a viewer, out of combat, is taint-safe | reported (EllesmereUI does this to unclaimed frames; Catnip for action bars) |
+| The list stays readable with the game's own Cooldown Manager display switched off | **verified 2026-11-17** (owner) |
+| Fading a viewer from addon code (`SetAlpha(0)` + `EnableMouse(false)`, out of combat) hides it | **disproved 2026-11-17**: it did not hide the bars. The addon no longer touches them; the display is switched off in the game's settings |
 | `Hide`/`Show`/`SetParent`/moving a viewer, or `SetCVar`, taints | reported (EllesmereUI, Catnip) |
 | EllesmereUI's Cooldown Manager re-anchors the viewers' item frames into its own bars and needs the viewers at alpha 1 | reported (its source, `EllesmereUICdmHooks.lua`) |
 | `EventRegistry` events `CooldownViewerSettings.OnShow` / `OnHide` | source |
@@ -108,7 +129,12 @@ refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` retu
 | The inline texture's opacity follows the curve's alpha; its RGB must be written in the markup | reported (ForeverAuras) |
 | Our own debuffs on a hostile target pass the spell-ID filter | reported (Catnip) |
 | Showing/hiding a parent of a container in combat works | reported (Catnip hides its Lacerate gate by form) |
-| **Moving** a container (or what it is anchored to) in combat may be blocked | reported second-hand; we never do it (Layout and Hud defer) |
+| **Moving** a container (or what it is anchored to) in combat may be blocked | reported second-hand; the timers' holders are only re-anchored out of combat, and only when their icon frame actually changed |
+
+## Game settings page
+
+`Settings.RegisterCanvasLayoutCategory(frame, name)` then `Settings.RegisterAddOnCategory(category)`
+adds a page under Options → AddOns. *assumed available as in retail; guarded.*
 
 ## Options UI
 

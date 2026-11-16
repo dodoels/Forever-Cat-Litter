@@ -14,10 +14,11 @@ A Druid HUD for **WoW Forever** · interface 16001 · English & 简体中文
 
 ---
 
-> 🚧 **0.1.0 — fresh out of the bag, not yet tested in game.**
-> The code passes its offline tests (a mock client that hands out secret values), but it has never
-> run in the real client. [`docs/verification.md`](docs/verification.md) is the checklist for the
-> first session. Expect rough edges and please report them.
+> 🚧 **0.2.0 — early days.** It runs in the game and the basics are confirmed there (bars,
+> background energy, shapeshift counter, reading the Cooldown Manager). The rest is still being
+> checked: [`docs/verification.md`](docs/verification.md) keeps the list.
+>
+> 🐱 **Made by the author for personal use.** Feedback is welcome, but nothing is promised.
 
 ## 🕯️ For Kuron
 
@@ -34,42 +35,50 @@ a year ago. Thank you for everything you gave to druids. This one's for you. �
 ## 📦 What's in the box
 
 ### 🔋 Resource bars, in every form
-The main bar follows you: ⚡ energy as a cat, 😤 rage as a bear, 💧 mana as everything else. Your
-mana never disappears: a thin mana bar rides along in Cat and Bear Form. And while you're a bear
-or casting, a thin **background energy** bar shows what's waiting for you back in Cat Form — on
-its own line, or tucked behind the main bar.
+The main bar follows you: ⚡ energy as a cat, 😤 rage as a bear, 💧 mana as everything else. Under
+it sits one thin row that never changes size: 💧 mana as a cat, **background energy** (what's
+waiting for you back in Cat Form) as a caster, and both stacked as a bear.
+
+**Nothing jumps when you shapeshift.** The bars, the combo row and the badges keep their place and
+size in every form; only what's inside them changes.
 
 ### 🔴 Combo points
-Five segments that follow your target the way Forever counts them. Squares, soft squares, circles,
-diamonds… or **paw prints** 🐾.
+Five points spread across the bar, following your target the way Forever counts them. Squares,
+soft squares, circles, diamonds… or big **paw prints** 🐾.
 
 ### 🔄 Shapeshift counter
 *"Can I shift again?"* Answered before you ask. One badge counts how many more shapeshifts your
 mana pays for; another counts Shifting Power casts in Cat Form. Both stay live **in combat**.
 
 ### ✨ Clearcasting alert
-Omen of Clarity procs and you'll know: a pulsing glow around the bars, a flash, a timer line, a
-big icon, and a sound if you want one. No Cooldown Manager setup needed.
+Omen of Clarity procs and you'll know: two bright blue arcs bounce on either side of your bars,
+with a flash, a timer line, a big icon, and a sound if you want one. No Cooldown Manager setup
+needed.
 
 ### 🎯 Cat rotation hints
-Not a scrolling "press this next" queue. Five **fixed slots** that light up when a rule holds, so
-each spot always means the same thing:
+Not a scrolling "press this next" queue, and not an extra row either. A hint is a **glowing border
+on the cooldown icon it's about**, plus marks on your energy bar:
 
-| Slot | Lights up when |
-|---|---|
-| 🩸 **Rip** | it's about to fall off (or isn't on the target at 4+ points) |
-| 🩸 **Rake** | it's about to fall off (or is missing) |
-| 🦷 **Bite** | you have the energy for it at 4 or 5 combo points |
-| 💠 **Shifting Power** | it's ready, affordable, and your energy is at or below the ceiling |
-| ⏳ **Pool** | 4+ points but not enough energy for Bite yet — stop spending |
+| On | You see | When |
+|---|---|---|
+| 🩸 **Rip** / **Rake** | the debuff's time left, and a red border | it's about to fall off |
+| 🦷 **Bite** | a gold border | you have the energy for it at 4 or 5 combo points |
+| 🦷 **Bite** | a blue border | 4+ points but not enough energy yet: pool, stop spending |
+| 💠 **Shifting Power** | a gold border | it's ready, affordable, and energy is at or below its ceiling |
+| ⚡ **Energy bar** | tick marks | Bite's energy at 4 and at 5 points, and Shifting Power's ceiling |
 
-Every hint has its own switch. The numbers come as **Cat / Shred** and **Hybrid / Claw** presets
-from the wowsims feral rotation, and every one of them is yours to change.
+The numbers come from the wowsims feral rotation. Cat Litter works out whether you play
+**Cat / Shred** or **Hybrid / Claw** from your talents (Shredding Attacks makes Shred cheaper) and
+uses the matching set; you can also pick one or type your own. Every hint has its own switch.
 
 ### ⏱️ Cooldown rows
-Icons above and below the bars that **replace the game's Cooldown Manager display** — while still
-using it as the source. Essential cooldowns go on top, Utility below, in the order you set in the
-game's own settings. Prefer your own list? Add spell IDs and trinket slots.
+Icons above and below the bars, fed by **the game's own Cooldown Manager**: Essential cooldowns
+on top, Utility below, in the order you set there. The top row is always one line growing from
+the centre, and it only shows what your current form can actually cast (no Primal Bite as a cat,
+no Starfire either). Prefer your own list? Add spell IDs and trinket slots.
+
+> 💡 Switch the game's own Cooldown Manager *display* off in the game settings so you don't see
+> everything twice. Cat Litter still reads your list.
 
 ### 🎨 Make it yours
 - **6 themes** — Feral, Ellesmere, Blizzard, Midnight, Kitten, Mono
@@ -88,7 +97,7 @@ its own too.
 
 1. Copy the `ForeverCatLitter` folder into `World of Warcraft/_forever_/Interface/AddOns/`
 2. `/reload`
-3. `/fcl` to open the settings
+3. `/miao` to open the settings (or Esc → Options → AddOns → Cat Litter)
 
 From a checkout on Windows, one line does the copy:
 
@@ -96,18 +105,18 @@ From a checkout on Windows, one line does the copy:
 powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game "C:\Program Files (x86)\World of Warcraft\_forever_"
 ```
 
+Druids only: on any other class the addon does nothing at all.
+
 ## ⌨️ Commands
 
 | Command | What it does |
 |---|---|
-| `/fcl` | ⚙️ Open the settings |
-| `/fcl unlock` · `/fcl lock` | 🖱️ Move the HUD |
-| `/fcl preview cat` (or `bear`, `caster`, `moonkin`, `off`) | 👁️ See the HUD in a form, with sample values |
-| `/fcl reset` | 📍 Put it back in the middle |
-| `/fcl status` | 🔍 What the addon detected, and the last error if any |
-| `/fcl debug` | 🐛 Toggle debug messages |
-
-`/catlitter` works too.
+| `/miao` | ⚙️ Open the settings |
+| `/miao unlock` · `/miao lock` | 🖱️ Move the HUD |
+| `/miao preview cat` (or `bear`, `caster`, `moonkin`, `off`) | 👁️ See the HUD in a form, with sample values |
+| `/miao reset` | 📍 Put it back in the middle |
+| `/miao status` | 🔍 What the addon detected, and the last error if any |
+| `/miao debug` | 🐛 Toggle debug messages |
 
 ## 🧠 How it survives combat
 
@@ -134,6 +143,16 @@ python tools/mockup.py          # redraw the theme picture
 
 Start with [`docs/spec.md`](docs/spec.md),
 [`docs/architecture.md`](docs/architecture.md) and [`docs/api-notes.md`](docs/api-notes.md).
+
+## 👤 Author
+
+Made by **@Elspeth** (**@SOSO财高八抖**).
+
+- 🐾 [miao.tips](https://miao.tips)
+- 🧮 [wowsimscn.com](https://wowsimscn.com) — the simulator and the data this addon's numbers come from
+- 📺 [Bilibili](https://space.bilibili.com/919498)
+
+This addon is made for the author's own play. Feedback is welcome, but nothing is promised.
 
 ## 💛 Credits
 

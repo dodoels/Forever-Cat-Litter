@@ -1,67 +1,67 @@
 # In-game verification
 
-Nothing in this addon has run in the Forever client yet. This is the list for the first session,
-ordered so the riskiest assumptions come first. Record results in `api-notes.md` (change the
-confidence, add the date) and tick the box here.
+What has been checked in the Forever client and what is still open. Record results in
+`api-notes.md` (change the confidence, add the date) and tick the box here.
 
-Setup: install, `/reload`, then `/fcl status` and `/fcl debug`. If the HUD is missing, `/fcl
-status` prints the last error.
+Setup: `/reload`, then `/miao status` and `/miao debug`. If the HUD is missing, `/miao status`
+prints the last error.
 
-## 1. Loads cleanly
+## Confirmed by the owner (2026-11-17, version 0.1.0)
 
-- [ ] No Lua error on login or `/reload` (check with EllesmereUI enabled and disabled).
-- [ ] `/fcl` opens the window; every page opens; a Chinese client shows Chinese.
-- [ ] `/fcl preview cat` (and bear, caster, moonkin) shows sample values; closing the window ends it.
+- [x] The addon loads and the HUD shows in Cat Form.
+- [x] Background energy reads correctly outside Cat Form.
+- [x] The shapeshift counter is right.
+- [x] The game's Cooldown Manager list is read correctly.
+- [x] Hiding the game's Cooldown Manager from the addon does **not** work. Removed in 0.2.0; the
+      player switches the game's own display off in the game's settings.
 
-## 2. Assumptions that decide whether a feature works
+Found in the same session and fixed in 0.2.0 (need a re-check): the HUD moved when the form
+changed; the top row wrapped to a second line; abilities of other forms showed in the top row;
+hints sat in their own row; paw combo points were tiny and bunched.
 
-- [ ] **Background energy.** In caster form after leaving Cat Form, does the thin energy bar rise
-      (about 10 per second with 5/5 Furor), and hold still in Bear Form? Run
-      `/dump UnitPower("player", 3)` in each form. If it reads 0 or never changes, the bar needs a
-      model (see `api-notes.md`).
-- [ ] **Shift counter in combat.** On a target dummy the number drops by one per shapeshift and
-      never shows two digits at once or goes blank. Compare with mana and the tooltip cost.
-- [ ] **Curves on energy.** In Cat Form in combat with 4+ combo points: the Bite slot lights at the
-      configured energy and the Pool slot is lit below it; Shifting Power lights at or below its
-      ceiling.
-- [ ] **Clearcasting.** A proc lights the glow in combat in Cat, Bear and caster form; it ends when
-      the free cast is used. Note which watched ability worked in each form.
-- [ ] **Rip / Rake timers.** The icon appears on the slot when the debuff is applied, with a
-      swipe; the red glow appears in the last seconds (default 3 s and 2 s). Check `/fcl debug`
-      for "expiry glow refused".
-- [ ] **Native Cooldown Manager.** `/fcl status` says top and bottom row source `native`; the rows
-      match the game's Essential and Utility lists and order; the game's bars are invisible;
-      opening the game's Cooldown Manager settings shows them again.
-- [ ] **No taint.** After a few fights and shapeshifts in combat: no "action blocked" message,
-      action bars and stance bar still work.
+## Open: 0.2.0 changes to check first
 
-## 3. Behaviour
+- [ ] **Nothing moves on a shapeshift.** Cat ↔ Bear ↔ caster, in and out of combat: the main bar,
+      second row, combo row and badges stay exactly where they are.
+- [ ] **Top row.** One line, centred; in Cat Form no Primal Bite or Starfire; in Bear Form only
+      bear abilities.
+- [ ] **Hints on icons.** With Rip, Rake, Ferocious Bite and Shifting Power tracked in the game's
+      Cooldown Manager: Bite gets a gold border when energy is enough at 4 / 5 points and a blue one
+      while pooling; Shifting Power gets a gold border when ready at or below the ceiling.
+- [ ] **Rip / Rake timers.** A swipe and countdown appear on the Rip / Rake icon while the debuff
+      is on the target; a red border in the last seconds. `/miao debug` prints "expiry border
+      refused" if the client rejects it.
+- [ ] **Energy bar marks.** Marks appear at the Bite numbers once you have 4 / 5 points and at
+      Shifting Power's ceiling; they move when Clearcasting procs.
+- [ ] **Build detection.** `/miao status` prints `shred` with Shredding Attacks and `claw` without.
+- [ ] **Clearcasting art.** Blue arcs bounce left and right of the bars on a proc, in Cat, Bear and
+      caster form; they end when the free cast is used.
+- [ ] **Combo points.** Five points across the full width; the Kitten theme's paws are large.
+- [ ] **Game settings page.** Esc → Options → AddOns shows Cat Litter; its button opens the window.
+- [ ] **Old profile.** The 0.1.0 profile came through the upgrade without errors.
+
+## Open: assumptions still unverified
+
+- [ ] Curves work on energy in combat (Bite, Pool, Shifting Power hints and nothing else depend on it).
+- [ ] Clearcasting is seen in Bear and caster form (Maul / Swipe / Wrath cost drops to 0).
+- [ ] No taint: after fights and shapeshifts, no "action blocked", action bars still work.
+- [ ] The second row's two half-height bars in Bear Form are readable at the default height.
+
+## Behaviour
 
 - [ ] Cooldown icons: swipe and numbers on a real cooldown, none for the global cooldown, greyed
       while on cooldown, tinted when out of power.
-- [ ] Combo points follow the target (switch targets with points on one).
-- [ ] Shapeshifting in combat re-stacks the blocks without the main bar moving.
+- [ ] Combo points follow the target.
 - [ ] Unlock, drag, lock; position survives `/reload`. Scale 0.5 to 2 keeps borders one pixel.
-- [ ] Profiles: copy, switch, reset, export, import on another character.
+- [ ] Profiles: copy, switch, reset, export, import.
 - [ ] Themes and layouts apply; LibSharedMedia textures listed when present.
 
-## 4. With EllesmereUI
+## With EllesmereUI
 
 - [ ] Its options show a "Cat Litter" section; the toggles work; the button opens our window.
-- [ ] Its unlock mode can move the HUD and the position is kept.
-- [ ] With its Cooldown Manager on: its bars still show icons (we must not have hidden them).
-- [ ] The options window takes its accent colour.
-- [ ] The cooldown prompt appears after login with its Cooldown Manager on; each of the three
-      buttons does what it says ("Use Cat Litter's rows" must leave the module disabled after the
-      reload); it does not come back after "Keep both".
+- [ ] Its unlock mode can move the HUD.
+- [ ] The cooldown prompt appears with its Cooldown Manager on; each button does what it says.
 
-## 4b. Class gate
+## Class gate
 
-- [ ] On a non-druid character: no HUD, `/fcl` is not a command, no Lua error.
-
-## 5. Looks
-
-- [ ] Compare each theme against the reference screenshots; note anything that reads badly at
-      1080p, 1440p and ultrawide.
-- [ ] Glow box and shadow are nine-sliced (not stretched blobs).
-- [ ] Hint slots: lit versus unlit is obvious at a glance.
+- [ ] On a non-druid character: no HUD, `/miao` is not a command, no Lua error.

@@ -1,13 +1,11 @@
 -- Bridge to Blizzard's Cooldown Manager (the CooldownViewer frames).
 --
 -- Reads which spells the player tracks there (Essential -> our top row, Utility -> our bottom
--- row), so the game's own Cooldown Manager settings stay the place to choose and order cooldowns,
--- and hides the native viewers our rows replace.
+-- row), so the game's own Cooldown Manager settings stay the place to choose and order cooldowns.
 --
--- Taint rules (from EllesmereUI's and Catnip's notes): never Hide/Show/SetParent/move the
--- viewers or write fields on them. SetAlpha(0) and EnableMouse(false), out of combat, are safe.
--- If EllesmereUI's Cooldown Manager is running it re-parents the viewers' icons into its own bars,
--- so then we don't touch the viewers at all.
+-- Read only. The addon does not hide or touch the game's bars: fading them from addon code did not
+-- work in the Forever client (owner's test, 2026-11-17). The player turns the game's own display
+-- off in the game's settings; the tracked list stays readable with the display off (same test).
 local ADDON, ns = ...
 if not ns.isDruid then
     return
@@ -15,44 +13,19 @@ end
 
 local Native = ns.NewModule("NativeCDM")
 
-local VIEWERS = {
-    { name = "EssentialCooldownViewer", key = "hideEssential", category = "Essential" },
-    { name = "UtilityCooldownViewer", key = "hideUtility", category = "Utility" },
-    { name = "BuffIconCooldownViewer", key = "hideBuffIcon", category = "TrackedBuff" },
-    { name = "BuffBarCooldownViewer", key = "hideBuffBar", category = "TrackedBar" },
-}
-
-local faded = {} -- [viewerName] = true while we hold its alpha at 0
-local settingsOpen = false
-
 function Native.Available()
     if not (C_CooldownViewer and C_CooldownViewer.GetCooldownViewerCategorySet
             and C_CooldownViewer.GetCooldownViewerCooldownInfo and Enum.CooldownViewerCategory) then
         return false
     end
-    if C_CooldownViewer.IsCooldownViewerAvailable then
-        local ok, available = pcall(C_CooldownViewer.IsCooldownViewerAvailable)
-        if ok and not ns.IsSecret(available) and available == false then
-            return false
-        end
-    end
     return true
 end
 
--- EllesmereUI's Cooldown Manager owns the native viewers when it is loaded.
-function Native.EllesmereOwnsViewers()
-    if C_AddOns and C_AddOns.IsAddOnLoaded then
-        local ok, loaded = pcall(C_AddOns.IsAddOnLoaded, "EllesmereUICooldownManager")
-        if ok and loaded then
-            return true
-        end
-    end
-    return false
-end
+local VIEWER = { essential = "EssentialCooldownViewer", utility = "UtilityCooldownViewer" }
+local CATEGORY = { essential = "Essential", utility = "Utility" }
 
 local function CooldownIDs(which)
-    local viewerName = which == "essential" and "EssentialCooldownViewer" or "UtilityCooldownViewer"
-    local viewer = _G[viewerName]
+    local viewer = _G[VIEWER[which]]
     -- The viewer's own list follows the order and category the player set in the game's settings.
     if viewer and viewer.GetCooldownIDs then
         local ok, ids = pcall(viewer.GetCooldownIDs, viewer)
@@ -60,7 +33,7 @@ local function CooldownIDs(which)
             return ids
         end
     end
-    local category = Enum.CooldownViewerCategory[which == "essential" and "Essential" or "Utility"]
+    local category = Enum.CooldownViewerCategory[CATEGORY[which]]
     if category == nil then
         return nil
     end
@@ -71,7 +44,7 @@ local function CooldownIDs(which)
     return nil
 end
 
--- Spell IDs the native Cooldown Manager shows in a category ("essential" or "utility"), in its
+-- Spell IDs the native Cooldown Manager tracks in a category ("essential" or "utility"), in its
 -- order. nil when it can't be read (callers fall back to the built-in catalogue).
 function Native.Spells(which)
     if not Native.Available() then
@@ -82,7 +55,8 @@ function Native.Spells(which)
         return nil
     end
     local spells, seen = {}, {}
-    for _, cooldownID in ipairs(ids) do
+    for index = 1, #ids do
+        local cooldownID = ids[index]
         if not ns.IsSecret(cooldownID) then
             local ok, info = pcall(C_CooldownViewer.GetCooldownViewerCooldownInfo, cooldownID)
             if ok and type(info) == "table" and not ns.IsSecret(info) then
@@ -101,69 +75,37 @@ function Native.Spells(which)
     return spells
 end
 
----------------------------------------------------------------------------------------------------
--- Hiding the native viewers
----------------------------------------------------------------------------------------------------
-local function ApplyHiding()
-    if not ns.ready or ns.InCombat() then
-        return -- retried on PLAYER_REGEN_ENABLED
-    end
-    local owned = Native.EllesmereOwnsViewers()
-    local active = ns.isDruid and ns.db.enabled and not owned and not settingsOpen
-    for _, entry in ipairs(VIEWERS) do
-        local viewer = _G[entry.name]
-        if viewer and viewer.SetAlpha then
-            local hide = active and ns.db.blizzard[entry.key]
-            if hide then
-                faded[entry.name] = true
-                pcall(viewer.SetAlpha, viewer, 0)
-                if viewer.EnableMouse then
-                    pcall(viewer.EnableMouse, viewer, false)
-                end
-            elseif faded[entry.name] then
-                faded[entry.name] = nil
-                pcall(viewer.SetAlpha, viewer, 1)
-                if viewer.EnableMouse then
-                    pcall(viewer.EnableMouse, viewer, true)
-                end
-            end
+-- Is the game's own Cooldown Manager display switched on? nil if it can't be told.
+function Native.DisplayEnabled()
+    if C_CVar and C_CVar.GetCVarBool then
+        local ok, enabled = pcall(C_CVar.GetCVarBool, "cooldownViewerEnabled")
+        if ok and not ns.IsSecret(enabled) and enabled ~= nil then
+            return enabled and true or false
         end
     end
-end
-Native.ApplyHiding = ApplyHiding
-
-function Native:Refresh()
-    ApplyHiding()
+    return nil
 end
 
 local changeQueued = false
+local function RunChanged()
+    changeQueued = false
+    ns.Fire("CDM_CHANGED")
+end
 local function Changed()
     if changeQueued then
         return
     end
     changeQueued = true
-    C_Timer.After(0.2, function()
-        changeQueued = false
-        ApplyHiding()
-        ns.Fire("CDM_CHANGED")
-    end)
+    C_Timer.After(0.2, RunChanged)
 end
 
 function Native:OnEnable()
     ns.On("PLAYER_ENTERING_WORLD", Changed)
-    ns.On("PLAYER_REGEN_ENABLED", ApplyHiding)
     ns.On("COOLDOWN_VIEWER_DATA_LOADED", Changed)
     ns.On("COOLDOWN_VIEWER_TABLE_HOTFIXED", Changed)
     ns.On("COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED", Changed)
-    -- While the game's Cooldown Manager settings are open the player needs to see the viewers.
+    -- The player may have re-ordered things in the game's Cooldown Manager settings.
     if EventRegistry and EventRegistry.RegisterCallback then
-        pcall(EventRegistry.RegisterCallback, EventRegistry, "CooldownViewerSettings.OnShow", function()
-            settingsOpen = true
-            ApplyHiding()
-        end, Native)
-        pcall(EventRegistry.RegisterCallback, EventRegistry, "CooldownViewerSettings.OnHide", function()
-            settingsOpen = false
-            Changed()
-        end, Native)
+        pcall(EventRegistry.RegisterCallback, EventRegistry, "CooldownViewerSettings.OnHide", Changed, Native)
     end
 end

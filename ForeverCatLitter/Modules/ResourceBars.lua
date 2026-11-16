@@ -1,7 +1,11 @@
 -- Resource bars.
---   primary  the form's own power: energy (Cat), rage (Bear), mana (everything else)
---   mana     mana while the main bar shows energy or rage, so mana is visible in every form
---   energy   "background energy": the Cat Form energy waiting while you are in another form
+--   primary    the form's own power: energy (Cat), rage (Bear), mana (everything else)
+--   secondary  one thin row under it with a fixed height in every form. What it holds depends on
+--              the form: mana in Cat Form; background energy (the Cat Form energy waiting for
+--              you) in caster, Moonkin and Travel Form; both, stacked as two half-height bars, in
+--              Bear Form.
+--
+-- The row's size never changes with the form, so the HUD doesn't shift when you shapeshift.
 --
 -- Power is secret in combat, so nothing here reads it: UnitPower/UnitPowerMax go straight into
 -- StatusBar:SetMinMaxValues/SetValue and FontString:SetText, which accept secrets.
@@ -16,8 +20,8 @@ local MANA, RAGE, ENERGY = Enum.PowerType.Mana, Enum.PowerType.Rage, Enum.PowerT
 
 local INTERPOLATION = Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut
 
-local function CreateBar(key)
-    local frame = CreateFrame("Frame", nil, ns.hud)
+local function CreateBar(key, parent)
+    local frame = CreateFrame("Frame", nil, parent or ns.hud)
     frame.key = key
     Style.CreatePanel(frame)
 
@@ -26,10 +30,10 @@ local function CreateBar(key)
     bar:SetValue(0)
     frame.bar = bar
 
-    -- Text lives on its own frame above the fill (and above an underlay bar).
+    -- Text lives on its own frame above the fill (and above an underlay bar and the ticks).
     local overlay = CreateFrame("Frame", nil, frame)
     overlay:SetAllPoints(frame)
-    overlay:SetFrameLevel(frame:GetFrameLevel() + 5)
+    overlay:SetFrameLevel(frame:GetFrameLevel() + 8)
     frame.overlay = overlay
     frame.text = overlay:CreateFontString(nil, "OVERLAY")
     frame.text:SetPoint("CENTER")
@@ -43,9 +47,10 @@ local function CreateBar(key)
 end
 
 local primary = CreateBar("primary")
-local mana = CreateBar("mana")
-local energy = CreateBar("energy")
-Bars.primary, Bars.mana, Bars.energy = primary, mana, energy
+local secondary = CreateFrame("Frame", nil, ns.hud) -- the fixed-size row
+local mana = CreateBar("mana", secondary)
+local energy = CreateBar("energy", secondary)
+Bars.primary, Bars.secondary, Bars.mana, Bars.energy = primary, secondary, mana, energy
 
 -- Underlay: the background-energy fill drawn inside the main bar's panel, under its fill.
 local underlay = CreateFrame("StatusBar", nil, primary)
@@ -57,21 +62,15 @@ Bars.underlay = underlay
 ---------------------------------------------------------------------------------------------------
 -- What shows in which form
 ---------------------------------------------------------------------------------------------------
-local function Kind()
-    return ns.Forms.kind
-end
+local catKnown = false
 
-local function ManaShown()
+local function ManaWanted(kind)
     local db = ns.db.mana
-    local kind = Kind()
     return db.enabled and (kind == "cat" or kind == "bear") and db.showIn[kind] and true or false
 end
 
-local catKnown = false
-
-local function EnergyWanted()
+local function EnergyWanted(kind)
     local db = ns.db.energy
-    local kind = Kind()
     if not db.enabled or kind == "cat" then
         return false
     end
@@ -79,14 +78,6 @@ local function EnergyWanted()
         return false
     end
     return db.showIn[kind] and true or false
-end
-
-local function EnergyBarShown()
-    return EnergyWanted() and ns.db.energy.mode ~= "underlay"
-end
-
-local function UnderlayShown()
-    return EnergyWanted() and ns.db.energy.mode == "underlay" and ns.db.primary.enabled
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -153,7 +144,7 @@ local function UpdateMana()
     end
     local current, maximum = Read(MANA)
     SetBar(mana.bar, current, maximum, true)
-    SetText(mana, ns.db.mana.text, MANA, current)
+    SetText(mana, mana.textMode, MANA, current)
 end
 
 local function UpdateEnergy()
@@ -164,7 +155,7 @@ local function UpdateEnergy()
     local current, maximum = Read(ENERGY)
     if barShown then
         SetBar(energy.bar, current, maximum, true)
-        SetText(energy, ns.db.energy.text, ENERGY, current)
+        SetText(energy, energy.textMode, ENERGY, current)
     end
     if underlayShown then
         SetBar(underlay, current, maximum, true)
@@ -194,11 +185,10 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Appearance
 ---------------------------------------------------------------------------------------------------
-local function ApplyBarLook(frame, color, height, fontSize, sparkOn, align)
+local function ApplyBarLook(frame, color, fontSize, sparkOn, align)
     local db = ns.db
-    frame:SetSize(db.hud.width, math.max(1, height))
+    local height = frame:GetHeight()
     local inset = Style.ApplyPanel(frame)
-    Style.ApplyShadow(frame)
     Style.Inset(frame.bar, frame, inset)
     frame.bar:SetStatusBarTexture(ns.Media.BarTexture(db.style.barTexture))
     frame.bar:SetStatusBarColor(Style.Color(color))
@@ -225,14 +215,51 @@ local function ApplyBarLook(frame, color, height, fontSize, sparkOn, align)
     end
 end
 
+-- Fills the fixed secondary row for the current form: one bar, or two stacked halves.
+local function ArrangeSecondary()
+    local db = ns.db
+    local kind = ns.Forms.kind
+    local rowOn = db.secondary.enabled
+    local showMana = rowOn and ManaWanted(kind)
+    local wantEnergy = EnergyWanted(kind)
+    local showEnergy = rowOn and wantEnergy and db.energy.mode ~= "underlay"
+    local width, height = db.hud.width, math.max(2, db.secondary.height)
+    secondary:SetSize(width, height)
+    secondary:SetShown(rowOn)
+
+    local size = math.max(8, db.style.fontSize - 3)
+    local function Place(frame, top, barHeight, color, textMode)
+        frame:ClearAllPoints()
+        frame:SetSize(width, barHeight)
+        frame:SetPoint("TOP", secondary, "TOP", 0, -top)
+        frame.textMode = barHeight >= 8 and textMode or "none"
+        ApplyBarLook(frame, color, size, false)
+        frame:Show()
+    end
+    if showMana and showEnergy then
+        -- Two halves sharing the row; the split lands on a whole pixel.
+        local half = Style.Snap(secondary, height / 2)
+        Place(mana, 0, half, db.colors.mana, db.mana.text)
+        Place(energy, half, height - half, db.colors.backgroundEnergy, db.energy.text)
+    elseif showMana then
+        Place(mana, 0, height, db.colors.mana, db.mana.text)
+        energy:Hide()
+    elseif showEnergy then
+        Place(energy, 0, height, db.colors.backgroundEnergy, db.energy.text)
+        mana:Hide()
+    else
+        mana:Hide()
+        energy:Hide()
+    end
+    underlay:SetShown(wantEnergy and db.energy.mode == "underlay" and db.primary.enabled)
+end
+
 local function ApplyForm()
     local db = ns.db
     local _, powerKey = ns.Forms.PrimaryPower()
     primary:SetShown(db.primary.enabled)
     primary.bar:SetStatusBarColor(Style.Color(db.colors[powerKey]))
-    mana:SetShown(ManaShown())
-    energy:SetShown(EnergyBarShown())
-    underlay:SetShown(UnderlayShown())
+    ArrangeSecondary()
     UpdateTicker()
     UpdateAll()
 end
@@ -240,11 +267,10 @@ end
 function Bars:Refresh()
     local db = ns.db
     catKnown = ns.Spells.Known(ns.Spells.CAT_FORM) ~= nil
-    local size = db.style.fontSize
     local _, powerKey = ns.Forms.PrimaryPower()
-    ApplyBarLook(primary, db.colors[powerKey], db.primary.height, size, db.primary.spark, db.primary.textAlign)
-    ApplyBarLook(mana, db.colors.mana, db.mana.height, math.max(8, size - 3), false)
-    ApplyBarLook(energy, db.colors.backgroundEnergy, db.energy.height, math.max(8, size - 3), false)
+    primary:SetSize(db.hud.width, math.max(1, db.primary.height))
+    ApplyBarLook(primary, db.colors[powerKey], db.style.fontSize, db.primary.spark, db.primary.textAlign)
+    Style.ApplyShadow(primary)
 
     -- The underlay shares the main bar's inner rectangle, one level under its fill.
     local inset = Style.Pixel(primary) * (db.style.borderSize or 0)
@@ -256,37 +282,36 @@ function Bars:Refresh()
     ApplyForm()
 end
 
+local function OnPower(_, _, token)
+    if token == "MANA" then
+        if ns.Forms.PrimaryPower() == MANA then
+            UpdatePrimary()
+        else
+            UpdateMana()
+        end
+    elseif token == "ENERGY" then
+        if ns.Forms.PrimaryPower() == ENERGY then
+            UpdatePrimary()
+        else
+            UpdateEnergy()
+        end
+    elseif token == "RAGE" then
+        UpdatePrimary()
+    elseif token ~= "COMBO_POINTS" then
+        UpdateAll()
+    end
+end
+
 function Bars:OnEnable()
+    -- Both heights are constants of the profile: they never depend on the form.
     ns.RegisterBlock("primary", primary, function()
         return ns.db.primary.enabled and ns.db.primary.height or 0
     end)
-    ns.RegisterBlock("mana", mana, function()
-        return ManaShown() and ns.db.mana.height or 0
-    end)
-    ns.RegisterBlock("energy", energy, function()
-        return EnergyBarShown() and ns.db.energy.height or 0
+    ns.RegisterBlock("secondary", secondary, function()
+        return ns.db.secondary.enabled and ns.db.secondary.height or 0
     end)
 
-    ns.OnUnit("UNIT_POWER_FREQUENT", function(_, _, token)
-        if token == "MANA" then
-            if ns.Forms.PrimaryPower() == MANA then
-                UpdatePrimary()
-            else
-                UpdateMana()
-            end
-        elseif token == "ENERGY" then
-            if ns.Forms.PrimaryPower() == ENERGY then
-                UpdatePrimary()
-            else
-                UpdateEnergy()
-            end
-        elseif token == "RAGE" then
-            UpdatePrimary()
-        else
-            UpdateAll()
-        end
-    end)
-    ns.OnUnit("UNIT_POWER_UPDATE", UpdateAll)
+    ns.OnUnit("UNIT_POWER_FREQUENT", OnPower)
     ns.OnUnit("UNIT_MAXPOWER", UpdateAll)
     ns.On("PLAYER_ENTERING_WORLD", UpdateAll)
     ns.On("SPELLS_CHANGED", function()
@@ -294,7 +319,6 @@ function Bars:OnEnable()
         if known ~= catKnown then
             catKnown = known
             ApplyForm()
-            ns.Fire("LAYOUT_DIRTY")
         end
     end)
     ns.Listen("FORM_CHANGED", ApplyForm)

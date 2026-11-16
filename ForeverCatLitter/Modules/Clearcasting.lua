@@ -23,6 +23,12 @@ ns.Clearcast = { active = false, since = 0 }
 local watched -- the ability whose cost we watch
 local normalCost = {} -- [spellID] = its cost without Clearcasting, once seen
 
+-- An ability's cost without Clearcasting, if it has been seen (Hints.lua detects the build from
+-- Shred's).
+function ns.Clearcast.NormalCost(spellID)
+    return normalCost[spellID]
+end
+
 ---------------------------------------------------------------------------------------------------
 -- Frames
 ---------------------------------------------------------------------------------------------------
@@ -31,6 +37,19 @@ glowHolder:SetFrameLevel(ns.hud:GetFrameLevel() + 8)
 glowHolder:Hide()
 local glow = Style.CreateGlow(glowHolder, 10)
 glow:Show()
+
+-- Side art: a bright arc on each side of the bars that bounces while Clearcasting is up.
+local sides = CreateFrame("Frame", nil, ns.hud)
+sides:SetFrameLevel(ns.hud:GetFrameLevel() + 8)
+sides:Hide()
+local sideLeft = sides:CreateTexture(nil, "OVERLAY")
+sideLeft:SetTexture(ns.MEDIA .. "Textures\\omen_side")
+sideLeft:SetBlendMode("ADD")
+local sideRight = sides:CreateTexture(nil, "OVERLAY")
+sideRight:SetTexture(ns.MEDIA .. "Textures\\omen_side")
+sideRight:SetTexCoord(1, 0, 0, 1)
+sideRight:SetBlendMode("ADD")
+local sideGeometry = { x = 150, width = 40, height = 80 }
 
 local iconFrame = CreateFrame("Frame", nil, ns.hud)
 iconFrame:SetFrameLevel(ns.hud:GetFrameLevel() + 9)
@@ -66,6 +85,18 @@ driver:SetScript("OnUpdate", function()
         local pulse = 0.55 + 0.45 * math.sin(now * 6)
         glowHolder:SetAlpha(pulse)
     end
+    if cfg.sides then
+        -- A quick bounce: the arcs swell and hop outward about twice a second.
+        local beat = math.abs(math.sin(now * 6.5))
+        local scale = 1 + 0.16 * beat
+        local hop = 5 * beat
+        local g = sideGeometry
+        sideLeft:SetSize(g.width * scale, g.height * scale)
+        sideRight:SetSize(g.width * scale, g.height * scale)
+        sideLeft:SetPoint("CENTER", ns.hud, "CENTER", -g.x - hop, g.y or 0)
+        sideRight:SetPoint("CENTER", ns.hud, "CENTER", g.x + hop, g.y or 0)
+        sides:SetAlpha(0.7 + 0.3 * beat)
+    end
     if cfg.timer then
         timer:SetValue(math.max(0, DURATION - elapsed))
     end
@@ -84,6 +115,7 @@ local endTimer
 local function Show(isNew)
     local cfg = ns.db.omen
     glowHolder:SetShown(cfg.glow)
+    sides:SetShown(cfg.sides)
     iconFrame:SetShown(cfg.icon)
     timer:SetShown(cfg.timer and ns.db.primary.enabled)
     if cfg.icon then
@@ -104,6 +136,7 @@ end
 
 local function HideAll()
     glowHolder:Hide()
+    sides:Hide()
     iconFrame:Hide()
     timer:Hide()
     flash:Hide()
@@ -220,6 +253,20 @@ function Omen:Place(top, bottom)
     glowHolder:ClearAllPoints()
     glowHolder:SetPoint("TOPLEFT", ns.hud, "CENTER", -half, top)
     glowHolder:SetPoint("BOTTOMRIGHT", ns.hud, "CENTER", half, bottom)
+    -- The arcs stand outside the shift badges, centred on the bar group, about three bars tall.
+    local extent = math.max(12, top - bottom)
+    local badges = ns.db.shift.enabled and (extent + ns.db.shift.gap * 2) or 0
+    local g = sideGeometry
+    g.height = math.max(56, extent * 2.6) * (ns.db.omen.sideScale or 1)
+    g.width = g.height * 0.5
+    g.x = half + badges + g.width * 0.55
+    g.y = (top + bottom) / 2
+    sideLeft:ClearAllPoints()
+    sideRight:ClearAllPoints()
+    sideLeft:SetSize(g.width, g.height)
+    sideRight:SetSize(g.width, g.height)
+    sideLeft:SetPoint("CENTER", ns.hud, "CENTER", -g.x, g.y)
+    sideRight:SetPoint("CENTER", ns.hud, "CENTER", g.x, g.y)
 end
 
 function Omen:Refresh()
@@ -227,6 +274,8 @@ function Omen:Refresh()
     local cfg = db.omen
     local r, g, b = Style.Color(cfg.glowColor)
     glow:SetVertexColor(r, g, b, 1)
+    sideLeft:SetVertexColor(r, g, b, 1)
+    sideRight:SetVertexColor(r, g, b, 1)
     iconGlow:SetVertexColor(r, g, b, 0.9)
     flash:SetVertexColor(r, g, b, 1)
 

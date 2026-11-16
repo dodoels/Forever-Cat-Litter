@@ -5,8 +5,9 @@
 ## Notes: Druid HUD for WoW Forever: resource bars in every form, combo points, shapeshift counter, Clearcasting alert and a Cooldown Manager replacement.
 ## Notes-zhCN: 无限服德鲁伊专用监控：全形态资源条、连击点、变形次数、清晰预兆提示，以及取代原生冷却管理器的冷却图标。
 ## Notes-zhTW: 無限服德魯伊專用監控：全形態資源條、連擊點、變形次數、清晰預兆提示，以及取代原生冷卻管理器的冷卻圖示。
-## Author: dodoels
-## Version: 0.1.0
+## Author: Elspeth (@SOSO财高八抖)
+## X-Website: https://miao.tips
+## Version: 0.2.0
 ## SavedVariables: ForeverCatLitterDB
 ## OptionalDeps: EllesmereUI, LibSharedMedia-3.0
 ## IconTexture: Interface\AddOns\ForeverCatLitter\Media\Textures\logo
@@ -20,6 +21,7 @@ Locales\enUS.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Spells.lua
+Core\Stances.lua
 Core\Media.lua
 Core\Themes.lua
 Core\Database.lua
@@ -46,4 +48,5 @@ Options\Widgets.lua
 Options\Window.lua
 Options\Pages.lua
 Options\Conflict.lua
+Options\GamePanel.lua
 Options\Commands.lua

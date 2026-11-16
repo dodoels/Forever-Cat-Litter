@@ -10,16 +10,19 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `style` | `barTexture`, `font`, `fontSize`, `fontOutline`, `borderSize`, `borderColor`, `backdropColor`, `iconZoom`, `shadow` |
 | `colors` | `mana`, `energy`, `rage`, `combo`, `comboLast`, `backgroundEnergy`, `text`, `accent` |
 | `primary` | `enabled`, `height`, `text` (none / value / percent / both), `textAlign`, `spark`, `smooth` |
-| `mana` | `enabled`, `height`, `text`, `showIn.cat`, `showIn.bear` |
-| `energy` | `enabled`, `height`, `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
+| `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form) |
+| `mana` | `enabled`, `text`, `showIn.cat`, `showIn.bear` |
+| `energy` | `enabled`, `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
-| `omen` | `enabled`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
-| `hints` | `enabled`, `size`, `gap`, `idleAlpha`, `preset`, `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `missing`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor` |
-| `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow`, `align`, `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
-| `blizzard` | `hideEssential`, `hideUtility`, `hideBuffIcon`, `hideBuffBar` |
+| `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
+| `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor` |
+| `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
 | `ellesmere` | `cdmChoice` (ask / ours / theirs / both), `accent`, `plugin`, `unlock` |
 
 Colours are `{ r, g, b, a }`. Cooldown entries are spell IDs (numbers), `"slot:13"`, `"slot:14"`
 or `"item:<id>"`. Export strings start with `FCL1:`; import keeps only keys that exist in the
 defaults with the same type.
+
+Saved-variable version 2 (0.2.0). `Migrate` in `Core/Database.lua` brings a version 1 profile over:
+block order reset, top row hides off-form abilities, Clearcasting arcs on, build preset `auto`.

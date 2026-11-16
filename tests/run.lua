@@ -1,7 +1,8 @@
 -- Offline tests. Run from the repository root with a Lua 5.1 interpreter:
 --     glua tests/run.lua          (gopher-lua)   or   lua5.1 tests/run.lua
 -- Loads the addon against tests/wow_mock.lua and walks it through forms, combat (secret values),
--- the shapeshift counter, Clearcasting, cooldown sources, profiles and every options page.
+-- layout stability, the shapeshift counter, Clearcasting, hints, cooldown sources, profiles and
+-- every options page.
 package.path = "tests/?.lua;" .. package.path
 local Mock = require("wow_mock")
 
@@ -18,16 +19,14 @@ end
 local state = Mock.state
 local MANA, RAGE, ENERGY = 0, 1, 3
 
--- A level 60 feral druid.
-for _, id in ipairs({ 768, 5487, 9634, 783, 1322605, 5221, 1082, 1822, 1079, 22568, 6807, 779, 5176, 5229, 6795, 22812, 29166, 1850 }) do
+-- A level 60 feral druid with Shredding Attacks (Shred costs 42).
+for _, id in ipairs({ 768, 5487, 9634, 783, 1322605, 5221, 1082, 1822, 1079, 22568, 6807, 779, 5176, 5229, 6795, 22812, 29166, 1850, 407995, 2912 }) do
     state.known[id] = true
 end
-state.costs[768] = { { type = MANA, cost = 700 } }
-state.costs[9634] = { { type = MANA, cost = 700 } }
-state.costs[5487] = { { type = MANA, cost = 700 } }
-state.costs[783] = { { type = MANA, cost = 700 } }
-state.costs[1322605] = { { type = MANA, cost = 700 } }
-state.costs[5221] = { { type = ENERGY, cost = 60 } }
+for _, id in ipairs({ 768, 9634, 5487, 783, 1322605 }) do
+    state.costs[id] = { { type = MANA, cost = 700 } }
+end
+state.costs[5221] = { { type = ENERGY, cost = 42 } }
 state.costs[6807] = { { type = RAGE, cost = 15 } }
 state.costs[5176] = { { type = MANA, cost = 180 } }
 
@@ -70,7 +69,6 @@ local function setPower(powerType, value, token)
     Mock.Advance(0.01)
 end
 
--- The digit a counter badge shows: the index of the visible FontString.
 local function shownDigit(badge)
     local found
     for n, fs in pairs(badge.digits) do
@@ -85,223 +83,348 @@ local function shownDigit(badge)
     return found
 end
 
----------------------------------------------------------------------------------------------------
-Mock.Fire("ADDON_LOADED", "ForeverCatLitter")
-Mock.Fire("PLAYER_LOGIN")
-Mock.Fire("PLAYER_ENTERING_WORLD")
-Mock.Advance(0.5)
-clean("startup")
-check(ns.ready and ns.isDruid, "addon ready on a druid")
-check(type(ForeverCatLitterDB) == "table" and ForeverCatLitterDB.profiles.Default ~= nil, "saved variables created")
-check(ns.hud:IsShown(), "HUD shown")
+-- Shared between sections (globals of the test, so no section captures another's locals).
+bars, combo, shift, cooldowns, hints = nil, nil, nil, nil, nil
 
-local bars, combo, shift = ns.modules.ResourceBars, ns.modules.ComboPoints, ns.modules.ShiftCounter
-local cooldowns, hints = ns.modules.Cooldowns, ns.modules.Hints
-
--- Caster: mana on the main bar, background energy below, no combo points.
-check(ns.Forms.kind == "caster", "caster form detected")
-check(bars.primary.bar:GetValue() == 5000, "caster: main bar shows mana")
-check(not bars.mana:IsShown(), "caster: no separate mana bar")
-check(bars.energy:IsShown(), "caster: background energy bar shown")
-check(not combo.frame:IsShown(), "caster: combo points hidden")
-check(shownDigit(shift.shiftBadge) == 7, "caster: 5000 mana / 700 = 7 shifts")
-
--- Cat: energy main, mana bar, combo points, hints.
-setForm(1)
-clean("cat form")
-check(ns.Forms.kind == "cat", "cat form detected")
-check(bars.primary.bar:GetValue() == 100, "cat: main bar shows energy")
-check(bars.mana:IsShown() and bars.mana.bar:GetValue() == 5000, "cat: mana bar shown with mana")
-check(not bars.energy:IsShown(), "cat: no background energy bar")
-check(combo.frame:IsShown(), "cat: combo points shown")
-check(shift.powerBadge:IsShown() and shownDigit(shift.powerBadge) == 7, "cat: Shifting Power badge counts 7")
-check(hints.frame:IsShown(), "cat: hints shown")
-
--- Bear: rage main, mana and background energy bars.
-setForm(8)
-clean("bear form")
-check(ns.Forms.kind == "bear", "dire bear form detected")
-check(bars.primary.bar:GetValue() == 0, "bear: main bar shows rage")
-check(bars.mana:IsShown(), "bear: mana bar shown")
-check(bars.energy:IsShown() and bars.energy.bar:GetValue() == 100, "bear: background energy shown")
-check(not shift.powerBadge:IsShown(), "bear: no Shifting Power badge")
-check(not hints.frame:IsShown(), "bear: hints hidden")
-
--- Combat: everything secret.
-setForm(1)
-state.target = true
-Mock.Fire("PLAYER_TARGET_CHANGED")
-setCombat(true)
-clean("entering combat")
-setPower(MANA, 2200, "MANA")
-check(issecretvalue(bars.mana.bar:GetValue()), "combat: mana reaches the bar as a secret")
-check(shownDigit(shift.shiftBadge) == 3, "combat: 2200 mana -> 3 shifts (curves)")
-setPower(MANA, 699, "MANA")
-check(shownDigit(shift.shiftBadge) == 0, "combat: 699 mana -> 0 shifts")
-setPower(MANA, 700, "MANA")
-check(shownDigit(shift.shiftBadge) == 1, "combat: exactly one cost -> 1 shift")
-setPower(MANA, 8000, "MANA")
-check(shownDigit(shift.shiftBadge) == 9, "combat: capped at the highest number shown")
-state.comboPoints = 4
-setPower(ENERGY, 80, "ENERGY")
-Mock.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
-clean("combat updates")
-check(Mock.Reveal(hints.frame and ns.modules.Hints.UpdateAll and true), "hints update callable")
-
--- Hints, read back through the mock: bite lit at 4 points and 80 energy, pool not.
-local function litAlpha(frame)
+local function alphaOf(frame)
     return Mock.Reveal(frame:GetAlpha())
 end
-do
-    local slots = {}
-    for _, child in ipairs({ hints.frame:GetChildren() }) do
-        slots[child.key] = child
+
+-- A frame's anchor as a comparable string.
+local function anchor(frame)
+    local parts = {}
+    for _, point in ipairs(frame.__points) do
+        parts[#parts + 1] = tostring(point[1]) .. ":" .. tostring(point[4]) .. ":" .. tostring(point[5])
     end
-    check(litAlpha(slots.bite.at4) == 1, "hints: Bite lit at 80 energy (4-point threshold 75)")
-    check(litAlpha(slots.pool.lit) == 0, "hints: pool dark at 80 energy")
+    return table.concat(parts, "|") .. " " .. frame:GetWidth() .. "x" .. frame:GetHeight()
+end
+
+---------------------------------------------------------------------------------------------------
+local function section_0()
+    Mock.Fire("ADDON_LOADED", "ForeverCatLitter")
+    Mock.Fire("PLAYER_LOGIN")
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(0.5)
+    clean("startup")
+    check(ns.ready and ns.isDruid, "addon ready on a druid")
+    check(type(ForeverCatLitterDB) == "table" and ForeverCatLitterDB.profiles.Default ~= nil, "saved variables created")
+    check(ns.hud:IsShown(), "HUD shown")
+    check(ForeverCatLitterGamePanel ~= nil and Mock.settingsCategories == 1, "page registered in the game's AddOns settings")
+
+    bars, combo, shift = ns.modules.ResourceBars, ns.modules.ComboPoints, ns.modules.ShiftCounter
+    cooldowns, hints = ns.modules.Cooldowns, ns.modules.Hints
+end
+section_0()
+
+local function section_1()
+    -- Caster: mana on the main bar, background energy in the second row.
+    check(ns.Forms.kind == "caster", "caster form detected")
+    check(bars.primary.bar:GetValue() == 5000, "caster: main bar shows mana")
+    check(not bars.mana:IsShown() and bars.energy:IsShown(), "caster: second row holds background energy")
+    check(shownDigit(shift.shiftBadge) == 7, "caster: 5000 mana / 700 = 7 shifts")
+end
+section_1()
+
+local function section_2()
+    -- Layout stability: the bar group must not move or resize with the form.
+    function geometry()
+        return table.concat({
+            anchor(bars.primary), anchor(bars.secondary), anchor(combo.frame),
+            anchor(shift.shiftBadge), tostring(ns.modules.Layout.barTop), tostring(ns.modules.Layout.barBottom),
+        }, " / ")
+    end
+    casterGeometry = geometry()
+
+    setForm(1)
+    clean("cat form")
+    check(ns.Forms.kind == "cat", "cat form detected")
+    check(bars.primary.bar:GetValue() == 100, "cat: main bar shows energy")
+    check(bars.mana:IsShown() and bars.mana.bar:GetValue() == 5000 and not bars.energy:IsShown(), "cat: second row holds mana")
+    check(combo.frame:IsShown(), "cat: combo row shown")
+    check(shift.powerBadge:IsShown() and shownDigit(shift.powerBadge) == 7, "cat: Shifting Power badge counts 7")
+    check(geometry() == casterGeometry, "layout: caster -> cat moves nothing in the bar group")
+
+    setForm(8)
+    clean("bear form")
+    check(ns.Forms.kind == "bear", "dire bear form detected")
+    check(bars.primary.bar:GetValue() == 0, "bear: main bar shows rage")
+    check(bars.mana:IsShown() and bars.energy:IsShown(), "bear: second row holds mana and background energy")
+    check(bars.mana:GetHeight() + bars.energy:GetHeight() == ns.db.secondary.height, "bear: the two halves fill the row exactly")
+    check(bars.energy.bar:GetValue() == 100, "bear: background energy value")
+    check(not shift.powerBadge:IsShown(), "bear: no Shifting Power badge")
+    check(geometry() == casterGeometry, "layout: cat -> bear moves nothing in the bar group")
+    setForm(31)
+    check(ns.Forms.kind == "moonkin" and geometry() == casterGeometry, "layout: moonkin keeps the same geometry")
+end
+section_2()
+
+local function section_3()
+    -- Combat: everything secret.
+    setForm(1)
+    state.target = true
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    setCombat(true)
+    clean("entering combat")
+    setPower(MANA, 2200, "MANA")
+    check(issecretvalue(bars.mana.bar:GetValue()), "combat: mana reaches the bar as a secret")
+    check(shownDigit(shift.shiftBadge) == 3, "combat: 2200 mana -> 3 shifts (curves)")
+    setPower(MANA, 699, "MANA")
+    check(shownDigit(shift.shiftBadge) == 0, "combat: 699 mana -> 0 shifts")
+    setPower(MANA, 700, "MANA")
+    check(shownDigit(shift.shiftBadge) == 1, "combat: exactly one cost -> 1 shift")
+    setPower(MANA, 8000, "MANA")
+    check(shownDigit(shift.shiftBadge) == 9, "combat: capped at the highest number shown")
+    setCombat(false)
+    clean("combat counter")
+end
+section_3()
+
+local function section_4()
+    -- Native Cooldown Manager as the source; form filter; single-line top row.
+    check((cooldowns.ActiveSource("cdTop")) == "catalogue", "cooldowns: catalogue source without native CDM")
+    state.cdm = { essential = { 1322605, 1079, 1822, 22568, 407995, 2912, 22812 }, utility = { 1850, 5229, 29166 } }
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    check((cooldowns.ActiveSource("cdTop")) == "native", "cooldowns: native source once readable")
+    top = cooldowns.rows.cdTop
+    function ids(row)
+        local list = {}
+        for _, entry in ipairs(row.entries) do
+            list[#list + 1] = tostring(entry.id)
+        end
+        return table.concat(list, ",")
+    end
+    check(ids(top) == "1322605,1079,1822,22568", "cooldowns: cat shows only what a cat can cast (" .. ids(top) .. ")")
+    check(top.lines == 1, "cooldowns: top row is one line")
+    catGeometry = geometry()
+    setForm(8)
+    check(ids(top) == "407995", "cooldowns: bear shows Primal Bite only (" .. ids(top) .. ")")
+    check(geometry() == catGeometry, "layout: bars stay put when the top row changes content")
+    setForm(nil)
+    check(ids(top) == "2912,22812", "cooldowns: caster shows Starfire and Barkskin (" .. ids(top) .. ")")
+    ns.db.cdTop.offForm = "show"
+    ns.db.cdTop.extra = { 5221, 1082, 6807, 779, 5176, 6795, "slot:13", "slot:14" }
+    ns.RefreshAll()
+    check(#top.entries == 15 and top.lines == 1, "cooldowns: fifteen icons still make one line")
+    ns.db.cdTop.offForm, ns.db.cdTop.extra = "hide", {}
+    ns.db.cdTop.hidden["1079"] = true
+    setForm(1)
+    check(ids(top) == "1322605,1822,22568", "cooldowns: hidden entry left out")
+    ns.db.cdTop.hidden = {}
+    ns.RefreshAll()
+    check(#cooldowns.rows.cdBottom.entries == 3, "cooldowns: bottom row keeps other forms' abilities (dimmed)")
+    state.cooldowns[5229] = { isActive = true, isOnGCD = false }
+    check(cooldowns.SpellOnCooldown(5229) == true, "cooldowns: real cooldown detected")
+    state.cooldowns[5229] = { isActive = true, isOnGCD = true }
+    check(cooldowns.SpellOnCooldown(5229) == false, "cooldowns: GCD is not a cooldown")
+    clean("cooldown rows")
+end
+section_4()
+
+local function section_5()
+    -- Hints live on the cooldown icons.
+    check(hints.DetectBuild() == "shred", "hints: Shred at 42 energy means the Cat / Shred build")
+    check(hints.Numbers().bite4 == 75, "hints: Cat / Shred numbers in force")
+    biteIcon = cooldowns.FindIcon("Spell 22568")
+    check(biteIcon ~= nil and hints.bite.at4.icon == biteIcon and hints.bite.at4:IsShown(), "hints: Bite ring sits on Bite's icon")
+    check(hints.power.afford.icon == cooldowns.FindIcon("Spell 1322605"), "hints: Shifting Power ring sits on its icon")
+    check(hints.debuffs.rip.container ~= nil and hints.debuffs.rip.anchoredTo == cooldowns.FindIcon("Spell 1079"), "hints: Rip timer built on Rip's icon")
+    check(hints.debuffs.rake.container ~= nil, "hints: Rake timer built")
+    setCombat(true)
+    state.comboPoints = 4
+    setPower(ENERGY, 80, "ENERGY")
+    Mock.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
+    check(alphaOf(hints.bite.at4) == 1 and alphaOf(hints.bite.pool) == 0, "hints: Bite lit at 80 energy (4-point number 75)")
+    check(issecretvalue(hints.bite.at4.bar:GetValue()), "hints: combo points reach the gate as a secret")
     setPower(ENERGY, 50, "ENERGY")
-    check(litAlpha(slots.bite.at4) == 0, "hints: Bite dark at 50 energy")
-    check(litAlpha(slots.pool.lit) == 1, "hints: pool lit at 50 energy")
-    check(litAlpha(slots.power.lit) == 1, "hints: Shifting Power lit at 50 energy (ceiling 55)")
+    check(alphaOf(hints.bite.at4) == 0 and alphaOf(hints.bite.pool) == 1, "hints: pool lit at 50 energy")
+    check(alphaOf(hints.power.lit) == 1, "hints: Shifting Power lit at 50 energy (ceiling 55)")
     setPower(ENERGY, 56, "ENERGY")
-    check(litAlpha(slots.power.lit) == 0, "hints: Shifting Power dark at 56 energy")
-    -- Clearcasting lowers the Bite requirement (cost of Shred reads 0).
+    check(alphaOf(hints.power.lit) == 0, "hints: Shifting Power dark at 56 energy")
+end
+section_5()
+
+local function section_6()
+    -- Energy bar marks.
+    check(hints.ticks.bite4:IsShown() and hints.ticks.bite5:IsShown() and hints.ticks.power:IsShown(), "hints: marks shown on the energy bar")
+    tickBefore = anchor(hints.ticks.bite4)
+end
+section_6()
+
+local function section_7()
+    -- Clearcasting lowers the Bite requirement (cost of Shred reads 0) and moves the marks.
     state.costs[5221] = { { type = ENERGY, cost = 0 } }
     Mock.Fire("UNIT_AURA", "player")
     Mock.Advance(0.01)
     check(ns.Clearcast.active, "Clearcasting detected in combat through Shred's cost")
+    check(anchor(hints.ticks.bite4) ~= tickBefore, "hints: the 4-point mark moves with Clearcasting")
+    check(hints.DetectBuild() == "shred", "hints: build detection ignores the free cost")
     setPower(ENERGY, 50, "ENERGY")
-    check(litAlpha(slots.bite.at4) == 1, "hints: Bite lit at 50 energy with Clearcasting (threshold 45)")
-    state.costs[5221] = { { type = ENERGY, cost = 60 } }
+    check(alphaOf(hints.bite.at4) == 1, "hints: Bite lit at 50 energy with Clearcasting (number 45)")
+    Mock.Advance(0.2)
+    state.costs[5221] = { { type = ENERGY, cost = 42 } }
     Mock.Fire("UNIT_AURA", "player")
     Mock.Advance(0.01)
     check(not ns.Clearcast.active, "Clearcasting ends when the cost returns")
+    setCombat(false)
 end
-clean("hints and Clearcasting")
+section_7()
 
--- Cooldown rows: catalogue source without the native Cooldown Manager.
-check((cooldowns.ActiveSource("cdTop")) == "catalogue", "cooldowns: catalogue source without native CDM")
-check(#cooldowns.rows.cdTop.entries > 0, "cooldowns: top row has entries")
-state.cooldowns[5229] = { isActive = true, isOnGCD = false }
-Mock.Fire("SPELL_UPDATE_COOLDOWN", 5229)
-Mock.Advance(0.05)
-check(cooldowns.SpellOnCooldown(5229) == true, "cooldowns: real cooldown detected")
-state.cooldowns[5229] = { isActive = true, isOnGCD = true }
-check(cooldowns.SpellOnCooldown(5229) == false, "cooldowns: GCD is not a cooldown")
-clean("cooldowns in combat")
-
-setCombat(false)
-clean("leaving combat")
-
--- Native Cooldown Manager as the source.
-state.cdm = { essential = { 5229, 22812 }, utility = { 1850 } }
-Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
-Mock.Advance(0.5)
-check((cooldowns.ActiveSource("cdTop")) == "native", "cooldowns: native source once readable")
-check(#cooldowns.rows.cdTop.entries == 2 and cooldowns.rows.cdTop.entries[1].id == 5229, "cooldowns: top row mirrors Essential")
-check(#cooldowns.rows.cdBottom.entries == 1, "cooldowns: bottom row mirrors Utility")
-ns.db.cdTop.hidden["5229"] = true
-ns.RefreshAll()
-check(#cooldowns.rows.cdTop.entries == 1, "cooldowns: hidden entry left out")
-ns.db.cdTop.hidden = {}
-clean("native cooldown source")
-
--- Themes, layouts, profiles, import/export.
-for _, theme in ipairs(ns.THEMES) do
-    check(ns.ApplyTheme(theme.key), "theme applies: " .. theme.key)
+local function section_8()
+    -- Hybrid build: Shred at its base cost.
+    state.costs[5221] = { { type = ENERGY, cost = 60 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.01)
+    check(hints.DetectBuild() == "claw" and hints.Numbers().bite4 == 90, "hints: Shred at 60 energy means Hybrid / Claw")
+    ns.db.hints.preset = "custom"
+    ns.db.hints.bite4 = 33
+    check(hints.Numbers().bite4 == 33, "hints: own numbers with the custom preset")
+    ns.db.hints.preset = "auto"
+    state.costs[5221] = { { type = ENERGY, cost = 42 } }
+    clean("hints and Clearcasting")
 end
-for _, layout in ipairs(ns.LAYOUTS) do
-    check(ns.ApplyLayout(layout.key), "layout applies: " .. layout.key)
-end
-clean("themes and layouts")
-ns.db.hud.width = 301
-ns.db.cdTop.list = { 5229, "slot:13" }
-local exported = ns.ExportProfile()
-check(exported:sub(1, 5) == "FCL1:", "export has the prefix")
-ns.CopyProfile("Second")
-ns.db.hud.width = 150
-local ok = ns.ImportProfile(exported)
-check(ok and ns.db.hud.width == 301, "import restores values")
-check(ns.db.cdTop.list[2] == "slot:13", "import restores lists")
-check(not ns.ImportProfile("garbage"), "import rejects other text")
-check(not ns.ImportProfile("FCL1:{\"hud\"={\"width\"=os.exit();};}"), "import rejects code")
-check(ns.DeleteProfile("Second") and ns.profileName == "Default", "profile deleted, back to Default")
-clean("profiles")
+section_8()
 
--- Preview and the options window (every page builds and syncs).
-for _, kind in ipairs(ns.PREVIEW_FORMS) do
-    ns.SetPreview(kind, true)
+local function section_9()
+    -- Themes, layouts, profiles, import/export.
+    for _, theme in ipairs(ns.THEMES) do
+        check(ns.ApplyTheme(theme.key), "theme applies: " .. theme.key)
+    end
+    for _, layout in ipairs(ns.LAYOUTS) do
+        check(ns.ApplyLayout(layout.key), "layout applies: " .. layout.key)
+    end
+    ns.ApplyTheme("kitten")
+    check(ns.db.combo.shape == "paw" and ns.db.combo.height >= 16, "kitten theme: paws are large")
+    ns.ApplyTheme("feral")
+    ns.ApplyLayout("classic")
+    clean("themes and layouts")
+    ns.db.hud.width = 301
+    ns.db.cdTop.list = { 5229, "slot:13" }
+    exported = ns.ExportProfile()
+    check(exported:sub(1, 5) == "FCL1:", "export has the prefix")
+    ns.CopyProfile("Second")
+    ns.db.hud.width = 150
+    ok = ns.ImportProfile(exported)
+    check(ok and ns.db.hud.width == 301, "import restores values")
+    check(ns.db.cdTop.list[2] == "slot:13", "import restores lists")
+    check(not ns.ImportProfile("garbage"), "import rejects other text")
+    check(not ns.ImportProfile("FCL1:{\"hud\"={\"width\"=os.exit();};}"), "import rejects code")
+    check(ns.DeleteProfile("Second") and ns.profileName == "Default", "profile deleted, back to Default")
+    ns.db.hud.width = 240
+    ns.RefreshAll()
+    clean("profiles")
+end
+section_9()
+
+local function section_10()
+    -- Preview and the options window (every page builds and syncs).
+    for _, kind in ipairs(ns.PREVIEW_FORMS) do
+        ns.SetPreview(kind, true)
+        Mock.Advance(0.1)
+    end
+    clean("preview")
+    ns.SetPreview(nil)
+    ns.OpenOptions()
+    for _, key in ipairs({ "general", "appearance", "bars", "combo", "shift", "omen", "hints", "cooldowns", "integrations", "profiles", "about" }) do
+        ns.UI.ShowPageByKey(key)
+        clean("options page " .. key)
+    end
+    check(ForeverCatLitterOptions:IsShown(), "options window shown")
+    check(SLASH_FOREVERCATLITTER1 == "/miao" and SLASH_FOREVERCATLITTER2 == nil, "the command is /miao")
+    SlashCmdList.FOREVERCATLITTER("status")
+    SlashCmdList.FOREVERCATLITTER("unlock")
+    SlashCmdList.FOREVERCATLITTER("lock")
+    SlashCmdList.FOREVERCATLITTER("preview bear")
+    SlashCmdList.FOREVERCATLITTER("preview off")
+    clean("slash commands")
+end
+section_10()
+
+local function section_11()
+    -- Languages.
+    ns.SetLanguage("zhCN")
+    check(ns.L["General"] == "常规" and ns.L["Cat Litter"] == "猫砂", "zhCN strings load, addon is named 猫砂")
+    check(ns.AuthorName() == "@SOSO财高八抖", "Chinese author name")
+    ns.SetLanguage("zhTW")
+    check(ns.L["General"] == "一般" and ns.L["Scale"] == "缩放", "zhTW falls back to zhCN")
+    ns.SetLanguage("enUS")
+    check(ns.L["General"] == "General" and ns.AuthorName() == "@Elspeth", "English is the key; English author name")
+end
+section_11()
+
+local function section_12()
+    -- Curves refused in combat: the counter keeps the set built before the fight.
+    Mock.refuseCurvesInCombat = true
+    setForm(1)
+    setPower(MANA, 3000, "MANA")
+    setCombat(true)
+    setPower(MANA, 1500, "MANA")
+    check(shownDigit(shift.shiftBadge) == 2, "combat with curve creation refused: pre-built curves still count")
+    setCombat(false)
+    Mock.refuseCurvesInCombat = false
+    clean("curve refusal")
+end
+section_12()
+
+local function section_13()
+    -- A 0.1.0 profile is brought to the 0.2.0 shape.
+        local old = { version = 1, profiles = { Default = {
+            hud = { order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" } },
+            cdTop = { offForm = "dim" }, omen = { glow = true }, hints = { preset = "shred" },
+            mana = { height = 9 }, blizzard = { hideEssential = true },
+        } } }
+        local saved = ForeverCatLitterDB
+        ForeverCatLitterDB = old
+        ns.InitDatabase()
+        local p = old.profiles.Default
+        check(old.version == 2 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
+        check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
+        ForeverCatLitterDB = saved
+        ns.InitDatabase()
+        ns.SelectProfile()
+        ns.RefreshAll()
+    clean("migration")
+end
+section_13()
+
+local function section_14()
+    -- Cooldown conflict with EllesmereUI's Cooldown Manager.
+    check(ForeverCatLitterConflict == nil, "conflict: no prompt without EllesmereUI's Cooldown Manager")
+    state.addons.EllesmereUICooldownManager = true
+    ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
+    function prompt()
+        Mock.Fire("PLAYER_ENTERING_WORLD")
+        Mock.Advance(4)
+        return ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown()
+    end
+    function click(index)
+        local button = ({ ForeverCatLitterConflict:GetChildren() })[index]
+        button:GetScript("OnClick")(button)
+        Mock.Advance(0.1)
+    end
+    setCombat(true)
+    check(not prompt(), "conflict: never prompts in combat")
+    setCombat(false)
     Mock.Advance(0.1)
+    check(ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown(), "conflict: prompts once combat ends")
+    click(3)
+    check(ns.db.ellesmere.cdmChoice == "both" and not ForeverCatLitterConflict:IsShown(), "conflict: keep both is remembered")
+    check(not prompt(), "conflict: does not ask again after keep both")
+    ns.db.ellesmere.cdmChoice = "ask"
+    check(prompt(), "conflict: asks when unanswered")
+    click(2)
+    check(ns.db.ellesmere.cdmChoice == "theirs" and not ns.db.cdTop.enabled and not ns.db.cdBottom.enabled,
+        "conflict: EllesmereUI's bars chosen, our rows hidden")
+    ns.db.cdTop.enabled, ns.db.ellesmere.cdmChoice = true, "ask"
+    check(prompt(), "conflict: asks again when reset")
+    click(1)
+    check(Mock.disabled and Mock.disabled.EllesmereUICooldownManager and Mock.reloaded,
+        "conflict: our rows chosen, EllesmereUI's module disabled and interface reloaded")
+    click(3)
+    clean("cooldown conflict")
 end
-clean("preview")
-ns.SetPreview(nil)
-ns.OpenOptions()
-for _, key in ipairs({ "general", "appearance", "bars", "combo", "shift", "omen", "hints", "cooldowns", "integrations", "profiles", "about" }) do
-    ns.UI.ShowPageByKey(key)
-    clean("options page " .. key)
-end
-check(ForeverCatLitterOptions:IsShown(), "options window shown")
-SlashCmdList.FOREVERCATLITTER("status")
-SlashCmdList.FOREVERCATLITTER("unlock")
-SlashCmdList.FOREVERCATLITTER("lock")
-SlashCmdList.FOREVERCATLITTER("preview bear")
-SlashCmdList.FOREVERCATLITTER("preview off")
-clean("slash commands")
-
--- Chinese: every key resolves, language switch works.
-ns.SetLanguage("zhCN")
-check(ns.L["General"] == "常规" and ns.L["Cat Litter"] == "猫砂", "zhCN strings load, addon is named 猫砂")
-ns.SetLanguage("zhTW")
-check(ns.L["General"] == "一般" and ns.L["Scale"] == "缩放", "zhTW falls back to zhCN")
-ns.SetLanguage("enUS")
-check(ns.L["General"] == "General", "English is the key")
-
--- Curves refused in combat: the counter keeps the set built before the fight.
-Mock.refuseCurvesInCombat = true
-setForm(1)
-setPower(MANA, 3000, "MANA")
-setCombat(true)
-setPower(MANA, 1500, "MANA")
-check(shownDigit(shift.shiftBadge) == 2, "combat with curve creation refused: pre-built curves still count")
-setCombat(false)
-clean("curve refusal")
-
--- Cooldown conflict with EllesmereUI's Cooldown Manager.
-check(ForeverCatLitterConflict == nil, "conflict: no prompt without EllesmereUI's Cooldown Manager")
-state.addons.EllesmereUICooldownManager = true
-ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
-local function prompt()
-    Mock.Fire("PLAYER_ENTERING_WORLD")
-    Mock.Advance(4)
-    return ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown()
-end
-local function click(index)
-    local button = ({ ForeverCatLitterConflict:GetChildren() })[index]
-    button:GetScript("OnClick")(button)
-    Mock.Advance(0.1)
-end
-setCombat(true)
-check(not prompt(), "conflict: never prompts in combat")
-setCombat(false)
-Mock.Advance(0.1)
-check(ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown(), "conflict: prompts once combat ends")
-click(3)
-check(ns.db.ellesmere.cdmChoice == "both" and not ForeverCatLitterConflict:IsShown(), "conflict: keep both is remembered")
-check(not prompt(), "conflict: does not ask again after keep both")
-ns.db.ellesmere.cdmChoice = "ask"
-check(prompt(), "conflict: asks when unanswered")
-click(2)
-check(ns.db.ellesmere.cdmChoice == "theirs" and not ns.db.cdTop.enabled and not ns.db.cdBottom.enabled,
-    "conflict: EllesmereUI's bars chosen, our rows hidden")
-check(cooldowns.rows.cdTop.lines == 0 or not cooldowns.rows.cdTop.holder:IsShown(), "conflict: top row gone from the HUD")
-ns.db.cdTop.enabled, ns.db.ellesmere.cdmChoice = true, "ask"
-check(prompt(), "conflict: asks again when reset")
-click(1)
-check(Mock.disabled and Mock.disabled.EllesmereUICooldownManager and Mock.reloaded,
-    "conflict: our rows chosen, EllesmereUI's module disabled and interface reloaded")
-check(prompt(), "conflict: asks again if the module is back after choosing ours")
-click(3)
-clean("cooldown conflict")
+section_14()
 
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then

@@ -13,16 +13,16 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 1
+local DB_VERSION = 2
 local DEFAULT_PROFILE = "Default"
 
-local function Row(size, perRow)
+local function Row(size, perRow, offForm)
     return {
         enabled = true,
         source = "auto", -- auto | native | custom
         size = size,
         gap = 2,
-        perRow = perRow,
+        perRow = perRow, -- bottom row only: the top row is always one line
         align = "CENTER", -- LEFT | CENTER | RIGHT
         showNumbers = true, -- Blizzard's countdown numbers on the swipe
         showSwipe = true,
@@ -31,7 +31,7 @@ local function Row(size, perRow)
         readyAlpha = 1,
         hideReady = false, -- show an icon only while it is on cooldown
         dimUnusable = true, -- tint when out of power / wrong form
-        offForm = "dim", -- show | dim | hide: abilities of another form
+        offForm = offForm, -- show | dim | hide: abilities the current form cannot cast
         list = {}, -- custom mode: spell IDs, "slot:13", "item:1234"
         extra = {}, -- native mode: entries appended after the game's
         hidden = {}, -- native mode: [spellID] = true to leave out
@@ -57,7 +57,7 @@ ns.DEFAULTS = {
         alphaIdle = 1,
         visibility = "always", -- always | combat | target | combat_or_target
         hideMounted = false,
-        order = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" },
+        order = { "cdTop", "combo", "primary", "secondary", "cdBottom" },
     },
     style = {
         barTexture = "smooth",
@@ -89,17 +89,21 @@ ns.DEFAULTS = {
         spark = true,
         smooth = true,
     },
+    -- The thin row under the main bar. Its height is the same in every form; what it holds is
+    -- decided by `mana` and `energy` below.
+    secondary = {
+        enabled = true,
+        height = 6,
+    },
     -- Mana while the main bar shows something else.
     mana = {
         enabled = true,
-        height = 6,
         text = "none", -- none | value | percent
         showIn = { cat = true, bear = true, travel = false },
     },
     -- Background energy: the Cat Form energy waiting for you while you're in another form.
     energy = {
         enabled = true,
-        height = 6,
         text = "none", -- none | value
         mode = "bar", -- bar (its own line) | underlay (behind the main bar)
         showIn = { bear = true, caster = true, moonkin = false, travel = false },
@@ -109,7 +113,6 @@ ns.DEFAULTS = {
         height = 9,
         gap = 2,
         shape = "square",
-        showIn = { cat = true, bear = false, caster = false },
         useLastColor = true,
         emptyAlpha = 1, -- alpha of the empty slot's backdrop
     },
@@ -131,8 +134,10 @@ ns.DEFAULTS = {
     -- Clearcasting (Omen of Clarity) alert.
     omen = {
         enabled = true,
-        glow = true, -- pulsing glow around the bars
-        glowColor = { 1, 0.85, 0.3, 1 },
+        sides = true, -- bouncing arcs left and right of the bars
+        sideScale = 1,
+        glow = false, -- pulsing glow box around the bars
+        glowColor = { 0.3, 0.68, 1, 1 },
         icon = true, -- a large icon with a timer
         iconSize = 44,
         iconX = 0,
@@ -145,16 +150,15 @@ ns.DEFAULTS = {
     -- "shred" preset is the default, "claw" the hybrid one.
     hints = {
         enabled = true,
-        size = 30,
-        gap = 4,
-        idleAlpha = 0.25, -- how visible an unlit slot is (0 hides it)
-        preset = "shred",
+        preset = "auto", -- auto (from the cost of Shred) | shred | claw | custom (the numbers below)
         showRip = true,
         showRake = true,
         showBite = true,
         showPower = true,
         showPool = true,
-        missing = true, -- also light Rip / Rake when the debuff is not on the target at all
+        ticks = true, -- threshold marks on the energy bar
+        tickColor = { 1, 1, 1, 0.9 },
+        tick5Color = { 1, 0.55, 0.1, 1 },
         bite4 = 75, -- energy for Ferocious Bite at 4 combo points
         bite4cc = 45, -- ... with Clearcasting
         bite5 = 70,
@@ -166,14 +170,8 @@ ns.DEFAULTS = {
         warnColor = { 1, 0.2, 0.15, 1 },
         poolColor = { 0.35, 0.7, 1, 1 },
     },
-    cdTop = Row(36, 6),
-    cdBottom = Row(28, 8),
-    blizzard = {
-        hideEssential = true,
-        hideUtility = true,
-        hideBuffIcon = false,
-        hideBuffBar = false,
-    },
+    cdTop = Row(36, 6, "hide"),
+    cdBottom = Row(28, 8, "dim"),
     ellesmere = {
         cdmChoice = "ask", -- ask | ours | theirs | both: see Options/Conflict.lua
         accent = true, -- use EllesmereUI's accent colour for the options window
@@ -190,7 +188,32 @@ local function NewProfile()
 end
 
 local function Migrate(root)
-    -- Future schema changes go here, keyed on root.version.
+    local from = tonumber(root.version) or DB_VERSION
+    if from < 2 and type(root.profiles) == "table" then
+        -- 0.2.0: fixed-size bar group, single-line top row, hints on the cooldown icons, blue
+        -- Clearcasting arcs. Profiles from 0.1.0 take the new defaults for what changed shape.
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" then
+                if type(profile.hud) == "table" then
+                    profile.hud.order = nil
+                end
+                if type(profile.cdTop) == "table" then
+                    profile.cdTop.offForm = "hide"
+                end
+                if type(profile.omen) == "table" then
+                    profile.omen.sides, profile.omen.glow = true, false
+                    profile.omen.glowColor = { 0.3, 0.68, 1, 1 }
+                end
+                if type(profile.hints) == "table" then
+                    profile.hints.preset = "auto"
+                end
+                if type(profile.secondary) ~= "table" and type(profile.mana) == "table" then
+                    profile.secondary = { enabled = true, height = profile.mana.height or 6 }
+                end
+                profile.blizzard = nil
+            end
+        end
+    end
     root.version = DB_VERSION
 end
 

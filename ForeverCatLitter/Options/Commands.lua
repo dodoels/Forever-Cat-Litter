@@ -1,4 +1,4 @@
--- Slash commands: /fcl and /catlitter.
+-- Slash command: /miao. A complement to the settings window and the game's AddOns settings page.
 local ADDON, ns = ...
 if not ns.isDruid then
     return
@@ -10,6 +10,8 @@ local function Status()
     local eui = ns.Ellesmere.Status()
     ns.Print(string.format("v%s  ·  %s: %s  ·  %s: %s", ns.version, L["profile"], tostring(ns.profileName),
         L["form"], tostring(ns.Forms.real)))
+    ns.Print(L["Build detected:"], tostring(ns.modules.Hints.DetectBuild()),
+        "·", L["game's own cooldown display on:"], tostring(native.DisplayEnabled()))
     ns.Print(L["Game's Cooldown Manager readable:"], tostring(native.Available()),
         "·", L["top row source:"], tostring((ns.modules.Cooldowns.ActiveSource("cdTop"))),
         "·", L["bottom row source:"], tostring((ns.modules.Cooldowns.ActiveSource("cdBottom"))))
@@ -52,12 +54,11 @@ local function Handle(message)
     elseif command == "status" then
         Status()
     else
-        ns.Print(L["Commands: /fcl, /fcl unlock, /fcl lock, /fcl preview <form>, /fcl reset, /fcl status, /fcl debug"])
+        ns.Print(L["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug"])
     end
 end
 
-SLASH_FOREVERCATLITTER1 = "/fcl"
-SLASH_FOREVERCATLITTER2 = "/catlitter"
+SLASH_FOREVERCATLITTER1 = "/miao"
 SlashCmdList["FOREVERCATLITTER"] = Handle
 
 -- The addon list's settings button (AddonCompartmentFunc) is not used: one entry point is enough.

@@ -167,15 +167,16 @@ end
 
 -- Coalesces bursts of RefreshAll (slider drags) into one per frame.
 local refreshQueued = false
+local function RunRefresh()
+    refreshQueued = false
+    ns.RefreshAll()
+end
 function ns.QueueRefresh()
     if refreshQueued then
         return
     end
     refreshQueued = true
-    C_Timer.After(0, function()
-        refreshQueued = false
-        ns.RefreshAll()
-    end)
+    C_Timer.After(0, RunRefresh)
 end
 
 ns.On("ADDON_LOADED", function(_, loaded)

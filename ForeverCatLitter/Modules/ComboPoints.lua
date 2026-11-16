@@ -1,4 +1,7 @@
--- Combo points (Cat Form): five segments in a row.
+-- Combo points (Cat Form): five segments spread across the HUD's width.
+--
+-- The row keeps its height in every form (the points are hidden outside Cat Form, the room is
+-- not given back), so the HUD doesn't shift on a shapeshift.
 --
 -- Forever keeps combo points on the target (Classic rules), so the count comes from
 -- GetComboPoints("player", "target"); UnitPower keeps the previous target's count after a swap.
@@ -16,10 +19,12 @@ local MAX = 5
 local holder = CreateFrame("Frame", nil, ns.hud)
 holder:SetSize(240, 9)
 Combo.frame = holder
+local points = CreateFrame("Frame", nil, holder) -- hidden outside Cat Form; the holder keeps the room
+points:SetAllPoints(holder)
 
 local segments = {}
 for i = 1, MAX do
-    local segment = CreateFrame("Frame", nil, holder)
+    local segment = CreateFrame("Frame", nil, points)
     Style.CreatePanel(segment)
     segment.shapeBg = segment:CreateTexture(nil, "BACKGROUND", nil, -7)
     segment.bar = CreateFrame("StatusBar", nil, segment)
@@ -28,7 +33,7 @@ for i = 1, MAX do
     segments[i] = segment
 end
 
-local function Shown()
+local function InCat()
     return ns.db.combo.enabled and ns.Forms.kind == "cat"
 end
 
@@ -37,29 +42,29 @@ local function Points()
         return 3
     end
     if GetComboPoints then
-        local ok, points = pcall(GetComboPoints, "player", "target")
-        if ok and points ~= nil then
-            return points
+        local ok, count = pcall(GetComboPoints, "player", "target")
+        if ok and count ~= nil then
+            return count
         end
     end
     return UnitPower("player", Enum.PowerType.ComboPoints)
 end
-
 Combo.Points = Points
 
 local function Update()
-    if not holder:IsShown() then
+    if not points:IsShown() then
         return
     end
-    local points = Points()
+    local count = Points()
     for i = 1, MAX do
-        segments[i].bar:SetValue(points)
+        segments[i].bar:SetValue(count)
     end
 end
 Combo.Update = Update
 
 local function ApplyForm()
-    holder:SetShown(Shown())
+    holder:SetShown(ns.db.combo.enabled)
+    points:SetShown(InCat())
     Update()
 end
 
@@ -72,23 +77,25 @@ function Combo:Refresh()
 
     local pixel = Style.Pixel(holder)
     local gap = Style.Snap(holder, cfg.gap)
-    local segmentWidth, startX
-    if shape.square then
-        segmentWidth = height
-        startX = (width - (MAX * height + (MAX - 1) * gap)) / 2
-    else
-        -- Whole pixels per segment; the leftover is spread from the left so the row spans the bar.
-        segmentWidth = math.floor(((width - (MAX - 1) * gap) / MAX) / pixel) * pixel
-        startX = (width - (MAX * segmentWidth + (MAX - 1) * gap)) / 2
-    end
+    -- Five equal cells across the whole width, whatever the shape. A box fills its cell; a shaped
+    -- point (circle, diamond, paw) is a square as tall as the row, centred in its cell.
+    local cell = math.floor(((width - (MAX - 1) * gap) / MAX) / pixel) * pixel
+    local startX = (width - (MAX * cell + (MAX - 1) * gap)) / 2
 
     for i = 1, MAX do
         local segment = segments[i]
+        local cellLeft = startX + (i - 1) * (cell + gap)
         segment:ClearAllPoints()
-        segment:SetSize(segmentWidth, height)
-        segment:SetPoint("LEFT", holder, "LEFT", startX + (i - 1) * (segmentWidth + gap), 0)
         local color = (i == MAX and cfg.useLastColor) and db.colors.comboLast or db.colors.combo
         local inset = 0
+        if shape.square then
+            local side = math.min(height, cell)
+            segment:SetSize(side, side)
+            segment:SetPoint("LEFT", holder, "LEFT", cellLeft + (cell - side) / 2, 0)
+        else
+            segment:SetSize(cell, height)
+            segment:SetPoint("LEFT", holder, "LEFT", cellLeft, 0)
+        end
         if shape.border then
             inset = Style.ApplyPanel(segment, cfg.emptyAlpha)
             segment.fclPanel.bg:Show()
@@ -103,7 +110,7 @@ function Combo:Refresh()
             segment.shapeBg:SetTexture(shape.path)
             segment.shapeBg:SetAllPoints(segment)
             local bg = db.style.backdropColor
-            segment.shapeBg:SetVertexColor(bg[1], bg[2], bg[3], (bg[4] or 1) * cfg.emptyAlpha)
+            segment.shapeBg:SetVertexColor(bg[1], bg[2], bg[3], math.max(0.35, bg[4] or 1) * cfg.emptyAlpha)
             segment.shapeBg:Show()
         end
         Style.Inset(segment.bar, segment, inset)
@@ -117,16 +124,18 @@ function Combo:Refresh()
     ApplyForm()
 end
 
+local function OnPower(_, _, token)
+    if token == "COMBO_POINTS" or token == nil then
+        Update()
+    end
+end
+
 function Combo:OnEnable()
+    -- Constant height: the row is reserved in every form.
     ns.RegisterBlock("combo", holder, function()
-        return Shown() and ns.db.combo.height or 0
+        return ns.db.combo.enabled and ns.db.combo.height or 0
     end)
-    ns.OnUnit("UNIT_POWER_FREQUENT", function(_, _, token)
-        if token == "COMBO_POINTS" or token == nil then
-            Update()
-        end
-    end)
-    ns.OnUnit("UNIT_POWER_UPDATE", Update)
+    ns.OnUnit("UNIT_POWER_FREQUENT", OnPower)
     ns.OnUnit("UNIT_COMBO_POINTS", Update)
     ns.On("PLAYER_TARGET_CHANGED", Update)
     ns.On("PLAYER_ENTERING_WORLD", Update)

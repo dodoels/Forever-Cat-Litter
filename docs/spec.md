@@ -1,83 +1,105 @@
 # Specification
 
-What the addon must do. Status column: **built** (code + offline tests), **verified** (seen
-working in the Forever client, with the date). Nothing is verified yet; see `verification.md`.
+What the addon must do. Status: **built** (code + offline tests), **verified** (seen working in
+the Forever client by the owner, with the date). `verification.md` tracks what is still open.
 
-## Owner's requirements (2026-11-16)
+## Owner's requirements
 
 | # | Requirement | Where | Status |
 |---|---|---|---|
-| 1 | Resource bar: mana visible in every form; Bear shows background energy and rage; Cat shows energy, combo points and mana; Moonkin shows mana; caster shows mana and background energy | `ResourceBars.lua`, `ComboPoints.lua` | built |
-| 2 | Reuse the native Cooldown Manager: main cooldowns above the bar, the rest below | `NativeCDM.lua`, `Cooldowns.lua` | built |
-| 3 | Live count of how many more shapeshifts the mana pays for, and Shifting Power casts (Cat) | `ShiftCounter.lua` | built |
-| 4 | Good-looking, fits any screen, in the spirit of the reference screenshots; ForeverAuras media | `Style.lua`, `Themes.lua`, `Media/` | built |
-| 5 | Clear Clearcasting proc alert | `Clearcasting.lua` | built |
-| 6 | Several styles: themes, layouts, deep customisation (position, icon style, texture, modules) | `Themes.lua`, `Options/` | built |
-| 7 | i18n with native Chinese and English | `Locale.lua`, `Locales/` | built |
-| 8 | Modern options UI in EllesmereUI's style | `Options/` | built |
-| 9 | Works alongside EllesmereUI | `Modules/EllesmereUI.lua`, `NativeCDM.lua` | built |
-| 10 | Replaces the native Cooldown Manager display | `NativeCDM.lua` | built |
-| 11 | Cat rotation hints from the wowsims APL, not a scrolling queue: Rip / Rake expiring, Bite energy per combo points, Shifting Power energy ceiling, energy pooling; each switchable | `Hints.lua` | built |
-| 12 | Icon based on the owner's cat photo, a tribute to Kuron, noted in the README | `tools/make_textures.py`, `README.md` | built |
+| 1 | Resource bar: mana visible in every form; Bear shows background energy and rage; Cat shows energy, combo points and mana; Moonkin shows mana; caster shows mana and background energy | `ResourceBars.lua`, `ComboPoints.lua` | verified 2026-11-17 (background energy reads correctly) |
+| 2 | Reuse the native Cooldown Manager's configuration: main cooldowns above the bar, the rest below | `NativeCDM.lua`, `Cooldowns.lua` | verified 2026-11-17 (reading works) |
+| 3 | Live count of how many more shapeshifts the mana pays for, and Shifting Power casts (Cat) | `ShiftCounter.lua` | verified 2026-11-17 |
+| 4 | Good-looking, fits any screen; ForeverAuras media | `Style.lua`, `Themes.lua`, `Media/` | built |
+| 5 | Clear Clearcasting alert: bright blue bouncing art left and right | `Clearcasting.lua` | built |
+| 6 | Themes, layouts, deep customisation | `Themes.lua`, `Options/` | built |
+| 7 | Chinese and English | `Locale.lua`, `Locales/` | built |
+| 8 | Modern options UI in EllesmereUI's style, also reachable from the game's AddOns settings | `Options/` | built |
+| 9 | Works alongside EllesmereUI; prompts on a cooldown-display conflict | `Modules/EllesmereUI.lua`, `Options/Conflict.lua` | built |
+| 10 | Replaces the native Cooldown Manager display (the player switches the game's own display off) | `NativeCDM.lua` | verified 2026-11-17 that addon-side hiding does not work; now read-only |
+| 11 | Cat rotation hints, not a scrolling queue and not a separate row: borders on cooldown icons and marks on the energy bar, by combo points and talents | `Hints.lua` | built |
+| 12 | Icon from the owner's cat photo, a tribute to Kuron | `tools/make_textures.py`, `README.md` | built |
+| 13 | Druid only | class gate in every file | built |
+| 14 | **The HUD must not move or resize when the form changes** | `Layout.lua`, `ResourceBars.lua`, `ComboPoints.lua`, `Cooldowns.lua` | built (tested offline: identical geometry in caster, cat, bear, moonkin) |
+| 15 | Command `/miao`; author, links and "personal use" note | `Commands.lua`, `GamePanel.lua`, About page, README | built |
+| 16 | Light on CPU and memory | see "Performance" | built |
+
+## Layout: nothing moves on a shapeshift
+
+Blocks stack around the main bar, which is the anchor (`hud.order`, default top to bottom:
+cooldowns top, combo points, **main bar**, second row, cooldowns bottom).
+
+- The **main bar** has a fixed width and height.
+- The **combo row** keeps its height in every form; the points are hidden outside Cat Form but
+  the room stays.
+- The **second row** has one fixed height. Its content depends on the form (below).
+- The **top cooldown row** is always a single line growing both ways from the centre, so its
+  height never changes. Only its icons change.
+- The **bottom cooldown row** may wrap to more lines; it grows away from the bars, so nothing
+  above it moves.
+- The shapeshift badges and the Clearcasting art are placed from the bar group's extent, which is
+  therefore constant too.
 
 ## Behaviour by form
 
-| Form | Main bar | Mana bar | Background energy | Combo points | Shift badge | Shifting Power badge | Hints |
-|---|---|---|---|---|---|---|---|
-| Caster | mana | – | yes | – | yes | – | – |
-| Cat | energy | yes | – | yes | yes | yes (talent) | yes |
-| Bear / Dire Bear | rage | yes | yes | – | yes | – | – |
-| Moonkin | mana | – | off by default | – | yes | – | – |
-| Travel / Aquatic | mana | – | off by default | – | yes | – | – |
+| Form | Main bar | Second row | Combo points | Shift badge | Shifting Power badge | Hints |
+|---|---|---|---|---|---|---|
+| Caster | mana | background energy | room kept, hidden | yes | – | – |
+| Cat | energy | mana | shown | yes | yes (talent) | yes |
+| Bear / Dire Bear | rage | mana over background energy (two halves) | room kept, hidden | yes | – | – |
+| Moonkin, Travel | mana | background energy (off by default) | room kept, hidden | yes | – | – |
 
-Background energy only shows once Cat Form is known. Every cell is a setting.
-
-## Layout
-
-Blocks stack around the main bar, which is the anchor (`hud.order`, default top to bottom:
-cooldowns top, hints, combo points, **main bar**, mana, background energy, cooldowns bottom). A
-block that is hidden takes no room, and the main bar never moves when blocks come and go. The
-shapeshift badges sit beside the bar group; the Clearcasting glow wraps it.
+Background energy only shows once Cat Form is known. It can instead be drawn behind the main bar
+(`energy.mode = "underlay"`).
 
 ## Shapeshift counter
 
 `count = floor(mana / cost)`. The shift cost is that of the form being counted: the current form
 by default (shifting again into it is a powershift), Cat Form from caster, or a form the player
 picks. Shifting Power's own cost is read separately. Counts above the configured maximum show as
-`N+`. Zero is drawn in a warning colour.
+`N+`. Zero is drawn in a warning colour. One badge on each side of the bars by default.
 
 ## Clearcasting
 
 Detected through the cost of an ability Clearcasting makes free (Shred/Claw/Rake in Cat,
-Maul/Swipe in Bear, Wrath/Moonfire/Healing Touch otherwise). Shows glow, flash, timer line, icon,
-optional sound. A refresh while it is already up cannot be seen; the timer counts from the first
-proc and stops at 15 s or when the cost returns.
+Maul/Swipe in Bear, Wrath/Moonfire/Healing Touch otherwise). Shows two blue arcs bouncing left
+and right of the bars, a flash, a timer line, a large icon, an optional sound; a glow box around
+the bars is available but off. A refresh while it is already up cannot be seen; the timer counts
+from the first proc and stops at 15 s or when the cost returns.
 
 ## Rotation hints (Cat Form)
 
-Five fixed slots; a lit slot means its rule holds. Defaults are the *Cat / Shred* numbers from the
-feral rotation summary in `game-data.md`; *Hybrid / Claw* is the other preset.
+A hint is a border on the cooldown icon of the ability it concerns, so it only shows if that
+ability is in a cooldown row (the player tracks Rip, Rake, Ferocious Bite and Shifting Power in
+the game's Cooldown Manager). Numbers come from `game-data.md`.
 
-| Slot | Lit when | Notes |
+| Hint | Shows | When |
 |---|---|---|
-| Rip | Rip on the target has ≤ `ripWindow` s left (glow on its timer icon); or, with *missing* on, in combat with 4+ combo points and no Rip showing | The timer icon covers the "missing" light while Rip is up |
-| Rake | Rake has ≤ `rakeWindow` s left; or missing in combat | |
-| Bite | combo points ≥ 4 and energy ≥ `bite4` (`bite4cc` with Clearcasting), or points = 5 and energy ≥ `bite5` (`bite5cc`) | Does not check Rip's time left (see limits) |
-| Shifting Power | off cooldown, mana pays for it, energy ≤ `power` | |
-| Pool | combo points ≥ 4 and energy < the lower Bite requirement | Never lit together with Bite |
+| Rip, Rake | the debuff's time left on the icon; a red border | time left ≤ `ripWindow` / `rakeWindow` |
+| Bite | a gold border | combo points ≥ 4 and energy ≥ the 4-point number, or 5 points and the 5-point number (lower numbers with Clearcasting) |
+| Pool | a blue border on Bite | combo points ≥ 4 and energy below the lower Bite number |
+| Shifting Power | a gold border | off cooldown, mana pays for it, energy ≤ the ceiling |
+| Energy bar marks | a mark at the 4-point Bite number (appears at 4+ points), one at the 5-point number (at 5 points), one at Shifting Power's ceiling | Cat Form |
 
-Known limits, by design of the API: conditions that mix a debuff's time with power (e.g. "Bite
-only while Rip has ≥ 3 s left") can't be combined, so the Bite and Pool slots ignore Rip; the
-player reads the Rip slot next to them. The full wowsims APL adapts to talents and gear; the hints
-use the published summary numbers and leave them editable.
+**Build.** `hints.preset`: `auto` (default) picks *Cat / Shred* when Shred costs less than its
+base 60 energy (Shredding Attacks) and *Hybrid / Claw* otherwise; `shred` / `claw` force a set;
+`custom` uses the profile's own numbers.
+
+Limits set by the API: a debuff's time and power cannot be combined into one condition, so Bite
+and Pool ignore Rip's time left (read the Rip icon next to them). The full wowsims APL adapts to
+more talents, gear and fight length than these two sets.
 
 ## Cooldown rows
 
-Per row: source (auto / native / custom), icon size, gap, icons per line, alignment, countdown
-numbers, swipe, greyscale on cooldown, opacity ready / on cooldown, only-while-on-cooldown, tint
-when unusable, and what to do with abilities of another form (show / dim / hide). Lists accept
-spell IDs, `slot:13` / `slot:14` and `item:<id>`. Charges are not shown (no druid ability on
-Forever has them).
+Source per row: the game's Cooldown Manager (Essential → top, Utility → bottom), a custom list, or
+automatic. Abilities the current form cannot cast (from the game data, `Core/Stances.lua`) are
+hidden in the top row and dimmed in the bottom row by default. Per row: icon size, gap, countdown
+numbers, swipe, greyscale on cooldown, opacities, only-while-on-cooldown, tint when unusable;
+bottom row also icons per line and alignment. Lists accept spell IDs, `slot:13` / `slot:14` and
+`item:<id>`.
+
+The addon does not hide the game's own Cooldown Manager display; the player switches it off in
+the game's settings, and the tracked list stays readable.
 
 ## Class gate
 
@@ -87,20 +109,26 @@ command and leaves its saved variables untouched.
 ## Cooldown conflict with EllesmereUI
 
 When EllesmereUI's Cooldown Manager is loaded and at least one of our cooldown rows is on, a
-prompt appears a few seconds after login (never in combat; it waits for combat to end) with three
-choices, remembered per profile in `ellesmere.cdmChoice`:
+prompt appears a few seconds after login (never in combat) with three choices, remembered per
+profile in `ellesmere.cdmChoice`: use our rows (disables the `EllesmereUICooldownManager` addon
+and reloads), use its bars (turns our rows off), or keep both.
 
-| Choice | Effect |
-|---|---|
-| Use Cat Litter's rows (`ours`) | Disables the `EllesmereUICooldownManager` addon and reloads |
-| Use EllesmereUI's bars (`theirs`) | Turns both of our rows off; the player places EllesmereUI's bars in its unlock mode |
-| Keep both (`both`) | Changes nothing; the player arranges the two by hand |
+## Settings entry points
 
-It asks again only if the answer was `ours` and the module is loaded again, or from the button on
-the EllesmereUI options page.
+`/miao` (and `/miao unlock`, `lock`, `preview <form>`, `reset`, `status`, `debug`); a page under
+Esc → Options → AddOns with the main switches and a button to the full window; a page inside
+EllesmereUI's options when it is installed.
+
+## Performance
+
+- Event-driven; no per-frame work while idle. The only `OnUpdate` runs while Clearcasting is up;
+  the only ticker (0.2 s) runs while a background-energy bar is visible.
+- Bursty events (`SPELL_UPDATE_COOLDOWN`) set a dirty flag and are handled once per frame through
+  functions created once; nothing is allocated per event.
+- Tables are built on form or settings changes, not on power updates.
+- Curves are cached by their numbers and rebuilt only when cost or maximum power changes.
+- Nothing is created for non-druids.
 
 ## Not in scope
 
-- A buff tracker row (the native tracked-buff viewers can be left visible instead).
-- Lacerate stacks, energy tick, swing timer, cast bar.
-- Other classes.
+A buff tracker row, Lacerate stacks, energy tick, swing timer, cast bar, charges, other classes.

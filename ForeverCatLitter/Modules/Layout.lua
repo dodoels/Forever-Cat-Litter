@@ -1,7 +1,11 @@
 -- Layout: stacks the blocks around the main bar in the order the profile gives (db.hud.order,
 -- top to bottom). The main bar is the fixed point: blocks listed before it grow upward from its
--- top, blocks after it grow downward from its bottom, and a block with height 0 (hidden in this
--- form, disabled, empty) takes no room. Our frames are not protected, so this runs in combat too.
+-- top, blocks after it grow downward from its bottom, and a block with height 0 (disabled, or a
+-- cooldown row with nothing in it) takes no room.
+--
+-- Nothing in the bar group depends on the form: the combo row and the secondary row report the
+-- same height in every form, and the top cooldown row is always one line. So a shapeshift never
+-- moves the bars, the badges or the rows; only the icons inside the rows change.
 local ADDON, ns = ...
 if not ns.isDruid then
     return
@@ -9,8 +13,8 @@ end
 
 local Layout = ns.NewModule("Layout")
 
-local BAR_BLOCKS = { combo = true, primary = true, mana = true, energy = true }
-local KNOWN = { "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" }
+local BAR_BLOCKS = { combo = true, primary = true, secondary = true }
+local KNOWN = { "cdTop", "combo", "primary", "secondary", "cdBottom" }
 
 -- The saved order, repaired: unknown keys dropped, missing ones appended in their default place.
 local function Order()
@@ -31,15 +35,7 @@ local function Order()
 end
 Layout.Order = Order
 
--- The hints block holds AuraContainers (Rip / Rake timers). Moving those in combat may be blocked
--- by the client (reported by other addons, unverified here), so that block keeps its place during
--- combat and is re-placed when combat ends.
-local deferred = false
 local function Place(key, frame, point, offset)
-    if key == "hints" and ns.InCombat() and ns.modules.Hints.HasContainers() then
-        deferred = true
-        return
-    end
     frame:ClearAllPoints()
     frame:SetPoint(point, ns.hud, "CENTER", 0, offset)
 end
@@ -129,12 +125,6 @@ function Layout:OnEnable()
     -- Registered last (file order), so every module has already updated what it shows.
     ns.Listen("FORM_CHANGED", Apply)
     ns.Listen("LAYOUT_DIRTY", Queue)
-    ns.On("PLAYER_REGEN_ENABLED", function()
-        if deferred then
-            deferred = false
-            Apply()
-        end
-    end)
 end
 
 -- Moves a block one step up or down in the order (options page).

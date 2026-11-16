@@ -9,6 +9,7 @@ ForeverCatLitter/
   Core/Locale.lua      ns.L, RegisterLocale, SetLanguage (zhTW -> zhCN -> English fallback)
   Locales/*.lua        enUS (keys are English), zhCN (complete), zhTW (overrides)
   Core/Spells.lua      druid spell IDs, cooldown catalogue, Known/FirstKnown/Cost/Name/Icon
+  Core/Stances.lua     generated: which forms each druid spell can be cast in (UsableInForm)
   Core/Media.lua       bar textures, fonts, shapes, sounds; LibSharedMedia bridge
   Core/Themes.lua      ns.THEMES, ns.LAYOUTS, ApplyTheme, ApplyLayout, Overwrite
   Core/Database.lua    ns.DEFAULTS, profiles, per-character choice, export / import
@@ -16,13 +17,13 @@ ForeverCatLitter/
   Core/Forms.lua       ns.Forms.kind (caster|cat|bear|moonkin|travel), preview override
   Core/Style.lua       pixel size, panels (backdrop + border), fonts, icon crop, glow, shadow
   Modules/Hud.lua      root frame ForeverCatLitterHUD, position/scale/strata, show rules, blocks
-  Modules/ResourceBars.lua   primary, mana, background energy (bar or underlay)
+  Modules/ResourceBars.lua   primary bar and the fixed second row (mana / background energy)
   Modules/ComboPoints.lua    five gated StatusBars
   Modules/ShiftCounter.lua   shift and Shifting Power badges, curve-driven digits
   Modules/Clearcasting.lua   proc detection through cost, glow/flash/timer/icon/sound
-  Modules/NativeCDM.lua      reads the game's Cooldown Manager, hides its viewers
+  Modules/NativeCDM.lua      reads the game's Cooldown Manager (read only)
   Modules/Cooldowns.lua      cdTop / cdBottom icon rows
-  Modules/Hints.lua          cat rotation hint slots, Rip/Rake AuraContainers
+  Modules/Hints.lua          hint borders on cooldown icons, energy bar marks, Rip/Rake timers
   Modules/Layout.lua         stacks blocks around the main bar
   Modules/Mover.lua          unlock mode drag handle
   Modules/Preview.lua        ns.SetPreview(kind, clearcast)
@@ -31,9 +32,9 @@ ForeverCatLitter/
   Options/Window.lua   the window, sidebar, preview strip, scrolling
   Options/Pages.lua    eleven pages
   Options/Conflict.lua the EllesmereUI cooldown prompt (ns.ShowCooldownConflict)
-  Options/Commands.lua /fcl
+  Options/Commands.lua /miao
 tests/                 wow_mock.lua (mock client with secrets), run.lua
-tools/                 make_textures.py, locales.py, install.ps1
+tools/                 make_textures.py, gen_stances.py, locales.py, mockup.py, install.ps1
 ```
 
 ## Lifecycle
@@ -58,17 +59,26 @@ combat to end).
 | `RESTRICTION_CHANGED(active)` | Secret | secrets switched on/off |
 | `CLEARCAST_CHANGED(active)` | Clearcasting | proc started / ended |
 | `CDM_CHANGED` | NativeCDM | the game's Cooldown Manager data may have changed |
+| `ROWS_BUILT` | Cooldowns | the icon rows were rebuilt; Hints re-attaches its borders |
 | `LAYOUT_DIRTY` | any module | a block's height changed outside a refresh; Layout re-runs next frame |
 | `LAYOUT_APPLIED` | Layout | positions are final (Mover refits its handle) |
 | `SETTINGS_CHANGED`, `UNLOCK_CHANGED`, `PREVIEW_ENDED`, `POSITION_CHANGED` | | |
 
 ## Blocks and layout
 
-A module registers a block with `ns.RegisterBlock(key, frame, heightFn)`. `heightFn` returns 0
-when the block is not showing. `Layout.Apply` walks `db.hud.order`: blocks before `primary` are
-anchored `BOTTOM` at growing offsets above the HUD centre, blocks after it `TOP` at growing
-offsets below. It then tells ShiftCounter and Clearcasting the vertical extent of the contiguous
-bar group (combo, primary, mana, energy) so badges and glow fit it.
+A module registers a block with `ns.RegisterBlock(key, frame, heightFn)`. Blocks: `cdTop`,
+`combo`, `primary`, `secondary`, `cdBottom`. `Layout.Apply` walks `db.hud.order`: blocks before
+`primary` are anchored `BOTTOM` at growing offsets above the HUD centre, blocks after it `TOP`
+below. It then gives ShiftCounter and Clearcasting the vertical extent of the bar group (combo,
+primary, secondary).
+
+**Invariant: no height in the bar group depends on the form.** `combo` and `secondary` report
+their configured height in every form (their content hides, the room stays), and `cdTop` is
+always one line. A new block that sits in the bar group must follow the same rule; a block whose
+height varies belongs below the bars. `tests/run.lua` compares the geometry across four forms.
+
+On a form change the listeners run in file order: bars and combo update their content, Cooldowns
+rebuilds its rows at once (and fires `ROWS_BUILT`), Hints re-attaches, Layout applies.
 
 The HUD root has the main bar's rectangle; `db.hud.x / y` is its centre relative to the screen
 centre, in the HUD's own scale.

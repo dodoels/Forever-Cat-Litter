@@ -21,7 +21,7 @@ local function Choices(...)
     end
 end
 
-local function Presets(list, edited)
+local function Presets(list)
     return function()
         local L = ns.L
         local options = {}
@@ -68,12 +68,12 @@ UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
     page:Toggle(L["Hide while mounted"], "hud.hideMounted")
 
     page:Header(L["BLOCK ORDER"])
-    page:Note(L["Top to bottom. The main bar stays where the HUD is anchored; blocks above it grow upward, blocks below it downward."])
+    page:Note(L["Top to bottom. The main bar is the anchor and never moves; the bars keep their size in every form, so shapeshifting moves nothing."])
     local names = {
-        cdTop = "Cooldowns (top row)", hints = "Rotation hints", combo = "Combo points", primary = "Main bar",
-        mana = "Mana bar", energy = "Background energy", cdBottom = "Cooldowns (bottom row)",
+        cdTop = "Cooldowns (top row)", combo = "Combo points", primary = "Main bar",
+        secondary = "Mana / background energy row", cdBottom = "Cooldowns (bottom row)",
     }
-    for _, key in ipairs({ "cdTop", "hints", "combo", "primary", "mana", "energy", "cdBottom" }) do
+    for _, key in ipairs({ "cdTop", "combo", "primary", "secondary", "cdBottom" }) do
         page:Buttons(L[names[key]], {
             { L["Up"], function() ns.modules.Layout.Move(key, -1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
             { L["Down"], function() ns.modules.Layout.Move(key, 1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
@@ -127,30 +127,32 @@ end)
 ---------------------------------------------------------------------------------------------------
 UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(page)
     local L = ns.L
-    local textModes = Choices("none", "None", "value", "Value", "percent", "Percent", "both", "Value and percent")
     page:Header(L["MAIN BAR"])
     page:Note(L["Energy in Cat Form, rage in Bear Form, mana in every other form."])
     page:Toggle(L["Show the main bar"], "primary.enabled")
     page:Slider(L["Height"], "primary.height", 4, 40, 1, "%d")
-    page:Dropdown(L["Text"], "primary.text", textModes)
+    page:Dropdown(L["Text"], "primary.text", Choices("none", "None", "value", "Value", "percent", "Percent", "both", "Value and percent"))
     page:Dropdown(L["Text position"], "primary.textAlign", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
     page:Toggle(L["Spark at the fill's edge"], "primary.spark")
     page:Toggle(L["Smooth fill"], "primary.smooth")
 
-    page:Header(L["MANA BAR"])
+    page:Header(L["SECOND ROW"])
+    page:Note(L["One thin row under the main bar, the same size in every form. Cat Form: mana. Caster, Moonkin and Travel Form: background energy. Bear Form: both, as two half-height bars."])
+    page:Toggle(L["Show the second row"], "secondary.enabled")
+    page:Slider(L["Height"], "secondary.height", 2, 24, 1, "%d")
+
+    page:Header(L["MANA"])
     page:Note(L["Mana while the main bar shows energy or rage, so mana is visible in every form."])
-    page:Toggle(L["Show the mana bar"], "mana.enabled")
-    page:Slider(L["Height"], "mana.height", 2, 24, 1, "%d")
-    page:Dropdown(L["Text"], "mana.text", Choices("none", "None", "value", "Value", "percent", "Percent"))
+    page:Toggle(L["Show mana"], "mana.enabled")
+    page:Dropdown(L["Text"], "mana.text", Choices("none", "None", "value", "Value", "percent", "Percent"), L["Shown when the bar is at least 8 high."])
     page:Toggle(L["In Cat Form"], "mana.showIn.cat")
     page:Toggle(L["In Bear Form"], "mana.showIn.bear")
 
     page:Header(L["BACKGROUND ENERGY"])
     page:Note(L["The Cat Form energy waiting for you while you are in another form."])
     page:Toggle(L["Show background energy"], "energy.enabled")
-    page:Dropdown(L["Style"], "energy.mode", Choices("bar", "Its own bar", "underlay", "Behind the main bar"))
-    page:Slider(L["Height"], "energy.height", 2, 24, 1, "%d")
-    page:Dropdown(L["Text"], "energy.text", Choices("none", "None", "value", "Value"))
+    page:Dropdown(L["Style"], "energy.mode", Choices("bar", "In the second row", "underlay", "Behind the main bar"))
+    page:Dropdown(L["Text"], "energy.text", Choices("none", "None", "value", "Value"), L["Shown when the bar is at least 8 high."])
     page:Toggle(L["In Bear Form"], "energy.showIn.bear")
     page:Toggle(L["In caster form"], "energy.showIn.caster")
     page:Toggle(L["In Moonkin Form"], "energy.showIn.moonkin")
@@ -161,9 +163,10 @@ end)
 UI.RegisterPage("combo", function() return ns.L["Combo Points"] end, function(page)
     local L = ns.L
     page:Header(L["COMBO POINTS"])
+    page:Note(L["Five points spread across the bar's width. The row keeps its room in every form, so the HUD does not shift."])
     page:Toggle(L["Show combo points"], "combo.enabled")
     page:Dropdown(L["Shape"], "combo.shape", ns.Media.ShapeOptions)
-    page:Slider(L["Height"], "combo.height", 3, 40, 1, "%d")
+    page:Slider(L["Height"], "combo.height", 3, 40, 1, "%d", L["Shaped points (circle, diamond, paw) are as large as the row is tall."])
     page:Slider(L["Gap"], "combo.gap", 0, 12, 1, "%d")
     page:Toggle(L["Different colour for the fifth point"], "combo.useLastColor")
     page:Slider(L["Empty slot opacity"], "combo.emptyAlpha", 0, 1, 0.05, "%.2f")
@@ -181,7 +184,7 @@ UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, funct
     page:Dropdown(L["Count shifts into"], "shift.target", Choices("auto", "Current form (powershift)", "cat", "Cat Form",
         "bear", "Bear Form", "moonkin", "Moonkin Form", "travel", "Travel Form"))
     page:Header(L["LOOK"])
-    page:Dropdown(L["Side"], "shift.side", Choices("RIGHT", "Right of the bars", "LEFT", "Left of the bars", "SPLIT", "One on each side"))
+    page:Dropdown(L["Side"], "shift.side", Choices("SPLIT", "One on each side", "RIGHT", "Right of the bars", "LEFT", "Left of the bars"))
     page:Slider(L["Size (0 = as tall as the bars)"], "shift.size", 0, 64, 1, "%d")
     page:Slider(L["Gap"], "shift.gap", 0, 12, 1, "%d")
     page:Toggle(L["Spell icon behind the number"], "shift.icon")
@@ -197,8 +200,10 @@ UI.RegisterPage("omen", function() return ns.L["Clearcasting"] end, function(pag
     page:Header(L["CLEARCASTING ALERT"])
     page:Note(L["Omen of Clarity's proc. Detected in combat through the cost of your abilities, so it needs no Cooldown Manager setup."])
     page:Toggle(L["Enable the alert"], "omen.enabled")
-    page:Toggle(L["Pulsing glow around the bars"], "omen.glow")
-    page:Color(L["Glow colour"], "omen.glowColor", false)
+    page:Toggle(L["Bouncing arcs left and right"], "omen.sides")
+    page:Slider(L["Arc size"], "omen.sideScale", 0.5, 2.5, 0.05, "%.2f")
+    page:Color(L["Colour"], "omen.glowColor", false)
+    page:Toggle(L["Pulsing glow box around the bars"], "omen.glow")
     page:Toggle(L["Flash when it procs"], "omen.flash")
     page:Toggle(L["Timer line on the main bar"], "omen.timer")
     page:Dropdown(L["Sound"], "omen.sound", ns.Media.SoundOptions)
@@ -218,26 +223,20 @@ end)
 UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(page)
     local L = ns.L
     page:Header(L["CAT ROTATION HINTS"])
-    page:Note(L["Fixed slots that light up when a rule from the feral rotation holds. Nothing scrolls and nothing is queued: each slot means one thing."])
+    page:Note(L["A hint is a highlighted border on the cooldown icon of the ability it is about, plus marks on the energy bar. Nothing scrolls and there is no extra row. A hint only shows if its ability is in one of your cooldown rows: track Rip, Rake, Ferocious Bite and Shifting Power in the game's Cooldown Manager."])
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
-    page:Toggle(L["Rip about to expire"], "hints.showRip")
-    page:Toggle(L["Rake about to expire"], "hints.showRake")
-    page:Toggle(L["Bite: energy reached for your combo points"], "hints.showBite")
-    page:Toggle(L["Shifting Power: energy at or below the ceiling"], "hints.showPower")
-    page:Toggle(L["Energy pooling"], "hints.showPool", L["Lit with 4 or more combo points while energy is still below the Bite requirement: stop spending."])
-    page:Toggle(L["Also light Rip / Rake when missing"], "hints.missing", L["In combat, when the debuff is not on your target at all. Rip waits for 4 combo points."])
+    page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
+    page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
+    page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
+    page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
+    page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
+    page:Toggle(L["Marks on the energy bar"], "hints.ticks", L["Bite's energy for 4 and for 5 combo points (each appears once you have that many points) and Shifting Power's ceiling."])
 
     page:Header(L["NUMBERS"])
-    page:Dropdown(L["Build preset"], { get = function() return ns.db.hints.preset end, set = function(key)
-        local preset = ns.HINT_PRESETS[key]
-        if preset then
-            for name, value in pairs(preset) do
-                ns.db.hints[name] = value
-            end
-            ns.db.hints.preset = key
-            UI.SyncCurrent()
-        end
-    end }, Choices("shred", "Cat / Shred", "claw", "Hybrid / Claw"))
+    page:Dropdown(L["Build"], "hints.preset", Choices("auto", "Detect from talents", "shred", "Cat / Shred", "claw", "Hybrid / Claw", "custom", "My own numbers"),
+        L["Detection reads Shred's energy cost: with Shredding Attacks it is lower, which means the Cat / Shred build."])
+    page:Note(string.format(L["Detected now: %s. The sliders below apply only with 'My own numbers'."],
+        L[ns.modules.Hints.DetectBuild() == "shred" and "Cat / Shred" or "Hybrid / Claw"]))
     page:Slider(L["Bite at 4 points: energy"], "hints.bite4", 0, 100, 1, "%d")
     page:Slider(L["Bite at 4 points with Clearcasting"], "hints.bite4cc", 0, 100, 1, "%d")
     page:Slider(L["Bite at 5 points: energy"], "hints.bite5", 0, 100, 1, "%d")
@@ -245,16 +244,15 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Slider(L["Shifting Power energy ceiling"], "hints.power", 0, 100, 1, "%d")
     page:Slider(L["Rip warning (seconds left)"], "hints.ripWindow", 1, 8, 0.5, "%.1f")
     page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
-    page:Note(L["Rip and Rake timers are built once per session: after changing their warning time or the slot size, reload the interface."])
+    page:Note(L["Rip and Rake timers are built once per session: after changing their warning time or the icon size, reload the interface."])
     page:Button(L["Reload the interface"], L["Reload"], Reload)
 
-    page:Header(L["LOOK"])
-    page:Slider(L["Slot size"], "hints.size", 16, 64, 1, "%d")
-    page:Slider(L["Gap"], "hints.gap", 0, 16, 1, "%d")
-    page:Slider(L["Unlit slot opacity"], "hints.idleAlpha", 0, 1, 0.05, "%.2f")
-    page:Color(L["Glow colour"], "hints.glowColor", false)
+    page:Header(L["COLOURS"])
+    page:Color(L["Ready colour (Bite, Shifting Power)"], "hints.glowColor", false)
+    page:Color(L["Pool colour"], "hints.poolColor", false)
     page:Color(L["Warning colour (Rip / Rake)"], "hints.warnColor", false)
-    page:Color(L["Pooling colour"], "hints.poolColor", false)
+    page:Color(L["Mark: Bite at 4 points"], "hints.tickColor", true)
+    page:Color(L["Mark: Bite at 5 points"], "hints.tick5Color", true)
 end)
 
 ---------------------------------------------------------------------------------------------------
@@ -272,7 +270,7 @@ local function EntryName(entry)
     return tostring(entry)
 end
 
-local function RowSection(page, rowKey, title)
+local function RowSection(page, rowKey, title, single)
     local L = ns.L
     local function cfg()
         return ns.db[rowKey]
@@ -287,8 +285,12 @@ local function RowSection(page, rowKey, title)
         L["Automatic uses the game's Cooldown Manager when it can be read (Essential for the top row, Utility for the bottom row) and a built-in druid list otherwise."])
     page:Slider(L["Icon size"], rowKey .. ".size", 14, 72, 1, "%d")
     page:Slider(L["Gap"], rowKey .. ".gap", 0, 12, 1, "%d")
-    page:Slider(L["Icons per line"], rowKey .. ".perRow", 1, 16, 1, "%d")
-    page:Dropdown(L["Alignment"], rowKey .. ".align", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
+    if not single then
+        page:Slider(L["Icons per line"], rowKey .. ".perRow", 1, 16, 1, "%d")
+        page:Dropdown(L["Alignment"], rowKey .. ".align", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
+    end
+    page:Dropdown(L["Abilities the current form cannot cast"], rowKey .. ".offForm", Choices("hide", "Hide", "dim", "Dim", "show", "Show"),
+        L["From the game data: for example Primal Bite is Bear Form only and Starfire cannot be cast as a cat."])
     page:Toggle(L["Countdown numbers"], rowKey .. ".showNumbers")
     page:Toggle(L["Cooldown swipe"], rowKey .. ".showSwipe")
     page:Toggle(L["Grey out while on cooldown"], rowKey .. ".desaturate")
@@ -296,7 +298,6 @@ local function RowSection(page, rowKey, title)
     page:Slider(L["Opacity when ready"], rowKey .. ".readyAlpha", 0, 1, 0.05, "%.2f")
     page:Slider(L["Opacity on cooldown"], rowKey .. ".cooldownAlpha", 0, 1, 0.05, "%.2f")
     page:Toggle(L["Tint when not usable"], rowKey .. ".dimUnusable")
-    page:Dropdown(L["Abilities of another form"], rowKey .. ".offForm", Choices("show", "Show", "dim", "Dim", "hide", "Hide"))
 
     -- List editing. In native mode additions go to `extra` and removals to `hidden`.
     local function TargetList()
@@ -384,21 +385,17 @@ end
 
 UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(page)
     local L = ns.L
-    page:Note(L["Two icon rows replace the game's Cooldown Manager display. By default they show what you track there, so the game's own Cooldown Manager settings remain the place to pick and order cooldowns."])
-    RowSection(page, "cdTop", L["TOP ROW (ESSENTIAL)"])
-    RowSection(page, "cdBottom", L["BOTTOM ROW (UTILITY)"])
     page:Header(L["GAME'S COOLDOWN MANAGER"])
-    page:Toggle(L["Hide the Essential bar"], "blizzard.hideEssential")
-    page:Toggle(L["Hide the Utility bar"], "blizzard.hideUtility")
-    page:Toggle(L["Hide the tracked buff icons"], "blizzard.hideBuffIcon")
-    page:Toggle(L["Hide the tracked buff bars"], "blizzard.hideBuffBar")
-    page:Note(L["Hidden bars keep working in the background. With EllesmereUI's Cooldown Manager enabled these switches do nothing: it owns those bars."])
+    page:Note(L["Cat Litter reads what you track in the game's Cooldown Manager: Essential goes to the top row, Utility to the bottom row, in your order. To avoid seeing everything twice, switch the game's own Cooldown Manager display off in the game's settings; the list stays readable."])
     page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
         local settings = rawget(_G, "CooldownViewerSettings")
         if settings and settings.Show and not ns.InCombat() then
             pcall(settings.Show, settings)
         end
-    end)
+    end, L["Where you pick and order what is tracked."])
+    RowSection(page, "cdTop", L["TOP ROW (ESSENTIAL)"], true)
+    page:Note(L["The top row is always a single line growing from the centre, so the bars never move."])
+    RowSection(page, "cdBottom", L["BOTTOM ROW (UTILITY)"], false)
 end)
 
 ---------------------------------------------------------------------------------------------------
@@ -415,7 +412,7 @@ UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, funct
         page:Note(string.format(L["Detected: Cooldown Manager %s, Resource Bars %s (its power bar showing: %s)."],
             yes(status.cooldownManager), yes(status.resourceBars), yes(status.resourceBarShown)))
         if status.cooldownManager then
-            page:Note(L["EllesmereUI's Cooldown Manager is running and owns the game's cooldown bars, so Cat Litter does not hide them. To use Cat Litter's rows only, turn that module off in EllesmereUI; to use EllesmereUI's only, turn off both cooldown rows here."])
+            page:Note(L["EllesmereUI's Cooldown Manager is running, so cooldowns may show twice. Choose which display you want."])
             page:Button(L["Cooldown display"], L["Choose again"], function()
                 ns.ShowCooldownConflict()
             end, L["Cat Litter's rows, EllesmereUI's bars, or both."])
@@ -488,8 +485,28 @@ UI.RegisterPage("about", function() return ns.L["About"] end, function(page)
     local L = ns.L
     page:Header(L["FOR KURON"])
     page:Note(L["The cat in the icon is for Kuron, a contributor to the Druid Discord community who passed away a year ago. Thank you for everything you gave to druids."])
+
+    page:Header(L["AUTHOR"])
+    page:Note(string.format(L["Made by %s."], ns.AuthorName()) .. "  " .. L["Made by the author for personal use. Feedback is welcome, but nothing is promised."])
+    -- Links sit in edit boxes so they can be selected and copied.
+    local function Link(label, url)
+        local _, box = page:Input(label, nil)
+        box:SetText(url)
+        box:SetScript("OnTextChanged", function(self, user)
+            if user then
+                self:SetText(url)
+            end
+        end)
+        box:SetScript("OnEditFocusGained", function(self)
+            self:HighlightText()
+        end)
+    end
+    Link("miao.tips", ns.LINKS.site)
+    Link(L["wowsimscn (simulator and data reference)"], ns.LINKS.sims)
+    Link("Bilibili", ns.LINKS.bilibili)
+
     page:Header(L["COMMANDS"])
-    page:Note(L["/fcl  open this window\n/fcl unlock  ·  /fcl lock  move the HUD\n/fcl preview cat|bear|caster|moonkin|off\n/fcl reset  reset the position\n/fcl debug  toggle debug messages\n/fcl status  what the addon detected"])
+    page:Note(L["/miao  open this window\n/miao unlock  ·  /miao lock  move the HUD\n/miao preview cat|bear|caster|moonkin|off\n/miao reset  reset the position\n/miao debug  toggle debug messages\n/miao status  what the addon detected"])
     page:Header(L["CREDITS"])
     page:Note(L["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."])
 end)

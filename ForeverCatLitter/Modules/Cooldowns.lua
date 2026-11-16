@@ -21,8 +21,10 @@ local CD = ns.NewModule("Cooldowns")
 local Style = ns.Style
 local S = ns.Spells
 
+-- The top row is always a single line growing both ways from the centre, so it never changes
+-- height; the bottom row may wrap (it grows away from the bars, so nothing above it moves).
 local ROWS = {
-    cdTop = { native = "essential", catalogue = "top", up = true },
+    cdTop = { native = "essential", catalogue = "top", up = true, single = true },
     cdBottom = { native = "utility", catalogue = "bottom", up = false },
 }
 
@@ -111,15 +113,17 @@ local function BuildEntries(rowKey)
                 spellID = S.Known(value) or (preview and value) or nil
             end
             if spellID then
-                local catalogue = S.CatalogueEntry(value) or S.CatalogueEntry(spellID)
-                local offForm = catalogue ~= nil and not FormMatches(catalogue.forms, kind)
+                -- Castable in this form? From the game data (Core/Stances.lua), for any druid
+                -- spell; items, racials and unknown spells count as usable everywhere.
+                local offForm = cfg.offForm ~= "show" and not S.UsableInForm(spellID, kind)
                 if not (offForm and cfg.offForm == "hide") then
                     entry = { kind = "spell", id = spellID, offForm = offForm and cfg.offForm == "dim" }
                 end
             end
         elseif type(value) == "string" then
-            local slot = tonumber(value:match("^slot:(%d+)$"))
-            local item = tonumber(value:match("^item:(%d+)$"))
+            -- Parenthesised: a failed match must reach tonumber as one nil, not as no argument.
+            local slot = tonumber((value:match("^slot:(%d+)$")))
+            local item = tonumber((value:match("^item:(%d+)$")))
             if slot then
                 entry = { kind = "slot", id = slot }
             elseif item then
@@ -324,7 +328,7 @@ local function BuildRow(rowKey)
     row.entries = entries
 
     local count = #entries
-    local perRow = math.max(1, cfg.perRow)
+    local perRow = ROWS[rowKey].single and math.max(1, count) or math.max(1, cfg.perRow)
     local lines = math.ceil(count / perRow)
     row.lines = lines
     local size, gap = cfg.size, cfg.gap
@@ -388,39 +392,63 @@ end
 local function BuildAll()
     BuildRow("cdTop")
     BuildRow("cdBottom")
+    ns.Fire("ROWS_BUILT")
 end
 
-local rebuildQueued = false
+-- The icon showing a spell with this name (any rank), top row first; nil if it isn't in a row.
+function CD.FindIcon(name)
+    if not name then
+        return nil
+    end
+    for _, rowKey in ipairs({ "cdTop", "cdBottom" }) do
+        local row = rows[rowKey]
+        if row.holder:IsShown() then
+            for index, entry in ipairs(row.entries) do
+                if entry.kind == "spell" and S.Name(entry.id) == name then
+                    return row.icons[index], entry.id
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- Queued work uses two functions created once: nothing is allocated per event.
+local rebuildQueued, updateQueued = false, false
+
+local function RunRebuild()
+    rebuildQueued = false
+    if not ns.ready then
+        return
+    end
+    local top, bottom = RowHeight("cdTop"), RowHeight("cdBottom")
+    BuildAll()
+    if top ~= RowHeight("cdTop") or bottom ~= RowHeight("cdBottom") then
+        ns.Fire("LAYOUT_DIRTY")
+    end
+end
+
 local function QueueRebuild()
     if rebuildQueued then
         return
     end
     rebuildQueued = true
-    C_Timer.After(0, function()
-        rebuildQueued = false
-        if not ns.ready then
-            return
-        end
-        local before = RowHeight("cdTop") .. ":" .. RowHeight("cdBottom")
-        BuildAll()
-        if before ~= RowHeight("cdTop") .. ":" .. RowHeight("cdBottom") then
-            ns.Fire("LAYOUT_DIRTY")
-        end
-    end)
+    C_Timer.After(0, RunRebuild)
 end
 CD.QueueRebuild = QueueRebuild
 
+local function RunUpdate()
+    updateQueued = false
+    UpdateAll()
+end
+
 -- SPELL_UPDATE_COOLDOWN fires 10-17 times a second in combat: mark dirty, update once a frame.
-local updateQueued = false
 local function QueueUpdate()
     if updateQueued then
         return
     end
     updateQueued = true
-    C_Timer.After(0, function()
-        updateQueued = false
-        UpdateAll()
-    end)
+    C_Timer.After(0, RunUpdate)
 end
 
 function CD:Refresh()
@@ -450,5 +478,7 @@ function CD:OnEnable()
     ns.On("SPELLS_CHANGED", QueueRebuild)
     ns.On("PLAYER_EQUIPMENT_CHANGED", QueueRebuild)
     ns.Listen("CDM_CHANGED", QueueRebuild)
-    ns.Listen("FORM_CHANGED", QueueRebuild)
+    -- Rebuilt at once on a form change (not next frame), so the layout pass that follows in the
+    -- same event already sees the new rows and nothing is drawn in a stale place for a frame.
+    ns.Listen("FORM_CHANGED", BuildAll)
 end

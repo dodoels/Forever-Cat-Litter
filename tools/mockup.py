@@ -26,7 +26,6 @@ THEMES = [
 ]
 
 ICONS = [(196, 92, 40), (120, 60, 160), (60, 130, 90), (170, 60, 60), (70, 110, 170), (150, 130, 60)]
-HINTS = ["Rip", "Rake", "Bite", "SP", "Pool"]
 
 
 def font(size):
@@ -52,19 +51,10 @@ def hud(draw, cx, top, theme):
     x = cx - (count * size + (count - 1) * gap) // 2
     for i in range(count):
         box(draw, x + i * (size + gap), y, size, size, ICONS[i], theme["border"])
-    y += size + gap
-    # Hints: five slots of 30, the third lit.
-    size, hgap = 30, 4
-    x = cx - (5 * size + 4 * hgap) // 2
-    for i, name in enumerate(HINTS):
-        lit = i in (2,)
-        colour = (200, 150, 60) if lit else (40, 40, 40)
-        if lit:
-            draw.rectangle([(x + i * (size + hgap) - 3) * SCALE, (y - 3) * SCALE,
-                            (x + i * (size + hgap) + size + 3) * SCALE, (y + size + 3) * SCALE], outline=theme["glow"], width=2 * SCALE)
-        box(draw, x + i * (size + hgap), y, size, size, colour, theme["border"])
-        draw.text(((x + i * (size + hgap) + size / 2) * SCALE, (y + size / 2) * SCALE), name, font=font(8),
-                  fill=(255, 255, 255) if lit else (120, 120, 120), anchor="mm")
+    # A rotation hint: a glowing border on the icon it is about (here the fourth).
+    hx = x + 3 * (size + gap)
+    draw.rectangle([(hx - 3) * SCALE, (y - 3) * SCALE, (hx + size + 3) * SCALE, (y + size + 3) * SCALE],
+                   outline=(255, 209, 64), width=2 * SCALE)
     y += size + gap
     bar_top = y
     # Combo points: 3 of 5.
@@ -77,6 +67,9 @@ def hud(draw, cx, top, theme):
     # Main bar: energy 70.
     box(draw, left, y, width, 18, theme["back"], theme["border"])
     draw.rectangle([(left + 1) * SCALE, (y + 1) * SCALE, (left + 1 + int((width - 2) * 0.7)) * SCALE, (y + 17) * SCALE - 1], fill=theme["energy"])
+    for mark, colour in ((0.55, (90, 180, 255)), (0.75, (255, 255, 255))):  # energy bar marks
+        mx = left + 1 + int((width - 2) * mark)
+        draw.rectangle([mx * SCALE, (y + 1) * SCALE, (mx + 1) * SCALE, (y + 17) * SCALE - 1], fill=colour)
     draw.text((cx * SCALE, (y + 9) * SCALE), "70", font=font(11), fill=(255, 255, 255), anchor="mm",
               stroke_width=SCALE, stroke_fill=(0, 0, 0))
     y += 18 + gap
@@ -101,7 +94,7 @@ def hud(draw, cx, top, theme):
 
 
 def main():
-    cell_w, cell_h = 380, 210
+    cell_w, cell_h = 380, 180
     image = Image.new("RGB", (cell_w * 3 * SCALE, cell_h * 2 * SCALE), (38, 36, 40))
     draw = ImageDraw.Draw(image)
     for index, (name, theme) in enumerate(THEMES):

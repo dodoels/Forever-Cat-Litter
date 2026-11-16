@@ -320,6 +320,11 @@ C_AddOns = {
     IsAddOnLoaded = function(name) return state.addons[name] or false end,
     DisableAddOn = function(name) Mock.disabled = Mock.disabled or {}; Mock.disabled[name] = true end,
 }
+C_CVar = { GetCVarBool = function() return false end }
+Settings = {
+    RegisterCanvasLayoutCategory = function(frame, name) return { frame = frame, name = name } end,
+    RegisterAddOnCategory = function() Mock.settingsCategories = (Mock.settingsCategories or 0) + 1 end,
+}
 C_Secrets = {
     ShouldAurasBeSecret = function() return state.combat end,
     ShouldCooldownsBeSecret = function() return state.combat end,

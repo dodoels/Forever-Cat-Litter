@@ -399,9 +399,9 @@ ns.RegisterLocale("zhCN", {
     ["Combat simulator for every class"] = "全职业战斗模拟器",
     ["The author's page"] = "我的个人主页",
     ["LICENCE"] = "许可协议（LICENSE）",
-    ["MIT License. Copyright (c) 2026 %s."] = "MIT 许可协议。版权所有 (c) 2026 %s。",
-    ["You may use, copy, modify and share this addon, on one condition: the copyright notice and the licence text must stay in every copy or substantial part of it. It is provided as is, without warranty of any kind. Bundled third-party files keep their own licences (NOTICE.md). Please follow these terms strictly."] = "你可以使用、复制、修改和分享本插件，条件只有一个：在每一份副本或其主要部分中，必须保留版权声明和许可协议全文。本插件按现状提供，不附带任何形式的担保。随附的第三方文件保留各自的许可（见 NOTICE.md）。请严格遵守以上条款。",
-    ["MIT licence. Keep the copyright and licence notice in every copy; follow it strictly."] = "MIT 许可协议：每份副本都必须保留版权声明和许可全文，请严格遵守。",
     ["Small cells for the other forms"] = "用小格列出其他形态",
     ["Next to the main count: one small cell for each other form you know, with its own count."] = "在主计数旁边：你会的每个其他形态各占一个小格，分别显示还能变几次。",
+    ["GNU General Public License, version 2. Copyright (C) 2026 %s."] = "GNU 通用公共许可协议第 2 版（GPL v2）。版权所有 (C) 2026 %s。",
+    ["You may use, study, modify and share this addon, but only under the same licence: any copy or modified version you pass on must stay under the GPL version 2, with its complete source code, this copyright notice and the licence text. You may not turn it into a closed or differently licensed work. It comes with no warranty. Please follow these terms strictly."] = "你可以使用、研究、修改和分享本插件，但必须沿用同一协议：你传播的任何副本或修改版都必须继续采用 GPL 第 2 版，并附带完整源代码、本版权声明和协议全文。不得将其改成闭源或其他协议的作品。本插件不附带任何担保。请严格遵守以上条款。",
+    ["GPL version 2: copies and modified versions must stay open under the same licence. Follow it strictly."] = "GPL 第 2 版：副本和修改版必须以同一协议保持开源，请严格遵守。",
 })

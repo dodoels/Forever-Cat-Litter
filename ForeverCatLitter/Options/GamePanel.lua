@@ -106,7 +106,7 @@ local function Build()
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = L["Made by the author for personal use. Feedback is welcome, but nothing is promised."]
-    lines[#lines + 1] = L["MIT licence. Keep the copyright and licence notice in every copy; follow it strictly."]
+    lines[#lines + 1] = L["GPL version 2: copies and modified versions must stay open under the same licence. Follow it strictly."]
     footer:SetText(table.concat(lines, "\n"))
 
     panel:SetScript("OnShow", function()

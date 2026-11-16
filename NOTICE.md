@@ -1,7 +1,17 @@
-# Third-party material
+# Licence and third-party material
 
-Miao Litter's own code, documentation and generated textures are under the MIT licence
-(`LICENSE`). The files below are other people's work and keep their own licences.
+Miao Litter (猫砂)
+Copyright (C) 2026 Elspeth (@SOSO财高八抖) and the Miao Litter contributors
+
+This program is free software; you can redistribute it and/or modify it under the terms of
+version 2 of the GNU General Public License as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License (`LICENSE`) for more details.
+
+In short: you may use, study, modify and share it, but any copy or modified version you pass on
+must stay under the GPL version 2, with its complete source, this notice and the licence text.
 
 ## From ForeverAuras (github.com/neroxrw/foreverauras)
 
@@ -16,12 +26,11 @@ version 2 with bundled media under their own licences.
 | `Media/Fonts/Inter-SemiBold.ttf` | `Media/Fonts` | SIL Open Font License (`Inter License.txt`) |
 | `Media/Fonts/PTSansNarrow-Bold.ttf` | `Media/Fonts` | SIL Open Font License (`PT Sans License.txt`) |
 
-**How this fits with MIT.** The seven `FA_` textures remain under the GNU GPL version 2 and are
-redistributed here unmodified on those terms; MIT-licensed code is compatible with being shipped
-alongside GPL material. (The repository was GPL-3.0 at first, which may not have been compatible
-with GPL v2-only files; moving our own work to MIT on 2026-11-16 removed that question.) Anyone
-who wants a build with no GPL files can delete them and their entries in `Core/Media.lua`; nothing
-else depends on them. The fonts are under the SIL Open Font License and are unaffected.
+**Same licence.** ForeverAuras states its code and modifications are under the GNU GPL
+version 2, and these textures come from it unmodified. Miao Litter is under the GPL version 2
+too (since 2026-11-17; it was GPL-3.0 and then MIT before), so the textures and the addon are
+distributed together under one licence. The fonts are under the SIL Open Font License, which
+allows bundling; their licence files sit next to them.
 
 ## Addon icon
 

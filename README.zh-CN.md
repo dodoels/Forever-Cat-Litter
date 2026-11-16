@@ -154,10 +154,10 @@ python tools/mockup.py          # 重画主题示意图
 
 ## 📜 许可协议（LICENSE）
 
-**MIT License** —— Copyright (c) 2026 Elspeth (@SOSO财高八抖) and the Miao Litter contributors。
-全文见 [`LICENSE`](LICENSE)。
+**GNU 通用公共许可协议第 2 版（GPL v2）** —— Copyright (C) 2026 Elspeth (@SOSO财高八抖) and the
+Miao Litter contributors。全文见 [`LICENSE`](LICENSE)。
 
-你可以使用、复制、修改和分享猫砂。**条件只有一个，请严格遵守：在每一份副本或其主要部分中，
-必须保留版权声明和许可协议全文。** 本插件按现状提供，不附带任何形式的担保。
+你可以使用、研究、修改和分享猫砂。**但必须沿用同一协议，请严格遵守：** 你传播的任何副本或修改版都必须继续采用
+GPL 第 2 版，并附带完整源代码、版权声明和协议全文。不得将其改成闭源或其他协议的作品。本插件不附带任何担保。
 
-少数随附的第三方文件保留各自的许可，[`NOTICE.md`](NOTICE.md) 逐个列出。
+[`NOTICE.md`](NOTICE.md) 列出了随附的第三方文件（来自 ForeverAuras 的材质同为 GPL 第 2 版，字体为 SIL 开源字体许可）。

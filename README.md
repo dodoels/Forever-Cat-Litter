@@ -169,11 +169,13 @@ This addon is made for the author's own play. Feedback is welcome, but nothing i
 
 ## 📜 Licence
 
-**MIT License** — Copyright (c) 2026 Elspeth (@SOSO财高八抖) and the Miao Litter contributors.
-The full text is in [`LICENSE`](LICENSE).
+**GNU General Public License, version 2** — Copyright (C) 2026 Elspeth (@SOSO财高八抖) and the
+Miao Litter contributors. The full text is in [`LICENSE`](LICENSE).
 
-You may use, copy, modify and share Miao Litter. **One condition, and please follow it strictly:
-the copyright notice and the licence text must stay in every copy or substantial part of it.**
-The addon is provided as is, without warranty of any kind.
+You may use, study, modify and share Miao Litter. **But only under the same licence, and please
+follow it strictly:** any copy or modified version you pass on must stay under the GPL version 2,
+with its complete source code, the copyright notice and the licence text. You may not turn it
+into a closed or differently licensed work. It comes with no warranty.
 
-A few bundled third-party files keep their own licences; [`NOTICE.md`](NOTICE.md) lists each one.
+[`NOTICE.md`](NOTICE.md) lists the bundled third-party files (textures from ForeverAuras under
+the same GPL version 2, fonts under the SIL Open Font License).

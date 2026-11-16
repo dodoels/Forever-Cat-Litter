@@ -511,6 +511,6 @@ UI.RegisterPage("about", function() return ns.L["About"] end, function(page)
     page:Header(L["CREDITS"])
     page:Note(L["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."])
     page:Header(L["LICENCE"])
-    page:Note(string.format(L["MIT License. Copyright (c) 2026 %s."], ns.AuthorName()) .. "\n\n"
-        .. L["You may use, copy, modify and share this addon, on one condition: the copyright notice and the licence text must stay in every copy or substantial part of it. It is provided as is, without warranty of any kind. Bundled third-party files keep their own licences (NOTICE.md). Please follow these terms strictly."])
+    page:Note(string.format(L["GNU General Public License, version 2. Copyright (C) 2026 %s."], ns.AuthorName()) .. "\n\n"
+        .. L["You may use, study, modify and share this addon, but only under the same licence: any copy or modified version you pass on must stay under the GPL version 2, with its complete source code, this copyright notice and the licence text. You may not turn it into a closed or differently licensed work. It comes with no warranty. Please follow these terms strictly."])
 end)

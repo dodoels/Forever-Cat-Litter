@@ -135,24 +135,117 @@ def logo():
     canvas.resize((512, 512), Image.LANCZOS).save(os.path.join(ROOT, "docs", "logo.png"))
 
 
-def hint_ring():
-    """A bright square outline with a soft glow, hollow in the middle: the hint border drawn
-    around a cooldown icon (stretched over the icon plus a margin)."""
+def shape_distance(kind, size):
+    """Distance in from the outside edge of a square, circle or rounded square filling a
+    size x size texture, as a function of the pixel centre (negative outside the shape)."""
+    half = size / 2.0
+    radius = size * 0.22  # corner radius of the rounded square
+
+    def square(x, y):
+        return min(x + 0.5, y + 0.5, size - 0.5 - x, size - 0.5 - y)
+
+    def circle(x, y):
+        return half - math.hypot(x + 0.5 - half, y + 0.5 - half)
+
+    def rounded(x, y):
+        px, py = abs(x + 0.5 - half), abs(y + 0.5 - half)
+        qx, qy = px - (half - radius), py - (half - radius)
+        outside = math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0)
+        return radius - outside
+
+    return {"square": square, "circle": circle, "rounded": rounded}[kind]
+
+
+def hint_ring(kind="square", name="hint_ring"):
+    """A bright outline with a soft glow, hollow in the middle: the hint border drawn around a
+    cooldown icon (stretched over the icon plus a margin). One per icon shape."""
     size = 64
     image = Image.new("RGBA", (size, size))
     pixels = image.load()
     edge, core = 9.0, 3.0  # the icon's edge sits about `edge` px in from the texture's edge
+    inner = size - 2 * edge
+    dist_fn = shape_distance(kind, inner)
     for y in range(size):
         for x in range(size):
-            d = min(x, y, size - 1 - x, size - 1 - y)  # distance in from the outside
-            dist = abs(d - edge)
+            # distance from the icon's outline: positive inside the icon, negative outside
+            d = dist_fn(x - edge, y - edge)
+            dist = abs(d)
             if dist <= core / 2:
                 alpha = 1.0
             else:
-                reach = 8.0 if d < edge else 5.0  # glow spreads further outward than inward
+                reach = 8.0 if d < 0 else 5.0  # glow spreads further outward than inward
                 alpha = max(0.0, 1.0 - (dist - core / 2) / reach) ** 2 * 0.75
             pixels[x, y] = (255, 255, 255, int(alpha * 255))
-    save(image, "hint_ring")
+    save(image, name)
+
+
+def icon_mask(kind, name):
+    """White shape with an anti-aliased edge: masks a cooldown icon to a circle or rounded square,
+    and doubles as the icon's border plate and the cooldown swipe texture."""
+    size, scale = 128, 4
+    dist_fn = shape_distance(kind, size * scale)
+    big = Image.new("L", (size * scale, size * scale), 0)
+    px = big.load()
+    for y in range(size * scale):
+        for x in range(size * scale):
+            d = dist_fn(x, y)
+            px[x, y] = 255 if d >= 0 else 0
+    alpha = big.resize((size, size), Image.LANCZOS)
+    image = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    image.putalpha(alpha)
+    save(image, name)
+
+
+def icon_overlay(name, fn):
+    """A square overlay laid over a cooldown icon (masked to its shape in game)."""
+    size = 64
+    image = Image.new("RGBA", (size, size))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            u, v = (x + 0.5) / size, (y + 0.5) / size
+            colour, alpha = fn(u, v)
+            pixels[x, y] = (colour, colour, colour, max(0, min(255, int(alpha * 255))))
+    save(image, name)
+
+
+def icon_cross():
+    """A bold X with a dark outline, drawn over Rip and Rake when the target takes no bleeds.
+    White strokes, tinted in game; the outline stays dark."""
+    size, scale = 64, 4
+    S = size * scale
+    outline = Image.new("L", (S, S), 0)
+    stroke = Image.new("L", (S, S), 0)
+    m = S * 0.2
+    for image, width in ((outline, S * 0.2), (stroke, S * 0.12)):
+        draw = ImageDraw.Draw(image)
+        draw.line([(m, m), (S - m, S - m)], fill=255, width=int(width))
+        draw.line([(S - m, m), (m, S - m)], fill=255, width=int(width))
+    outline = outline.filter(ImageFilter.GaussianBlur(scale)).resize((size, size), Image.LANCZOS)
+    stroke = stroke.resize((size, size), Image.LANCZOS)
+    image = Image.new("RGBA", (size, size))
+    po, ps, px = outline.load(), stroke.load(), image.load()
+    for y in range(size):
+        for x in range(size):
+            a, c = po[x, y] / 255.0, ps[x, y] / 255.0
+            value = int(255 * c)
+            alpha = max(a * 0.85, c)
+            px[x, y] = (value, value, value, int(alpha * 255))
+    save(image, "icon_cross")
+
+
+def shade(u, v):
+    # dark towards the edges, clear in the middle: depth without a heavy frame
+    d = max(abs(u - 0.5), abs(v - 0.5)) * 2
+    r = math.hypot(u - 0.5, v - 0.5) * 2 / math.sqrt(2)
+    t = max(0.0, (max(d, r) - 0.55) / 0.45)
+    return 0, t ** 1.6 * 0.75
+
+
+def gloss(u, v):
+    # a soft highlight over the top part, fading out before the middle
+    t = max(0.0, 1.0 - v / 0.5)
+    return 255, t ** 1.8 * 0.32
 
 
 def omen_side():
@@ -186,6 +279,13 @@ def omen_side():
 
 glow_box()
 hint_ring()
+hint_ring("circle", "hint_ring_circle")
+hint_ring("rounded", "hint_ring_rounded")
+icon_mask("circle", "icon_mask_circle")
+icon_mask("rounded", "icon_mask_rounded")
+icon_overlay("icon_shade", shade)
+icon_overlay("icon_gloss", gloss)
+icon_cross()
 omen_side()
 spark()
 shape("shape_diamond", diamond)

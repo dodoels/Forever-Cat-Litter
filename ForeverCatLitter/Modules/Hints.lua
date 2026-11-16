@@ -1,7 +1,8 @@
--- Cat rotation hints. Not a priority queue and not a row of their own: a hint is a highlighted
--- border on the cooldown icon of the ability it is about, plus tick marks on the energy bar.
--- Rules and default numbers follow the wowsims Forever feral rotation (docs/game-data.md). Every
--- hint has its own switch.
+-- Rotation hints. Not a priority queue and not a row of their own: a hint is a highlighted
+-- border on the cooldown icon of the ability it is about, plus tick marks on the main bar.
+-- Rules and default numbers follow the wowsims Forever rotations (docs/game-data.md). Every hint
+-- has its own switch. This file holds the cat hints and the aura timers of every form; the bear
+-- and moonkin borders that read rage, mana and health are in HintsForms.lua.
 --
 --   rip    Rip's time left on the target, drawn on Rip's icon; a red border when it is about to
 --          run out
@@ -12,6 +13,12 @@
 --          its ceiling
 --   ticks  marks on the energy bar at the Bite requirement for 4 and 5 points (each appears once
 --          you have that many points) and at Shifting Power's ceiling
+--   immune a red X over the bleeds (Rip, Rake; Lacerate in Bear Form) when the target is an
+--          elemental
+--
+-- Aura timers (AuraContainer, one per aura, on its icon): Rip, Rake (cat); Lacerate, Faerie Fire,
+-- Demoralizing Roar (bear); Moonfire, Insect Swarm (moonkin): time left and a red border near the
+-- end. Eclipse (moonkin) is a gold border on Starfire for as long as its charges are up.
 --
 -- A hint only shows if its ability is in one of the cooldown rows (track Rip, Rake, Ferocious Bite
 -- and Shifting Power in the game's Cooldown Manager, or add them to a custom list).
@@ -37,6 +44,15 @@ local ENERGY, MANA = Enum.PowerType.Energy, Enum.PowerType.Mana
 local RIP, RAKE, BITE, SHRED = 1079, 1822, 22568, 5221
 local RIP_RANKS = { 1079, 9492, 9493, 9752, 9894, 9896 }
 local RAKE_RANKS = { 1822, 1823, 1824, 9904 }
+-- Spell IDs from wowsims Forever (sim/druid/spell_data_auto_gen.go).
+local LACERATE_RANKS = { 1328617, 1328616, 414644, 1235826, 1235827 }
+local FAERIE_FIRE_RANKS = { 770, 778, 9749, 9907, 16857, 17390, 17391, 17392 } -- caster and feral
+local DEMO_ROAR_RANKS = { 99, 1735, 9490, 9747, 9898 }
+local MOONFIRE_RANKS = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 }
+local INSECT_SWARM_RANKS = { 5570, 24974, 24975, 24976, 24977 }
+local ECLIPSE_BUFF = 408255 -- charges from Wrath, each spent by a Starfire
+local STARFIRE = 2912
+local ELEMENTAL = 4 -- creature type ID
 local SHRED_BASE_COST = 60 -- without Shredding Attacks
 
 ns.HINT_PRESETS = {
@@ -44,8 +60,13 @@ ns.HINT_PRESETS = {
     claw = { bite4 = 90, bite4cc = 90, bite5 = 70, bite5cc = 35, power = 53, ripWindow = 4 },
 }
 
-local RING = ns.MEDIA .. "Textures\\hint_ring"
 local maxEnergy = 100
+
+-- The ring texture fitting the cooldown icons' shape (db.icons.shape).
+local function RingPath()
+    return ns.Media.IconShape(ns.db and ns.db.icons and ns.db.icons.shape).ring
+end
+Hints.RingPath = RingPath
 
 ---------------------------------------------------------------------------------------------------
 -- Build detection and numbers
@@ -95,6 +116,22 @@ layer:Hide()
 
 -- A border drawn around an icon. With minPoints it is a StatusBar gated on combo points; the
 -- caller sets the frame's alpha.
+local rings = {}
+
+local function ShapeRing(ring)
+    local path = RingPath()
+    if ring.bar then
+        ring.bar:SetStatusBarTexture(path)
+        local fill = ring.bar:GetStatusBarTexture()
+        if fill and fill.SetBlendMode then
+            fill:SetBlendMode("ADD")
+        end
+    else
+        ring.texture:SetTexture(path)
+        ring.texture:SetBlendMode("ADD")
+    end
+end
+
 local function CreateRing(parent, minPoints)
     local ring = CreateFrame("Frame", nil, parent)
     ring:SetAlpha(0)
@@ -103,19 +140,14 @@ local function CreateRing(parent, minPoints)
         ring.bar:SetAllPoints(ring)
         ring.bar:SetMinMaxValues(minPoints - 1, minPoints)
         ring.bar:SetValue(0)
-        ring.bar:SetStatusBarTexture(RING)
-        local fill = ring.bar:GetStatusBarTexture()
-        if fill and fill.SetBlendMode then
-            fill:SetBlendMode("ADD")
-        end
     else
         ring.texture = ring:CreateTexture(nil, "OVERLAY")
         ring.texture:SetAllPoints(ring)
-        ring.texture:SetTexture(RING)
-        ring.texture:SetBlendMode("ADD")
     end
+    rings[#rings + 1] = ring
     return ring
 end
+Hints.CreateRing = CreateRing
 
 local function ColorRing(ring, color)
     if ring.bar then
@@ -124,6 +156,7 @@ local function ColorRing(ring, color)
         ring.texture:SetVertexColor(color[1], color[2], color[3], 1)
     end
 end
+Hints.ColorRing = ColorRing
 
 -- Puts a ring around an icon (or hides it when the icon isn't in a row).
 local function Attach(frame, icon)
@@ -138,6 +171,59 @@ local function Attach(frame, icon)
     frame:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", pad, -pad)
     frame:Show()
 end
+Hints.Attach = Attach
+
+-- The hints of this form are switched on (cat: hints.enabled; bear, moonkin: their own switch).
+local function FormOn(kind)
+    local cfg = ns.db.hints
+    if kind == "cat" then
+        return cfg.enabled
+    elseif kind == "bear" or kind == "moonkin" then
+        return cfg[kind].enabled
+    end
+    return false
+end
+Hints.FormOn = FormOn
+
+-- Elementals take no bleeds. The creature type is unit identity, not combat state; anything
+-- secret is read as "not immune" so the X never shows by mistake.
+function Hints.TargetTakesNoBleeds()
+    if not (UnitExists and UnitExists("target")) or not UnitCreatureType then
+        return false
+    end
+    local ok, name, typeID = pcall(UnitCreatureType, "target")
+    if not ok or ns.IsSecret(name) or ns.IsSecret(typeID) then
+        return false
+    end
+    if type(typeID) == "number" then
+        return typeID == ELEMENTAL
+    end
+    if type(name) ~= "string" then
+        return false
+    end
+    local info = C_CreatureInfo and C_CreatureInfo.GetCreatureTypeInfo and C_CreatureInfo.GetCreatureTypeInfo(ELEMENTAL)
+    if type(info) == "table" and type(info.name) == "string" then
+        return name == info.name
+    end
+    return name == "Elemental" or name == "元素生物"
+end
+
+-- The X over the bleeds (Rip and Rake as a cat, Lacerate as a bear): covers the icon, no margin.
+local BLEEDS = {
+    rip = { form = "cat", spell = RIP },
+    rake = { form = "cat", spell = RAKE },
+    lacerate = { form = "bear", spell = 1235827 },
+}
+local immune = {}
+for key in pairs(BLEEDS) do
+    local frame = CreateFrame("Frame", nil, layer)
+    frame:SetFrameLevel(layer:GetFrameLevel() + 8)
+    frame.texture = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+    frame.texture:SetAllPoints(frame)
+    frame:Hide()
+    immune[key] = frame
+end
+Hints.immune = immune
 
 local bite = {
     at4 = CreateRing(layer, 4),
@@ -172,6 +258,23 @@ for _, spec in ipairs({ { "bite4", 4 }, { "bite5", 5 }, { "power" } }) do
     ticks[spec[1]] = tick
 end
 Hints.ticks = ticks
+
+-- Puts a tick at `fraction` of a bar's width (inside its border).
+function Hints.PlaceTick(tick, bar, fraction, color, on)
+    local inset = Style.Pixel(bar) * (ns.db.style.borderSize or 0)
+    local inner = bar:GetWidth() - 2 * inset
+    local height = bar:GetHeight() - 2 * inset
+    local width = math.max(Style.Pixel(bar) * 2, 2)
+    tick:SetShown(on and fraction > 0 and fraction < 1)
+    tick:ClearAllPoints()
+    tick:SetSize(width, height)
+    tick:SetPoint("LEFT", bar, "LEFT", inset + inner * fraction - width / 2, 0)
+    if tick.gated then
+        tick:SetStatusBarColor(color[1], color[2], color[3], 1)
+    else
+        tick.texture:SetVertexColor(color[1], color[2], color[3], 1)
+    end
+end
 
 local function PlaceTicks()
     local cfg = ns.db.hints
@@ -253,7 +356,7 @@ end
 local powerSpell, powerCost
 
 local function Active()
-    return layer:IsShown()
+    return layer:IsShown() and ns.Forms.kind == "cat"
 end
 
 local function UpdateEnergy()
@@ -333,9 +436,29 @@ Hints.UpdateAll = UpdateAll
 local HAS_CONTAINER = C_XMLUtil and C_XMLUtil.GetTemplateInfo
     and C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") and true or false
 
+-- form: where it shows; icons: spells whose cooldown icon it sits on (first found); filter: whose
+-- auras count; present: a border for as long as the aura is up instead of near its end.
+local function H()
+    return ns.db.hints
+end
 local debuffs = {
-    rip = { ranks = RIP_RANKS, spell = RIP, show = "showRip", window = function() return Numbers().ripWindow end },
-    rake = { ranks = RAKE_RANKS, spell = RAKE, show = "showRake", window = function() return ns.db.hints.rakeWindow end },
+    rip = { form = "cat", ranks = RIP_RANKS, icons = { RIP }, filter = "HARMFUL|PLAYER",
+        on = function() return H().showRip end, window = function() return Numbers().ripWindow end },
+    rake = { form = "cat", ranks = RAKE_RANKS, icons = { RAKE }, filter = "HARMFUL|PLAYER",
+        on = function() return H().showRake end, window = function() return H().rakeWindow end },
+    lacerate = { form = "bear", ranks = LACERATE_RANKS, icons = { 1235827 }, filter = "HARMFUL|PLAYER",
+        on = function() return H().bear.lacerate end, window = function() return H().bear.lacerateWindow end },
+    -- Anyone's Faerie Fire or Demoralizing Roar counts (the rotation skips it when it is covered).
+    faerieFire = { form = "bear", ranks = FAERIE_FIRE_RANKS, icons = { 17392, 9907 }, filter = "HARMFUL",
+        on = function() return H().bear.faerieFire end, window = function() return H().bear.debuffWindow end },
+    demoRoar = { form = "bear", ranks = DEMO_ROAR_RANKS, icons = { 9898 }, filter = "HARMFUL",
+        on = function() return H().bear.demoRoar end, window = function() return H().bear.debuffWindow end },
+    moonfire = { form = "moonkin", ranks = MOONFIRE_RANKS, icons = { 8921 }, filter = "HARMFUL|PLAYER",
+        on = function() return H().moonkin.moonfire end, window = function() return H().moonkin.dotWindow end },
+    insectSwarm = { form = "moonkin", ranks = INSECT_SWARM_RANKS, icons = { 5570 }, filter = "HARMFUL|PLAYER",
+        on = function() return H().moonkin.insectSwarm end, window = function() return H().moonkin.dotWindow end },
+    eclipse = { form = "moonkin", ranks = { ECLIPSE_BUFF }, icons = { STARFIRE }, unit = "player", filter = "HELPFUL",
+        present = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
 }
 for _, debuff in pairs(debuffs) do
     debuff.holder = CreateFrame("Frame", nil, layer)
@@ -343,6 +466,7 @@ for _, debuff in pairs(debuffs) do
 end
 Hints.debuffs = debuffs
 
+-- Visible below `seconds` left; with `seconds` 0 visible all the time (an aura that is "up").
 local function WarnCurve(seconds, color)
     if not (C_CurveUtil and C_CurveUtil.CreateColorCurve and CreateColor) then
         return nil
@@ -350,18 +474,20 @@ local function WarnCurve(seconds, color)
     local curve = C_CurveUtil.CreateColorCurve()
     curve:SetType(Enum.LuaCurveType.Step)
     curve:AddPoint(0, CreateColor(color[1], color[2], color[3], 1))
-    curve:AddPoint(seconds, CreateColor(color[1], color[2], color[3], 0))
+    if seconds > 0 then
+        curve:AddPoint(seconds, CreateColor(color[1], color[2], color[3], 0))
+    end
     return curve
 end
 
-local function RingMarkup(size, color)
+local function RingMarkup(size, color, path)
     local r = math.floor(color[1] * 255 + 0.5)
     local g = math.floor(color[2] * 255 + 0.5)
     local b = math.floor(color[3] * 255 + 0.5)
-    return ("|T%s:%d:%d:0:0:64:64:0:64:0:64:%d:%d:%d|t"):format(RING, size, size, r, g, b)
+    return ("|T%s:%d:%d:0:0:64:64:0:64:0:64:%d:%d:%d|t"):format(path, size, size, r, g, b)
 end
 
-local function InitButton(button, key, size, window, color)
+local function InitButton(button, key, size, window, color, path, present)
     button:SetSize(size, size)
     button:EnableMouse(false)
     for _, region in ipairs({ button:GetRegions() }) do
@@ -374,8 +500,12 @@ local function InitButton(button, key, size, window, color)
     cooldown:SetAllPoints(button)
     cooldown:SetDrawEdge(false)
     cooldown:SetReverse(true)
+    if present then
+        -- Eclipse: the border alone; Starfire's own cooldown swipe stays readable.
+        cooldown:SetDrawSwipe(false)
+    end
     if cooldown.SetHideCountdownNumbers then
-        cooldown:SetHideCountdownNumbers(false)
+        cooldown:SetHideCountdownNumbers(present and true or false)
     end
     if button.SetDurationCooldown then
         pcall(button.SetDurationCooldown, button, cooldown)
@@ -391,7 +521,7 @@ local function InitButton(button, key, size, window, color)
         warn:SetFont(STANDARD_TEXT_FONT, 12, "")
         warn:SetPoint("CENTER", button, "CENTER", 0, 0)
         local ok, err = pcall(button.SetDurationText, button, warn, {
-            textFormat = { formatString = RingMarkup(math.floor(size * 1.32), color), components = {} },
+            textFormat = { formatString = RingMarkup(math.floor(size * 1.32), color, path), components = {} },
             textColor = { curve = curve, property = Enum.DurationTextBindingProperty.RemainingDuration },
         })
         if not ok then
@@ -406,15 +536,16 @@ local function EnsureContainer(key, size)
         return
     end
     local window = debuff.window()
-    local color = ns.db.hints.warnColor
+    local color = debuff.present and ns.db.hints.glowColor or ns.db.hints.warnColor
+    local path = RingPath()
     local ok, err = pcall(function()
         local container = CreateFrame("AuraContainer", nil, debuff.holder, "CustomAuraContainerTemplate")
         container:SetSize(size, size)
         container:SetPoint("CENTER", debuff.holder, "CENTER", 0, 0)
         container:SetFrameLevel(debuff.holder:GetFrameLevel() + 2)
-        container:AddAuraGroup("main", "HARMFUL", {
+        container:AddAuraGroup("main", debuff.present and "HELPFUL" or "HARMFUL", {
             initializeFrame = function(button)
-                local okInit, errInit = pcall(InitButton, button, key, size, window, color)
+                local okInit, errInit = pcall(InitButton, button, key, size, window, color, path, debuff.present)
                 if not okInit then
                     ns.Debug("hints:", key, "button setup failed:", tostring(errInit))
                 end
@@ -424,7 +555,7 @@ local function EnsureContainer(key, size)
         })
         container:SetFlowLayoutAnchorPoint("LEFT")
         container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down)
-        debuff.container, debuff.size, debuff.builtWindow = container, size, window
+        debuff.container, debuff.size, debuff.builtWindow, debuff.builtShape = container, size, window, path
     end)
     if not ok then
         ns.Debug("hints:", key, "container failed:", tostring(err))
@@ -442,8 +573,8 @@ local function ApplyContainer(key)
     end
     pcall(function()
         local c = debuff.container
-        c:SetUnit("target")
-        c:SetAuraGroupFilterString("main", "HARMFUL|PLAYER")
+        c:SetUnit(debuff.unit or "target")
+        c:SetAuraGroupFilterString("main", debuff.filter)
         c:SetAuraGroupCandidateFilters("main", { includeSpellIDs = set })
         c:SetAuraGroupMaxFrameCount("main", 1)
         c:SetAuraGroupLayout("main", { elementWidth = debuff.size, elementHeight = debuff.size })
@@ -453,7 +584,12 @@ local function ApplyContainer(key)
 end
 
 function Hints.HasContainers()
-    return debuffs.rip.container ~= nil or debuffs.rake.container ~= nil
+    for _, debuff in pairs(debuffs) do
+        if debuff.container then
+            return true
+        end
+    end
+    return false
 end
 
 -- True when a debuff timer was built with other numbers than the current ones; the buttons can't
@@ -461,7 +597,8 @@ end
 function Hints.NeedsReload()
     for _, debuff in pairs(debuffs) do
         if debuff.container and debuff.icon then
-            if debuff.builtWindow ~= debuff.window() or math.abs(debuff.size - debuff.icon:GetWidth()) > 0.5 then
+            if debuff.builtWindow ~= debuff.window() or debuff.builtShape ~= RingPath()
+                or math.abs(debuff.size - debuff.icon:GetWidth()) > 0.5 then
                 return true
             end
         end
@@ -473,11 +610,22 @@ local pendingAnchor = false
 
 -- Puts each debuff timer on its icon. The holder is only re-anchored when the icon frame actually
 -- changed, and never in combat (moving an AuraContainer's anchor in combat may be refused).
-local function AnchorDebuffs()
-    local cfg = ns.db.hints
+local function FindIcon(spells)
     local CD = ns.modules.Cooldowns
+    for _, id in ipairs(spells) do
+        local icon = CD.FindIcon(S.Name(S.Known(id) or id))
+        if icon then
+            return icon
+        end
+    end
+    return nil
+end
+Hints.FindIcon = FindIcon
+
+local function AnchorDebuffs()
+    local kind = ns.Forms.kind
     for key, debuff in pairs(debuffs) do
-        local icon = cfg.enabled and cfg[debuff.show] and CD.FindIcon(S.Name(debuff.spell)) or nil
+        local icon = debuff.form == kind and FormOn(kind) and debuff.on() and FindIcon(debuff.icons) or nil
         debuff.icon = icon
         if not icon then
             debuff.holder:Hide()
@@ -503,21 +651,40 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Visibility, look
 ---------------------------------------------------------------------------------------------------
+local function UpdateImmune()
+    local cfg = ns.db.hints
+    local kind = ns.Forms.kind
+    local on = cfg.showImmune and layer:IsShown() and Hints.TargetTakesNoBleeds()
+    for key, frame in pairs(immune) do
+        local bleed = BLEEDS[key]
+        local icon = on and bleed.form == kind and FindIcon({ bleed.spell }) or nil
+        if icon then
+            frame:ClearAllPoints()
+            frame:SetAllPoints(icon)
+            frame.texture:SetTexture(ns.Media.TEXTURES .. "icon_cross")
+            frame.texture:SetVertexColor(Style.Color(cfg.immuneColor))
+        end
+        frame:SetShown(icon ~= nil)
+    end
+end
+Hints.UpdateImmune = UpdateImmune
+
 local function Attachments()
     local cfg = ns.db.hints
-    local CD = ns.modules.Cooldowns
-    local biteIcon = (cfg.showBite or cfg.showPool) and CD.FindIcon(S.Name(S.Known(BITE) or BITE)) or nil
+    local cat = ns.Forms.kind == "cat"
+    local biteIcon = cat and (cfg.showBite or cfg.showPool) and FindIcon({ BITE }) or nil
     Attach(bite.at4, cfg.showBite and biteIcon or nil)
     Attach(bite.at5, cfg.showBite and biteIcon or nil)
     Attach(bite.pool, cfg.showPool and biteIcon or nil)
-    local powerIcon = cfg.showPower and CD.FindIcon(S.Name(S.SHIFTING_POWER)) or nil
+    local powerIcon = cat and cfg.showPower and FindIcon({ S.SHIFTING_POWER }) or nil
     Attach(power.afford, powerIcon)
     AnchorDebuffs()
+    UpdateImmune()
 end
 
 local function ApplyForm()
     local cfg = ns.db.hints
-    layer:SetShown(cfg.enabled and ns.Forms.kind == "cat")
+    layer:SetShown(FormOn(ns.Forms.kind) and true or false)
     powerSpell = S.Known(S.SHIFTING_POWER)
     powerCost = powerSpell and S.Cost(powerSpell, MANA) or powerCost
     local maximum = ns.PlainNumber(UnitPowerMax("player", ENERGY))
@@ -531,6 +698,9 @@ end
 
 function Hints:Refresh()
     local cfg = ns.db.hints
+    for _, ring in ipairs(rings) do
+        ShapeRing(ring)
+    end
     ColorRing(bite.at4, cfg.glowColor)
     ColorRing(bite.at5, cfg.glowColor)
     ColorRing(bite.pool, cfg.poolColor)
@@ -552,9 +722,11 @@ function Hints:OnEnable()
     ns.OnUnit("UNIT_POWER_FREQUENT", OnPower)
     ns.OnUnit("UNIT_COMBO_POINTS", UpdatePoints)
     ns.On("PLAYER_TARGET_CHANGED", function()
-        ApplyContainer("rip")
-        ApplyContainer("rake")
+        for key in pairs(debuffs) do
+            ApplyContainer(key)
+        end
         UpdateAll()
+        UpdateImmune()
     end)
     ns.On("SPELL_UPDATE_COOLDOWN", UpdatePowerReady)
     ns.On("PLAYER_REGEN_DISABLED", UpdateAll)

@@ -52,6 +52,30 @@ M.shapes = {
     { key = "paw", name = "Paw", path = TEX .. "shape_paw", border = false, square = true },
 }
 
+-- Cooldown icon shapes: the mask (also the border plate and the swipe), and the hint ring that
+-- fits around it. "square" uses no mask and the ordinary pixel border.
+M.iconShapes = {
+    { key = "square", name = "Square", ring = TEX .. "hint_ring" },
+    { key = "rounded", name = "Rounded", mask = TEX .. "icon_mask_rounded", ring = TEX .. "hint_ring_rounded" },
+    { key = "circle", name = "Circle", mask = TEX .. "icon_mask_circle", ring = TEX .. "hint_ring_circle", circular = true },
+}
+M.iconOverlays = {
+    { key = "none", name = "None" },
+    { key = "shade", name = "Shaded edges", path = TEX .. "icon_shade" },
+    { key = "gloss", name = "Gloss", path = TEX .. "icon_gloss" },
+    { key = "both", name = "Shaded edges and gloss" },
+}
+
+function M.IconShape(key)
+    for _, shape in ipairs(M.iconShapes) do
+        if shape.key == key then
+            return shape
+        end
+    end
+    return M.iconShapes[1]
+end
+
+M.TEXTURES = TEX
 M.GLOW = TEX .. "glow_box"
 M.SPARK = TEX .. "spark"
 M.SHADOW = TEX .. "FA_Border_DropShadow"

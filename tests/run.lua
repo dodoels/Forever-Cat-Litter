@@ -516,6 +516,109 @@ local function section_cast_sounds()
 end
 section_cast_sounds()
 
+local function section_bear_moonkin()
+    -- Bear and moonkin hints, the elemental X and icon shapes.
+    setCombat(false)
+    local HF = ns.modules.HintsForms
+    for _, id in ipairs({ 407995, 1238069, 1238070 }) do state.names[id] = "Primal Bite" end
+    for _, id in ipairs({ 1328617, 1235827 }) do state.names[id] = "Lacerate" end
+    state.known[22842] = true
+    state.costs[407995] = { { type = RAGE, cost = 15 } }
+    state.cdm = { essential = { 1322605, 1079, 1822, 22568, 407995, 2912, 22812 }, utility = { 1850, 5229, 29166, 6807, 22842 } }
+    ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    setForm(8)
+    local defs = HF.defs
+    check(defs.primalBite.frame.icon ~= nil and defs.primalBite.frame.icon == cooldowns.FindIcon("Primal Bite"), "bear: Primal Bite ring on its icon")
+    check(defs.maul.frame.icon ~= nil and defs.enrage.frame.icon ~= nil and defs.frenzied.frame.icon ~= nil, "bear: Maul, Enrage, Frenzied Regeneration rings attached")
+    check(defs.innervate.frame.icon == nil and defs.biteNotThere == nil, "bear: no moonkin rings in Bear Form")
+    check(HF.ticks.maul:IsShown() and HF.ticks.primalBite:IsShown(), "bear: Maul and Primal Bite marks on the rage bar")
+    setCombat(true)
+    setPower(RAGE, 10, "RAGE")
+    check(alphaOf(defs.primalBite.frame.ring) == 0 and alphaOf(defs.enrage.frame.ring) == 1, "bear: 10 rage: Enrage lit, Primal Bite dark")
+    check(alphaOf(defs.maul.frame.ring) == 0, "bear: 10 rage: Maul dark")
+    setPower(RAGE, 25, "RAGE")
+    check(alphaOf(defs.primalBite.frame.ring) == 1 and alphaOf(defs.enrage.frame.ring) == 0, "bear: 25 rage: Primal Bite lit")
+    check(alphaOf(defs.maul.frame.ring) == 0 and HF.MaulRage() == 30, "bear: Primal Bite ready keeps rage for it (Maul at 30)")
+    setPower(RAGE, 31, "RAGE")
+    check(alphaOf(defs.maul.frame.ring) == 1, "bear: Maul lit at 31 rage")
+    state.cooldowns[407995] = { isActive = true, isOnGCD = false }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    Mock.Advance(0.05)
+    check(not defs.primalBite.frame:IsShown() and HF.MaulRage() == 20, "bear: Primal Bite on cooldown: its ring goes, Maul back to 20")
+    state.cooldowns[407995] = nil
+    state.health = 20
+    Mock.Fire("UNIT_HEALTH", "player")
+    check(alphaOf(defs.frenzied.frame.ring) == 1, "bear: Frenzied Regeneration lit below 25% health")
+    state.health = 100
+    Mock.Fire("UNIT_HEALTH", "player")
+    check(alphaOf(defs.frenzied.frame.ring) == 0, "bear: Frenzied Regeneration dark at full health")
+    clean("bear hints")
+    setCombat(false)
+
+    -- Elemental target: an X over Rip and Rake.
+    setForm(1)
+    state.target = true
+    state.creatureType = { "Elemental", 4 }
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(hints.immune.rip:IsShown() and hints.immune.rake:IsShown(), "cat: elemental target: X on Rip and Rake")
+    state.creatureType = { "Elemental" } -- no type ID: compared by name
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(hints.immune.rip:IsShown(), "cat: elemental recognised by its name")
+    state.creatureType = { "Beast", 1 }
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(not hints.immune.rip:IsShown() and not hints.immune.rake:IsShown(), "cat: beast target: no X")
+    state.cdm.essential[#state.cdm.essential + 1] = 1235827
+    state.known[1235827] = true
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    state.creatureType = { "Elemental", 4 }
+    setForm(8)
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(hints.immune.lacerate:IsShown() and not hints.immune.rip:IsShown(), "bear: elemental target: X on Lacerate")
+    check(hints.debuffs.lacerate.anchoredTo == cooldowns.FindIcon("Lacerate"), "bear: Lacerate timer on its icon")
+    state.creatureType = nil
+    setForm(1)
+    clean("bleed immunity")
+
+    -- Moonkin.
+    state.known[24858] = true
+    setForm(31)
+    check(ns.Forms.kind == "moonkin", "moonkin form detected")
+    check(defs.innervate.frame.icon ~= nil and defs.primalBite.frame.icon == nil, "moonkin: Innervate ring attached, bear rings gone")
+    check(hints.debuffs.eclipse.container ~= nil and hints.debuffs.eclipse.anchoredTo == cooldowns.FindIcon("Spell 2912"), "moonkin: Eclipse border built on Starfire")
+    check(HF.ticks.innervate:IsShown(), "moonkin: Innervate mark on the mana bar")
+    setCombat(true)
+    setPower(MANA, 5000, "MANA")
+    check(alphaOf(defs.innervate.frame.ring) == 0, "moonkin: Innervate dark at 62% mana")
+    setPower(MANA, 3000, "MANA")
+    check(alphaOf(defs.innervate.frame.ring) == 1, "moonkin: Innervate lit at 37% mana")
+    clean("moonkin hints")
+    setCombat(false)
+    setPower(MANA, 5000, "MANA")
+
+    -- Icon shapes.
+    ns.db.icons.shape = "circle"
+    ns.db.icons.overlay = "both"
+    ns.RefreshAll()
+    local icon = cooldowns.rows.cdTop.icons[1]
+    check(icon.masked and icon.plate:IsShown() and icon.texture.__masks[icon.mask], "icons: circle masks the icon and shows the border plate")
+    check(icon.shade:IsShown() and icon.gloss:IsShown(), "icons: shade and gloss overlays")
+    check(tostring(defs.innervate.frame.ring.texture:GetTexture()):find("hint_ring_circle", 1, true) ~= nil, "icons: hint rings follow the circle shape")
+    check(hints.NeedsReload(), "icons: aura timers built square ask for a reload")
+    ns.db.icons.shape, ns.db.icons.overlay = "square", "none"
+    ns.RefreshAll()
+    check(not icon.masked and not icon.plate:IsShown() and not icon.gloss:IsShown(), "icons: back to square")
+    ns.OpenOptions("hints")
+    ns.UI.RebuildPage("hints")
+    ns.OpenOptions("cooldowns")
+    ns.UI.RebuildPage("cooldowns")
+    clean("icon shapes")
+    setForm(1)
+end
+section_bear_moonkin()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

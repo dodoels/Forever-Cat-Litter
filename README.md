@@ -73,6 +73,16 @@ The numbers come from the wowsims feral rotation. Miao Litter works out whether 
 **Cat / Shred** or **Hybrid / Claw** from your talents (Shredding Attacks makes Shred cheaper) and
 uses the matching set; you can also pick one or type your own. Every hint has its own switch.
 
+Target an elemental and a red ❌ covers Rip, Rake and Lacerate: bleeds don't work on it.
+
+### 🐻🌙 Bear and Moonkin hints
+The same idea in the other forms, from the wowsims bear and balance rotations: a gold border on
+**Primal Bite** when it's ready and affordable, on **Maul** once the rage is there (keeping enough
+for Primal Bite), on **Enrage** when you're short for the next attack, on **Barkskin** /
+**Frenzied Regeneration** when health drops; **Lacerate**, **Faerie Fire** and **Demoralizing Roar**
+timers that turn red before they fall off; marks on the rage bar. As a moonkin: **Moonfire** and
+**Insect Swarm** timers, **Starfire** glowing while Eclipse is up, **Innervate** at low mana.
+
 ### 🔊 Cast sounds
 Your own sound files on your own spells: a click when Rip goes out, a chime on Shifting Power.
 Add as many as you like in the **Cast Sounds** tab: pick the spell, point to an `.ogg`, `.wav` or `.mp3`
@@ -83,6 +93,9 @@ Icons above and below the bars, fed by **the game's own Cooldown Manager**: Esse
 on top, Utility below, in the order you set there. The top row is always one line growing from
 the centre, and it only shows what your current form can actually cast (no Primal Bite as a cat,
 no Starfire either). Prefer your own list? Add spell IDs and trinket slots.
+
+Squares bore you? Make the icons ⚪ **round** or **rounded**, add shaded edges or a touch of gloss,
+and give them their own border.
 
 > 💡 Switch the game's own Cooldown Manager *display* off in the game settings so you don't see
 > everything twice. Miao Litter still reads your list.

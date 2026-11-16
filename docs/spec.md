@@ -24,6 +24,9 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 15 | Command `/miao`; author, links and "personal use" note | `Commands.lua`, `GamePanel.lua`, About page, README | built |
 | 16 | Light on CPU and memory | see "Performance" | built |
 | 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav / .mp3, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
+| 18 | Bear and moonkin hints from the wowsims APLs, the same way as the cat ones (borders on icons, marks on the bar) | `Hints.lua` (aura timers), `HintsForms.lua` | built |
+| 19 | Nicer cooldown icons: border, texture, and a round option | `Cooldowns.lua` (`StyleIcon`), `icons.*` | built |
+| 20 | An X on Rip, Rake and Lacerate when the target is an elemental (no bleeds) | `Hints.lua` | built |
 
 ## Layout: nothing moves on a shapeshift
 
@@ -95,6 +98,33 @@ Limits set by the API: a debuff's time and power cannot be combined into one con
 and Pool ignore Rip's time left (read the Rip icon next to them). The full wowsims APL adapts to
 more talents, gear and fight length than these two sets.
 
+**No bleeds.** When the target's creature type is Elemental (`UnitCreatureType`, type ID 4, or its
+localised name), a red X covers the Rip, Rake and Lacerate icons (`hints.showImmune`). wowsims only has a
+manual "bleed immune" target option; the elemental rule is the owner's.
+
+## Rotation hints (Bear and Moonkin Form)
+
+From `feralbear/apls/adaptive.apl.json` and `balance/apls/default.apl.json` (wowsims Forever).
+Each has a switch; each form has a master switch (`hints.bear.enabled`, `hints.moonkin.enabled`).
+
+| Form | Hint | Shows | When (APL source) |
+|---|---|---|---|
+| Bear | Primal Bite | gold border | off cooldown and rage ≥ its cost |
+| Bear | Maul | gold border | rage ≥ `maulRage` (20, "Maul minimum rage"); while Primal Bite is ready, rage ≥ Maul + Primal Bite ("Maul leaves rage for a nearby Primal Bite") |
+| Bear | Enrage | gold border | off cooldown and rage below the next attack's cost (Primal Bite if ready, else Lacerate) |
+| Bear | Lacerate | time left, red border | ≤ `lacerateWindow` (3 s, "Lacerate refresh window") |
+| Bear | Faerie Fire, Demoralizing Roar | time left (anyone's), red border | ≤ `debuffWindow` |
+| Bear | Barkskin / Frenzied Regeneration | gold border | off cooldown and health ≤ 60% / < 25% |
+| Bear | rage bar marks | Maul threshold, Primal Bite cost | |
+| Moonkin | Moonfire, Insect Swarm | time left, red border | ≤ `dotWindow` (APL recasts when gone) |
+| Moonkin | Eclipse | gold border on Starfire | while the Eclipse buff (408255) is up |
+| Moonkin | Innervate | gold border | off cooldown and mana ≤ 40% |
+| Moonkin | mana bar mark | Innervate threshold | |
+
+Left out: the APL's target count (Swipe priority with 2-3 targets, Hurricane at 4+), "missing
+debuff" prompts (an AuraContainer can show an aura that is there, not one that is not), Lacerate
+stacks, and fight-length rules (Innervate below 70% in long fights).
+
 ## Cooldown rows
 
 Source per row: the game's Cooldown Manager (Essential → top, Utility → bottom), a custom list, or
@@ -103,6 +133,10 @@ hidden in the top row and dimmed in the bottom row by default. Per row: icon siz
 numbers, swipe, greyscale on cooldown, opacities, only-while-on-cooldown, tint when unusable;
 bottom row also icons per line and alignment. Lists accept spell IDs, `slot:13` / `slot:14` and
 `item:<id>`.
+
+Icon look (`icons.*`, both rows): shape square / rounded / circle (a mask on the icon, a plate in
+the border colour behind it, the same shape as the cooldown swipe; hint borders follow the shape),
+an overlay (shaded edges, gloss, both), an own border size and colour, and the swipe's darkness.
 
 The addon does not hide the game's own Cooldown Manager display; the player switches it off in
 the game's settings, and the tracked list stays readable.

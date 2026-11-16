@@ -177,6 +177,9 @@ end
 function Frame:RegisterUnitEvent(event) Frame.RegisterEvent(self, event) end
 function Frame:UnregisterEvent(event) if Mock.events[event] then Mock.events[event][self] = nil end end
 function Frame:CreateTexture() local t = NewObject("Texture", self); self.__regions[#self.__regions + 1] = t; return t end
+function Frame:CreateMaskTexture() local t = NewObject("MaskTexture", self); self.__regions[#self.__regions + 1] = t; return t end
+function Frame:AddMaskTexture(mask) self.__masks = self.__masks or {}; self.__masks[mask] = true end
+function Frame:RemoveMaskTexture(mask) if self.__masks then self.__masks[mask] = nil end end
 function Frame:CreateFontString() local t = NewObject("FontString", self); self.__regions[#self.__regions + 1] = t; return t end
 function Frame:GetRegions() return unpack(self.__regions) end
 function Frame:GetChildren() return unpack(self.__children) end
@@ -295,6 +298,20 @@ function UnitPowerPercent(_, powerType, _, curve)
         result = fraction
     end
     return MaybeSecret(result)
+end
+function UnitCreatureType(unit)
+    if unit == "target" and state.target and state.creatureType then
+        return state.creatureType[1], state.creatureType[2]
+    end
+    return nil
+end
+C_CreatureInfo = { GetCreatureTypeInfo = function(id) return id == 4 and { name = "Elemental" } or nil end }
+function UnitHealthPercent(_, _, curve)
+    local fraction = (state.health or 100) / 100
+    if type(curve) == "table" and curve.Evaluate then
+        return MaybeSecret(curve:Evaluate(fraction))
+    end
+    return MaybeSecret(fraction * 100)
 end
 function IsPlayerSpell(id) return state.known[id] or false end
 function GetInventoryItemTexture() return "trinket" end

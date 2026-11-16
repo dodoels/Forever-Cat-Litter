@@ -78,13 +78,14 @@ function Style.CreatePanel(frame, borderLayer)
 end
 
 -- Applies the profile's border and backdrop to a panel. Returns the border thickness in frame
--- units (0 when borders are off), which callers use to inset their content.
-function Style.ApplyPanel(frame, backdropAlphaScale)
+-- units (0 when borders are off), which callers use to inset their content. `size` and `color`
+-- override the profile's border (the cooldown icons can have their own).
+function Style.ApplyPanel(frame, backdropAlphaScale, size, color)
     local panel = frame.fclPanel or Style.CreatePanel(frame)
     local style = ns.db.style
-    local size = style.borderSize or 0
+    size = size or style.borderSize or 0
     local thickness = size > 0 and (Style.Pixel(frame) * size) or 0
-    local bc = style.borderColor
+    local bc = color or style.borderColor
     for side, edge in pairs(panel.edges) do
         if thickness > 0 then
             edge:SetVertexColor(bc[1], bc[2], bc[3], bc[4] or 1)

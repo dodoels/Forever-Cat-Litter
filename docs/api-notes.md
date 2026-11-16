@@ -131,6 +131,18 @@ refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` retu
 | Showing/hiding a parent of a container in combat works | reported (Catnip hides its Lacerate gate by form) |
 | **Moving** a container (or what it is anchored to) in combat may be blocked | reported second-hand; the timers' holders are only re-anchored out of combat, and only when their icon frame actually changed |
 
+Also used for the bear and moonkin timers (same pattern, other spell IDs). Eclipse is a
+`HELPFUL` group on `player` whose colour curve has a single point, so its border shows for as
+long as the buff is there: assumed to work like the debuff case, not yet seen in game.
+
+## Bear, moonkin and icon look (1.1.0, unverified)
+
+| Fact | Confidence |
+|---|---|
+| `UnitHealthPercent("player", false, curve)` evaluates a curve against health, like `UnitPowerPercent` | used by EllesmereUI's nameplates with `CurveConstants.ScaleTo100`; with a step curve: assumed |
+| `UnitCreatureType("target")` is plain (unit identity), second return the creature type ID (Elemental = 4) | assumed; a secret or missing value is read as "not immune" |
+| `CreateMaskTexture` / `AddMaskTexture` on our own icon textures; `Cooldown:SetSwipeTexture(mask)`, `SetUseCircularEdge` | long-standing API; not yet seen on Forever |
+
 ## Cast events and sound files
 
 | Fact | Confidence |

@@ -40,6 +40,7 @@ Modules\Clearcasting.lua
 Modules\NativeCDM.lua
 Modules\Cooldowns.lua
 Modules\Hints.lua
+Modules\HintsForms.lua
 Modules\CastSounds.lua
 Modules\Layout.lua
 Modules\Mover.lua

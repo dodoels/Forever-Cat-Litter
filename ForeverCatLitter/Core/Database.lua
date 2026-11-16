@@ -171,6 +171,45 @@ ns.DEFAULTS = {
         glowColor = { 1, 0.82, 0.25, 1 },
         warnColor = { 1, 0.2, 0.15, 1 },
         poolColor = { 0.35, 0.7, 1, 1 },
+        showImmune = true, -- an X on Rip and Rake when the target is an elemental (takes no bleeds)
+        immuneColor = { 1, 0.22, 0.18, 1 },
+        -- Bear Form, from the wowsims Forever bear rotation (docs/game-data.md).
+        bear = {
+            enabled = true,
+            primalBite = true, -- gold: ready and enough rage
+            maul = true, -- gold: rage at the Maul threshold (more when Primal Bite is ready)
+            maulRage = 20,
+            enrage = true, -- gold: ready and too little rage for the next attack
+            lacerate = true, -- timer, red border when about to expire
+            lacerateWindow = 3,
+            faerieFire = true, -- timer on the target (anyone's), red border when about to expire
+            demoRoar = true, -- the same for Demoralizing Roar
+            debuffWindow = 3,
+            defensives = true, -- Barkskin / Frenzied Regeneration when health is low
+            barkskinHealth = 60,
+            frenziedHealth = 25,
+            ticks = true, -- Maul and Primal Bite marks on the rage bar
+        },
+        -- Moonkin Form, from the wowsims Forever balance rotation.
+        moonkin = {
+            enabled = true,
+            moonfire = true, -- timer, red border when about to expire
+            insectSwarm = true,
+            dotWindow = 1.5,
+            eclipse = true, -- gold border on Starfire while Eclipse charges are up
+            innervate = true, -- gold: ready and mana at or below the threshold
+            innervateMana = 40,
+            ticks = true, -- Innervate mark on the mana bar
+        },
+    },
+    -- Cooldown icons (both rows): shape, border, overlay.
+    icons = {
+        shape = "square", -- square | rounded | circle
+        ownBorder = false, -- false: the Appearance page's border size and colour
+        borderSize = 1,
+        borderColor = { 0, 0, 0, 1 },
+        overlay = "none", -- none | shade | gloss | both
+        swipeAlpha = 0.7, -- darkness of the cooldown swipe
     },
     -- Cast sounds (CastSounds.lua): { enabled, spell, path, when, channel, note } per rule.
     sounds = {

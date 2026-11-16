@@ -39,6 +39,28 @@ Omen of Clarity 16864 (talent), Clearcasting 16870 (buff): 15 s, one charge.
 |---|---|
 | Rip | 1079, 9492, 9493, 9752, 9894, 9896 |
 | Rake | 1822, 1823, 1824, 9904 |
+| Lacerate | 1328617, 1328616, 414644, 1235826, 1235827 |
+| Faerie Fire | 770, 778, 9749, 9907 (feral IDs 16857-17392 also listed, harmless) |
+| Demoralizing Roar | 99, 1735, 9490, 9747, 9898 |
+| Moonfire | 8921, 8924-8929, 9833, 9834, 9835 |
+| Insect Swarm | 5570, 24974, 24975, 24976, 24977 |
+| Eclipse (buff on the druid) | 408255 |
+
+Bear and moonkin hint spells: Primal Bite 407995 / 1238069 / 1238070, Maul 6807-9881, Enrage
+5229, Barkskin 22812, Frenzied Regeneration 22842, Starfire 2912-25298, Innervate 29166 (all
+from `sim/druid/spell_data_auto_gen.go`).
+
+## Bear and balance rotations (hint defaults)
+
+Bear (`feralbear/apls/adaptive.apl.json`, single target): Faerie Fire when it needs refreshing;
+Lacerate when five stacks are within 3 s of expiring; Demoralizing Roar unless the attack-power
+reduction is covered; Primal Bite; Lacerate; Maul when rage ≥ 20 and, with Primal Bite ready
+within 1.5 s, rage ≥ Maul + Primal Bite. Off the GCD: Barkskin at ≤ 60% health, Frenzied
+Regeneration below 25%, Enrage when the next attack is short of rage.
+
+Balance (`balance/apls/default.apl.json`): Innervate below 40% mana (or 70% with more than 380 s
+left); Moonfire and Insect Swarm when not on the target; Hurricane at 4+ targets; Starfire while
+Eclipse (408255) has charges (more than one, or not already casting Starfire); Wrath.
 
 Other IDs used: Ferocious Bite 22568 (ranks 1328618, 22568, 22827, 22828, 22829, 31018), Shred
 5221, Claw 1082, Maul 6807, Swipe 779, Wrath 5176, Moonfire 8921, Healing Touch 5185, GCD 29515.

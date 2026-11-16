@@ -5,6 +5,12 @@
 - New **Cast Sounds** tab: play your own .ogg, .wav or .mp3 file when you cast a spell. Add as many as
   you like; each has a spell (every rank counts), a sound file, when it plays (cast succeeds, or
   cast / channel starts), a volume channel, a note, and a Test button.
+- Bear and Moonkin hints on your cooldown icons, from the wowsims rotations: Primal Bite, Maul,
+  Enrage, Lacerate / Faerie Fire / Demoralizing Roar timers, Barkskin and Frenzied Regeneration at
+  low health, marks on the rage bar; Moonfire / Insect Swarm timers, Starfire during Eclipse,
+  Innervate at low mana.
+- A red X on Rip, Rake and Lacerate when your target is an elemental (bleeds don't work on it).
+- Cooldown icons can be round or rounded, with shaded edges or gloss, and their own border.
 - Outside Cat Form the combo point row is filled by a dark bar instead of an empty gap (or empty,
   dimmed points, or nothing: your choice on the Combo Points page).
 

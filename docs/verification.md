@@ -50,6 +50,19 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] A .wav file and an .mp3 file play too; the channel setting follows that volume slider.
 - [ ] Add, delete, move up / down, and the note all keep their values after `/reload`.
 
+## Open: 1.1.0 bear / moonkin hints, icon look, no-bleed X
+
+- [ ] Bear: Primal Bite, Maul, Enrage borders light at the right rage in combat; Maul waits for
+      rage for both while Primal Bite is ready.
+- [ ] Bear: Lacerate, Faerie Fire, Demoralizing Roar timers sit on their icons; red near the end.
+- [ ] Bear: Barkskin / Frenzied Regeneration light at low health (`UnitHealthPercent` curve).
+- [ ] Moonkin: Moonfire / Insect Swarm timers; gold border on Starfire while Eclipse is up;
+      Innervate at ≤ 40% mana.
+- [ ] Rage bar marks (Maul, Primal Bite) and the mana bar mark (Innervate) sit where expected.
+- [ ] Icon shape Rounded and Circle: icon, border, cooldown swipe all take the shape; overlays
+      look right; hint borders follow after `/reload`.
+- [ ] Target an elemental: red X on Rip and Rake (cat) and Lacerate (bear); a beast: no X. Works in Chinese too.
+
 ## Open: assumptions still unverified
 
 - [ ] Curves work on energy in combat (Bite, Pool, Shifting Power hints and nothing else depend on it).

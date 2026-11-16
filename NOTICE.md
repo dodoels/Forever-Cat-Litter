@@ -1,6 +1,7 @@
 # Third-party material
 
-Cat Litter's own code and generated textures are under GPL-3.0 (`LICENSE`).
+Cat Litter's own code, documentation and generated textures are under the MIT licence
+(`LICENSE`). The files below are other people's work and keep their own licences.
 
 ## From ForeverAuras (github.com/neroxrw/foreverauras)
 
@@ -15,12 +16,12 @@ version 2 with bundled media under their own licences.
 | `Media/Fonts/Inter-SemiBold.ttf` | `Media/Fonts` | SIL Open Font License (`Inter License.txt`) |
 | `Media/Fonts/PTSansNarrow-Bold.ttf` | `Media/Fonts` | SIL Open Font License (`PT Sans License.txt`) |
 
-**Open question for the owner.** This repository's `LICENSE` is GPL-3.0, and the WeakAuras
-textures are GPL v2. Whether those seven texture files may be redistributed inside a GPL-3.0
-addon depends on whether upstream is "version 2 or later"; that has not been confirmed. They are
-kept in separate files with an `FA_` prefix so they can be removed without touching code (delete
-the files and their entries in `Core/Media.lua`), or the addon can be relicensed. The fonts are
-unaffected.
+**How this fits with MIT.** The seven `FA_` textures remain under the GNU GPL version 2 and are
+redistributed here unmodified on those terms; MIT-licensed code is compatible with being shipped
+alongside GPL material. (The repository was GPL-3.0 at first, which may not have been compatible
+with GPL v2-only files; moving our own work to MIT on 2026-11-16 removed that question.) Anyone
+who wants a build with no GPL files can delete them and their entries in `Core/Media.lua`; nothing
+else depends on them. The fonts are under the SIL Open Font License and are unaffected.
 
 ## Addon icon
 

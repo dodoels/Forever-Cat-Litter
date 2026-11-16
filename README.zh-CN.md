@@ -137,5 +137,5 @@ python tools/mockup.py          # 重画主题示意图
 - 🖼️ 部分材质和字体来自 ForeverAuras
 - 🐱 还有 Kuron，一直都在
 
-以 GPL-3.0 发布（见 [`LICENSE`](LICENSE)）。[`NOTICE.md`](NOTICE.md) 列出了每个第三方文件及其许可，
-以及一个待确认的问题。
+猫砂自己的代码和美术以 **MIT 协议**发布（见 [`LICENSE`](LICENSE)）：随便用、随便改、随便学。
+少数随附的第三方文件保留各自的许可，[`NOTICE.md`](NOTICE.md) 逐个列出。

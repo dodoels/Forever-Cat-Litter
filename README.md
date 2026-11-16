@@ -145,5 +145,6 @@ Start with [`docs/spec.md`](docs/spec.md),
 - 🖼️ Some textures and fonts come from ForeverAuras
 - 🐱 And Kuron, always
 
-Licensed under GPL-3.0 (see [`LICENSE`](LICENSE)). [`NOTICE.md`](NOTICE.md) lists every
-third-party file and its licence, including one open question.
+Cat Litter's own code and art are under the **MIT licence** (see [`LICENSE`](LICENSE)): use it,
+fork it, learn from it. A few bundled third-party files keep their own licences;
+[`NOTICE.md`](NOTICE.md) lists each one.

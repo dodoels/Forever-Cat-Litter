@@ -141,6 +141,103 @@ function Style.CropIcon(texture)
     texture:SetTexCoord(zoom, 1 - zoom, zoom, 1 - zoom)
 end
 
+---------------------------------------------------------------------------------------------------
+-- Icons: one look (db.icons) for every spell icon on the HUD (cooldown rows, shapeshift counter,
+-- Clearcasting icon). A shaped icon (rounded, circle) is a plate in the border colour, a fill in
+-- the backdrop colour inset by the border, and the icon masked to the same shape on top.
+---------------------------------------------------------------------------------------------------
+-- Adds the icon regions to a frame: frame.texture (the icon) unless the caller made it already.
+function Style.CreateIcon(frame, texture)
+    Style.CreatePanel(frame)
+    frame.fclPlate = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+    frame.fclPlate:SetAllPoints(frame)
+    frame.fclPlate:Hide()
+    frame.fclFill = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
+    frame.fclFill:Hide()
+    frame.texture = texture or frame:CreateTexture(nil, "ARTWORK")
+    frame.fclShade = frame:CreateTexture(nil, "ARTWORK", nil, 2)
+    frame.fclGloss = frame:CreateTexture(nil, "ARTWORK", nil, 3)
+    frame.fclGloss:SetBlendMode("ADD")
+    frame.fclMask = frame:CreateMaskTexture()
+    frame.fclMasked = {}
+    return frame
+end
+
+-- Applies db.icons to a frame made by Style.CreateIcon. `extra` lists more textures to inset and
+-- mask with the icon (a tint, say); frame.cooldown, if any, is inset and given the shape's swipe.
+-- Returns the inset.
+function Style.ApplyIconLook(frame, extra)
+    local cfg = ns.db.icons
+    local style = ns.db.style
+    local shape = ns.Media.IconShape(cfg.shape)
+    local size = cfg.ownBorder and cfg.borderSize or style.borderSize or 0
+    local color = cfg.ownBorder and cfg.borderColor or style.borderColor
+    local inset
+    if shape.mask then
+        Style.ApplyPanel(frame, nil, 0)
+        frame.fclPanel.bg:Hide()
+        inset = size > 0 and Style.Pixel(frame) * size or 0
+        frame.fclPlate:SetTexture(shape.mask)
+        frame.fclPlate:SetVertexColor(color[1], color[2], color[3], color[4] or 1)
+        frame.fclPlate:SetShown(inset > 0)
+        local bg = style.backdropColor
+        frame.fclFill:SetTexture(shape.mask)
+        frame.fclFill:SetVertexColor(bg[1], bg[2], bg[3], bg[4] or 1)
+        Style.Inset(frame.fclFill, frame, inset)
+        frame.fclFill:Show()
+    else
+        frame.fclPanel.bg:Show()
+        inset = Style.ApplyPanel(frame, nil, size, color)
+        frame.fclPlate:Hide()
+        frame.fclFill:Hide()
+    end
+
+    -- Unmask everything, then mask what should be.
+    for region in pairs(frame.fclMasked) do
+        region:RemoveMaskTexture(frame.fclMask)
+    end
+    frame.fclMasked = {}
+    local regions = { frame.texture, frame.fclShade, frame.fclGloss }
+    if extra then
+        for _, region in ipairs(extra) do
+            regions[#regions + 1] = region
+        end
+    end
+    for _, region in ipairs(regions) do
+        Style.Inset(region, frame, inset)
+    end
+    if shape.mask then
+        frame.fclMask:SetTexture(shape.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        Style.Inset(frame.fclMask, frame, inset)
+        for _, region in ipairs(regions) do
+            region:AddMaskTexture(frame.fclMask)
+            frame.fclMasked[region] = true
+        end
+    end
+    Style.CropIcon(frame.texture)
+
+    local overlay = cfg.overlay or "none"
+    frame.fclShade:SetTexture(ns.Media.TEXTURES .. "icon_shade")
+    frame.fclGloss:SetTexture(ns.Media.TEXTURES .. "icon_gloss")
+    frame.fclShade:SetShown(overlay == "shade" or overlay == "both")
+    frame.fclGloss:SetShown(overlay == "gloss" or overlay == "both")
+
+    local cooldown = frame.cooldown
+    if cooldown then
+        Style.Inset(cooldown, frame, inset)
+        if cooldown.SetSwipeTexture then
+            pcall(cooldown.SetSwipeTexture, cooldown, shape.mask or ns.Media.WHITE)
+        end
+        if cooldown.SetUseCircularEdge then
+            pcall(cooldown.SetUseCircularEdge, cooldown, shape.circular and true or false)
+        end
+        if cooldown.SetSwipeColor then
+            cooldown:SetSwipeColor(0, 0, 0, cfg.swipeAlpha or 0.7)
+        end
+    end
+    return inset
+end
+
 -- A soft drop shadow behind a panel (style.shadow). Created on demand.
 function Style.ApplyShadow(frame)
     local on = ns.db.style.shadow

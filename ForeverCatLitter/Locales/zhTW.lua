@@ -10,7 +10,6 @@ ns.RegisterLocale("zhTW", {
     ["General"] = "一般",
     ["Appearance"] = "外觀",
     ["Resource Bars"] = "資源條",
-    ["Combo Points"] = "連擊點",
     ["Shapeshift Counter"] = "變形計數",
     ["Clearcasting"] = "清晰預兆",
     ["Rotation Hints"] = "循環提示",

@@ -146,85 +146,12 @@ end
 ---------------------------------------------------------------------------------------------------
 local function CreateIcon(holder)
     local icon = CreateFrame("Frame", nil, holder)
-    Style.CreatePanel(icon)
-    -- Shaped icons (rounded, circle): a plate in the border colour behind, the icon masked to the
-    -- same shape and inset by the border width on top of it.
-    icon.plate = icon:CreateTexture(nil, "BACKGROUND", nil, -7)
-    icon.plate:SetAllPoints(icon)
-    icon.plate:Hide()
-    icon.texture = icon:CreateTexture(nil, "ARTWORK")
-    icon.shade = icon:CreateTexture(nil, "ARTWORK", nil, 2)
-    icon.gloss = icon:CreateTexture(nil, "ARTWORK", nil, 3)
-    icon.gloss:SetBlendMode("ADD")
-    icon.mask = icon:CreateMaskTexture()
-    icon.masked = false
+    Style.CreateIcon(icon)
     icon.cooldown = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
     icon.cooldown:SetDrawEdge(false)
     icon.onCooldown = nil
     return icon
 end
-
-local MASKED = { "texture", "shade", "gloss" }
-
--- Shape, border and overlay of one icon (db.icons). Returns nothing; lays out the regions.
-local function StyleIcon(icon)
-    local cfg = ns.db.icons
-    local style = ns.db.style
-    local shape = ns.Media.IconShape(cfg.shape)
-    local size = cfg.ownBorder and cfg.borderSize or style.borderSize or 0
-    local color = cfg.ownBorder and cfg.borderColor or style.borderColor
-    local inset
-    if shape.mask then
-        Style.ApplyPanel(icon, nil, 0)
-        icon.fclPanel.bg:Hide()
-        inset = size > 0 and Style.Pixel(icon) * size or 0
-        icon.plate:SetTexture(shape.mask)
-        icon.plate:SetVertexColor(color[1], color[2], color[3], color[4] or 1)
-        icon.plate:SetShown(inset > 0)
-    else
-        icon.fclPanel.bg:Show()
-        inset = Style.ApplyPanel(icon, nil, size, color)
-        icon.plate:Hide()
-    end
-    Style.Inset(icon.texture, icon, inset)
-    Style.Inset(icon.shade, icon, inset)
-    Style.Inset(icon.gloss, icon, inset)
-    Style.Inset(icon.cooldown, icon, inset)
-
-    -- The mask follows the icon's inner area.
-    if icon.masked then
-        for _, key in ipairs(MASKED) do
-            icon[key]:RemoveMaskTexture(icon.mask)
-        end
-        icon.masked = false
-    end
-    if shape.mask then
-        icon.mask:SetTexture(shape.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        Style.Inset(icon.mask, icon, inset)
-        for _, key in ipairs(MASKED) do
-            icon[key]:AddMaskTexture(icon.mask)
-        end
-        icon.masked = true
-    end
-
-    local overlay = cfg.overlay or "none"
-    icon.shade:SetTexture(ns.Media.TEXTURES .. "icon_shade")
-    icon.gloss:SetTexture(ns.Media.TEXTURES .. "icon_gloss")
-    icon.shade:SetShown(overlay == "shade" or overlay == "both")
-    icon.gloss:SetShown(overlay == "gloss" or overlay == "both")
-
-    local cooldown = icon.cooldown
-    if cooldown.SetSwipeTexture then
-        pcall(cooldown.SetSwipeTexture, cooldown, shape.mask or ns.Media.WHITE)
-    end
-    if cooldown.SetUseCircularEdge then
-        pcall(cooldown.SetUseCircularEdge, cooldown, shape.circular and true or false)
-    end
-    if cooldown.SetSwipeColor then
-        cooldown:SetSwipeColor(0, 0, 0, cfg.swipeAlpha or 0.7)
-    end
-end
-CD.StyleIcon = StyleIcon
 
 local function EntryTexture(entry)
     if entry.kind == "spell" then
@@ -365,7 +292,7 @@ local function UpdateRow(rowKey)
     if not row or not row.holder:IsShown() then
         return
     end
-    local cfg = ns.db[rowKey]
+    local cfg = ns.db.icons -- what an icon shows is the same in both rows
     for index, entry in ipairs(row.entries) do
         local icon = row.icons[index]
         if icon then
@@ -433,15 +360,15 @@ local function BuildRow(rowKey)
         else
             icon:SetPoint("TOPLEFT", holder, "TOPLEFT", x, -line * (size + gap))
         end
-        StyleIcon(icon)
+        Style.ApplyIconLook(icon)
         Style.ApplyShadow(icon)
         icon.texture:SetTexture(EntryTexture(entry) or "Interface\\Icons\\INV_Misc_QuestionMark")
         Style.CropIcon(icon.texture)
         if icon.cooldown.SetHideCountdownNumbers then
-            icon.cooldown:SetHideCountdownNumbers(not cfg.showNumbers)
+            icon.cooldown:SetHideCountdownNumbers(not ns.db.icons.showNumbers)
         end
         if icon.cooldown.SetDrawSwipe then
-            icon.cooldown:SetDrawSwipe(cfg.showSwipe)
+            icon.cooldown:SetDrawSwipe(ns.db.icons.showSwipe)
         end
         icon.onCooldown = nil
         -- Preview: every third icon shows a sample cooldown.

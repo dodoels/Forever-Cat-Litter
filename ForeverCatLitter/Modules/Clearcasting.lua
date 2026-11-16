@@ -54,13 +54,18 @@ local sideGeometry = { x = 150, width = 40, height = 80 }
 local iconFrame = CreateFrame("Frame", nil, ns.hud)
 iconFrame:SetFrameLevel(ns.hud:GetFrameLevel() + 9)
 iconFrame:Hide()
-Style.CreatePanel(iconFrame)
-local icon = iconFrame:CreateTexture(nil, "ARTWORK")
+Style.CreateIcon(iconFrame)
+local icon = iconFrame.texture
 local iconCooldown = CreateFrame("Cooldown", nil, iconFrame, "CooldownFrameTemplate")
+iconFrame.cooldown = iconCooldown
 iconCooldown:SetDrawEdge(false)
 iconCooldown:SetReverse(true)
 local iconGlow = Style.CreateGlow(iconFrame, 8)
 iconGlow:Show()
+-- Round and rounded icons glow with the hint ring of their shape instead of the square box.
+local iconRing = iconFrame:CreateTexture(nil, "OVERLAY", nil, 7)
+iconRing:SetBlendMode("ADD")
+iconRing:Hide()
 
 local timer = CreateFrame("StatusBar", nil, ns.hud)
 timer:SetFrameLevel(ns.hud:GetFrameLevel() + 7)
@@ -284,11 +289,17 @@ function Omen:Refresh()
     iconFrame:SetSize(cfg.iconSize, cfg.iconSize)
     iconFrame:ClearAllPoints()
     iconFrame:SetPoint("CENTER", ns.hud, "CENTER", cfg.iconX, cfg.iconY)
-    local inset = Style.ApplyPanel(iconFrame)
-    Style.Inset(icon, iconFrame, inset)
-    Style.Inset(iconCooldown, iconFrame, inset)
+    Style.ApplyIconLook(iconFrame)
     icon:SetTexture(S.Icon(S.CLEARCASTING) or "Interface\\Icons\\Spell_Shadow_ManaBurn")
-    Style.CropIcon(icon)
+    local shape = ns.Media.IconShape(ns.db.icons.shape)
+    local pad = math.max(3, cfg.iconSize * 0.16)
+    iconRing:ClearAllPoints()
+    iconRing:SetPoint("TOPLEFT", iconFrame, "TOPLEFT", -pad, pad)
+    iconRing:SetPoint("BOTTOMRIGHT", iconFrame, "BOTTOMRIGHT", pad, -pad)
+    iconRing:SetTexture(shape.ring)
+    iconRing:SetVertexColor(r, g, b, 0.9)
+    iconRing:SetShown(shape.mask ~= nil)
+    iconGlow:SetShown(shape.mask == nil)
 
     -- Timer line: a thin strip along the top edge of the main bar.
     local primary = ns.modules.ResourceBars.primary

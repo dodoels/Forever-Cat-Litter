@@ -130,14 +130,16 @@ stacks, and fight-length rules (Innervate below 70% in long fights).
 
 Source per row: the game's Cooldown Manager (Essential → top, Utility → bottom), a custom list, or
 automatic. Abilities the current form cannot cast (from the game data, `Core/Stances.lua`) are
-hidden in the top row and dimmed in the bottom row by default. Per row: icon size, gap, countdown
-numbers, swipe, greyscale on cooldown, opacities, only-while-on-cooldown, tint when unusable;
-bottom row also icons per line and alignment. Lists accept spell IDs, `slot:13` / `slot:14` and
+hidden in the top row and dimmed in the bottom row by default. Per row: icon size, gap, source,
+off-form handling; bottom row also icons per line and alignment. For both rows at once: countdown
+numbers, swipe, greyscale on cooldown, opacities, only-while-on-cooldown, tint when unusable. Lists accept spell IDs, `slot:13` / `slot:14` and
 `item:<id>`.
 
-Icon look (`icons.*`, both rows): shape square / rounded / circle (a mask on the icon, a plate in
+Icon look (`icons.*`, one setting for every icon on the HUD: both cooldown rows, the shapeshift
+counter cells and the Clearcasting icon; on the Appearance page): shape square / rounded / circle (a mask on the icon, a plate in
 the border colour behind it, the same shape as the cooldown swipe; hint borders follow the shape),
 an overlay (shaded edges, gloss, both), an own border size and colour, and the swipe's darkness.
+A shaped Clearcasting icon glows with the ring of its shape instead of the square glow box.
 
 The addon does not hide the game's own Cooldown Manager display; the player switches it off in
 the game's settings, and the tracked list stays readable.

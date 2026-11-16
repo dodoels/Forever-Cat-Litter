@@ -110,8 +110,18 @@ UI.RegisterPage("appearance", function() return ns.L["Appearance"] end, function
     page:Slider(L["Border size (pixels)"], "style.borderSize", 0, 4, 1, "%d")
     page:Color(L["Border colour"], "style.borderColor", true)
     page:Color(L["Background colour"], "style.backdropColor", true)
-    page:Slider(L["Icon zoom"], "style.iconZoom", 0, 0.25, 0.01, "%.2f", L["Crops the border baked into spell icons."])
     page:Toggle(L["Drop shadow"], "style.shadow")
+
+    page:Header(L["ICONS"])
+    page:Note(L["One look for every icon: the cooldown rows, the shapeshift counter and the Clearcasting icon."])
+    page:Dropdown(L["Icon shape"], "icons.shape", Choices("square", "Square", "rounded", "Rounded", "circle", "Circle"),
+        L["Hint borders follow the shape; the Rip, Rake, Lacerate and other timers take it after a reload."])
+    page:Dropdown(L["Icon overlay"], "icons.overlay", Choices("none", "None", "shade", "Shaded edges", "gloss", "Gloss", "both", "Shaded edges and gloss"))
+    page:Slider(L["Icon zoom"], "style.iconZoom", 0, 0.25, 0.01, "%.2f", L["Crops the border baked into spell icons."])
+    page:Toggle(L["Own border for icons"], "icons.ownBorder", L["Off: icons use the border size and colour above."])
+    page:Slider(L["Icon border size (pixels)"], "icons.borderSize", 0, 4, 1, "%d")
+    page:Color(L["Icon border colour"], "icons.borderColor", true)
+    page:Slider(L["Cooldown swipe darkness"], "icons.swipeAlpha", 0, 1, 0.05, "%.2f")
 
     page:Header(L["COLOURS"])
     page:Color(L["Mana"], "colors.mana", true)
@@ -137,31 +147,19 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Toggle(L["Smooth fill"], "primary.smooth")
 
     page:Header(L["SECOND ROW"])
-    page:Note(L["One thin row under the main bar, the same size in every form. Cat Form: mana. Caster, Moonkin and Travel Form: background energy. Bear Form: both, as two half-height bars."])
+    page:Note(L["One thin row under the main bar, the same size in every form. Cat Form: mana. Caster, Moonkin and Travel Form: background energy (the Cat Form energy waiting for you). Bear Form: both, as two half-height bars."])
     page:Toggle(L["Show the second row"], "secondary.enabled")
     page:Slider(L["Height"], "secondary.height", 2, 24, 1, "%d")
+    page:Toggle(L["Mana in Cat Form"], "mana.showIn.cat")
+    page:Toggle(L["Mana in Bear Form"], "mana.showIn.bear")
+    page:Dropdown(L["Mana text"], "mana.text", Choices("none", "None", "value", "Value", "percent", "Percent"), L["Shown when the bar is at least 8 high."])
+    page:Toggle(L["Background energy in Bear Form"], "energy.showIn.bear")
+    page:Toggle(L["Background energy in caster form"], "energy.showIn.caster")
+    page:Toggle(L["Background energy in Moonkin Form"], "energy.showIn.moonkin")
+    page:Toggle(L["Background energy in Travel Form"], "energy.showIn.travel")
+    page:Dropdown(L["Background energy style"], "energy.mode", Choices("bar", "In the second row", "underlay", "Behind the main bar"))
+    page:Dropdown(L["Background energy text"], "energy.text", Choices("none", "None", "value", "Value"), L["Shown when the bar is at least 8 high."])
 
-    page:Header(L["MANA"])
-    page:Note(L["Mana while the main bar shows energy or rage, so mana is visible in every form."])
-    page:Toggle(L["Show mana"], "mana.enabled")
-    page:Dropdown(L["Text"], "mana.text", Choices("none", "None", "value", "Value", "percent", "Percent"), L["Shown when the bar is at least 8 high."])
-    page:Toggle(L["In Cat Form"], "mana.showIn.cat")
-    page:Toggle(L["In Bear Form"], "mana.showIn.bear")
-
-    page:Header(L["BACKGROUND ENERGY"])
-    page:Note(L["The Cat Form energy waiting for you while you are in another form."])
-    page:Toggle(L["Show background energy"], "energy.enabled")
-    page:Dropdown(L["Style"], "energy.mode", Choices("bar", "In the second row", "underlay", "Behind the main bar"))
-    page:Dropdown(L["Text"], "energy.text", Choices("none", "None", "value", "Value"), L["Shown when the bar is at least 8 high."])
-    page:Toggle(L["In Bear Form"], "energy.showIn.bear")
-    page:Toggle(L["In caster form"], "energy.showIn.caster")
-    page:Toggle(L["In Moonkin Form"], "energy.showIn.moonkin")
-    page:Toggle(L["In Travel Form"], "energy.showIn.travel")
-end)
-
----------------------------------------------------------------------------------------------------
-UI.RegisterPage("combo", function() return ns.L["Combo Points"] end, function(page)
-    local L = ns.L
     page:Header(L["COMBO POINTS"])
     page:Note(L["Five points spread across the bar's width. The row keeps its room in every form, so the HUD does not shift."])
     page:Toggle(L["Show combo points"], "combo.enabled")
@@ -172,7 +170,6 @@ UI.RegisterPage("combo", function() return ns.L["Combo Points"] end, function(pa
         L["The row keeps its room in every form; this is what fills it when there are no combo points."])
     page:Toggle(L["Different colour for the fifth point"], "combo.useLastColor")
     page:Slider(L["Empty slot opacity"], "combo.emptyAlpha", 0, 1, 0.05, "%.2f")
-    page:Note(L["Colours are on the Appearance page."])
 end)
 
 ---------------------------------------------------------------------------------------------------
@@ -234,6 +231,22 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
     page:Toggle(L["Marks on the energy bar"], "hints.ticks", L["Bite's energy for 4 and for 5 combo points (each appears once you have that many points) and Shifting Power's ceiling."])
+
+    page:Header(L["CAT NUMBERS"])
+    page:Dropdown(L["Build"], "hints.preset", Choices("auto", "Detect from talents", "shred", "Cat / Shred", "claw", "Hybrid / Claw", "custom", "My own numbers"),
+        L["Detection reads Shred's energy cost: with Shredding Attacks it is lower, which means the Cat / Shred build."])
+    page:Note(string.format(L["Detected now: %s. The sliders below apply only with 'My own numbers'."],
+        L[ns.modules.Hints.DetectBuild() == "shred" and "Cat / Shred" or "Hybrid / Claw"]))
+    page:Slider(L["Bite at 4 points: energy"], "hints.bite4", 0, 100, 1, "%d")
+    page:Slider(L["Bite at 4 points with Clearcasting"], "hints.bite4cc", 0, 100, 1, "%d")
+    page:Slider(L["Bite at 5 points: energy"], "hints.bite5", 0, 100, 1, "%d")
+    page:Slider(L["Bite at 5 points with Clearcasting"], "hints.bite5cc", 0, 100, 1, "%d")
+    page:Slider(L["Shifting Power energy ceiling"], "hints.power", 0, 100, 1, "%d")
+    page:Slider(L["Rip warning (seconds left)"], "hints.ripWindow", 1, 8, 0.5, "%.1f")
+    page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
+
+
+    page:Header(L["NO BLEEDS"])
     page:Toggle(L["X on bleeds (Rip, Rake, Lacerate) when the target takes none"], "hints.showImmune", L["Elementals, undead and mechanicals are immune to bleeds."])
     page:Toggle(L["  counts: Elemental"], "hints.immuneElemental")
     page:Toggle(L["  counts: Undead"], "hints.immuneUndead")
@@ -266,21 +279,6 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Slider(L["Innervate at or below (mana %)"], "hints.moonkin.innervateMana", 10, 90, 5, "%d")
     page:Toggle(L["Mark on the mana bar"], "hints.moonkin.ticks", L["Innervate's mana threshold."])
 
-    page:Header(L["NUMBERS"])
-    page:Dropdown(L["Build"], "hints.preset", Choices("auto", "Detect from talents", "shred", "Cat / Shred", "claw", "Hybrid / Claw", "custom", "My own numbers"),
-        L["Detection reads Shred's energy cost: with Shredding Attacks it is lower, which means the Cat / Shred build."])
-    page:Note(string.format(L["Detected now: %s. The sliders below apply only with 'My own numbers'."],
-        L[ns.modules.Hints.DetectBuild() == "shred" and "Cat / Shred" or "Hybrid / Claw"]))
-    page:Slider(L["Bite at 4 points: energy"], "hints.bite4", 0, 100, 1, "%d")
-    page:Slider(L["Bite at 4 points with Clearcasting"], "hints.bite4cc", 0, 100, 1, "%d")
-    page:Slider(L["Bite at 5 points: energy"], "hints.bite5", 0, 100, 1, "%d")
-    page:Slider(L["Bite at 5 points with Clearcasting"], "hints.bite5cc", 0, 100, 1, "%d")
-    page:Slider(L["Shifting Power energy ceiling"], "hints.power", 0, 100, 1, "%d")
-    page:Slider(L["Rip warning (seconds left)"], "hints.ripWindow", 1, 8, 0.5, "%.1f")
-    page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
-    page:Note(L["Aura timers (Rip, Rake, Lacerate, Moonfire and the others) are built once per session: after changing a warning time, the icon size or the icon shape, reload the interface."])
-    page:Button(L["Reload the interface"], L["Reload"], Reload)
-
     page:Header(L["COLOURS"])
     page:Color(L["Ready colour (Bite, Shifting Power)"], "hints.glowColor", false)
     page:Color(L["Pool colour"], "hints.poolColor", false)
@@ -288,6 +286,8 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Color(L["Colour of the X (no bleeds)"], "hints.immuneColor", false)
     page:Color(L["Mark: Bite at 4 points"], "hints.tickColor", true)
     page:Color(L["Mark: Bite at 5 points"], "hints.tick5Color", true)
+    page:Note(L["Aura timers (Rip, Rake, Lacerate, Moonfire and the others) are built once per session: after changing a warning time, the icon size or the icon shape, reload the interface."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
 end)
 
 ---------------------------------------------------------------------------------------------------
@@ -326,13 +326,6 @@ local function RowSection(page, rowKey, title, single)
     end
     page:Dropdown(L["Abilities the current form cannot cast"], rowKey .. ".offForm", Choices("hide", "Hide", "dim", "Dim", "show", "Show"),
         L["From the game data: for example Primal Bite is Bear Form only and Starfire cannot be cast as a cat."])
-    page:Toggle(L["Countdown numbers"], rowKey .. ".showNumbers")
-    page:Toggle(L["Cooldown swipe"], rowKey .. ".showSwipe")
-    page:Toggle(L["Grey out while on cooldown"], rowKey .. ".desaturate")
-    page:Toggle(L["Only show while on cooldown"], rowKey .. ".hideReady")
-    page:Slider(L["Opacity when ready"], rowKey .. ".readyAlpha", 0, 1, 0.05, "%.2f")
-    page:Slider(L["Opacity on cooldown"], rowKey .. ".cooldownAlpha", 0, 1, 0.05, "%.2f")
-    page:Toggle(L["Tint when not usable"], rowKey .. ".dimUnusable")
 
     -- List editing. In native mode additions go to `extra` and removals to `hidden`.
     local function TargetList()
@@ -428,14 +421,15 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
             pcall(settings.Show, settings)
         end
     end, L["Where you pick and order what is tracked."])
-    page:Header(L["ICON LOOK"])
-    page:Dropdown(L["Icon shape"], "icons.shape", Choices("square", "Square", "rounded", "Rounded", "circle", "Circle"),
-        L["Applies to both rows. Hint borders follow the shape; the Rip, Rake, Lacerate and other timers take it after a reload."])
-    page:Dropdown(L["Icon overlay"], "icons.overlay", Choices("none", "None", "shade", "Shaded edges", "gloss", "Gloss", "both", "Shaded edges and gloss"))
-    page:Toggle(L["Own border for icons"], "icons.ownBorder", L["Off: icons use the border size and colour from the Appearance page."])
-    page:Slider(L["Icon border size (pixels)"], "icons.borderSize", 0, 4, 1, "%d")
-    page:Color(L["Icon border colour"], "icons.borderColor", true)
-    page:Slider(L["Cooldown swipe darkness"], "icons.swipeAlpha", 0, 1, 0.05, "%.2f")
+    page:Header(L["BOTH ROWS"])
+    page:Note(L["Shape, border and overlay of the icons are on the Appearance page."])
+    page:Toggle(L["Countdown numbers"], "icons.showNumbers")
+    page:Toggle(L["Cooldown swipe"], "icons.showSwipe")
+    page:Toggle(L["Grey out while on cooldown"], "icons.desaturate")
+    page:Toggle(L["Tint when not usable"], "icons.dimUnusable")
+    page:Toggle(L["Only show while on cooldown"], "icons.hideReady")
+    page:Slider(L["Opacity when ready"], "icons.readyAlpha", 0, 1, 0.05, "%.2f")
+    page:Slider(L["Opacity on cooldown"], "icons.cooldownAlpha", 0, 1, 0.05, "%.2f")
     RowSection(page, "cdTop", L["TOP ROW (ESSENTIAL)"], true)
     page:Note(L["The top row is always a single line growing from the centre, so the bars never move."])
     RowSection(page, "cdBottom", L["BOTTOM ROW (UTILITY)"], false)

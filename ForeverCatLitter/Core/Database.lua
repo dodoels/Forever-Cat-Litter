@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 2
+local DB_VERSION = 3
 local DEFAULT_PROFILE = "Default"
 
 local function Row(size, perRow, offForm)
@@ -24,13 +24,6 @@ local function Row(size, perRow, offForm)
         gap = 2,
         perRow = perRow, -- bottom row only: the top row is always one line
         align = "CENTER", -- LEFT | CENTER | RIGHT
-        showNumbers = true, -- Blizzard's countdown numbers on the swipe
-        showSwipe = true,
-        desaturate = true, -- grey while on cooldown
-        cooldownAlpha = 1,
-        readyAlpha = 1,
-        hideReady = false, -- show an icon only while it is on cooldown
-        dimUnusable = true, -- tint when out of power / wrong form
         offForm = offForm, -- show | dim | hide: abilities the current form cannot cast
         list = {}, -- custom mode: spell IDs, "slot:13", "item:1234"
         extra = {}, -- native mode: entries appended after the game's
@@ -205,14 +198,22 @@ ns.DEFAULTS = {
             ticks = true, -- Innervate mark on the mana bar
         },
     },
-    -- Cooldown icons (both rows): shape, border, overlay.
+    -- Every spell icon on the HUD (cooldown rows, shapeshift counter, Clearcasting icon): look.
+    -- The behaviour keys below them apply to both cooldown rows.
     icons = {
         shape = "square", -- square | rounded | circle
-        ownBorder = false, -- false: the Appearance page's border size and colour
+        ownBorder = false, -- false: the bars' border size and colour
         borderSize = 1,
         borderColor = { 0, 0, 0, 1 },
         overlay = "none", -- none | shade | gloss | both
         swipeAlpha = 0.7, -- darkness of the cooldown swipe
+        showNumbers = true, -- Blizzard's countdown numbers on the swipe
+        showSwipe = true,
+        desaturate = true, -- grey while on cooldown
+        cooldownAlpha = 1,
+        readyAlpha = 1,
+        hideReady = false, -- show an icon only while it is on cooldown
+        dimUnusable = true, -- tint when out of power / wrong form
     },
     -- Cast sounds (CastSounds.lua): { enabled, spell, path, when, channel, note } per rule.
     sounds = {
@@ -260,6 +261,36 @@ local function Migrate(root)
                     profile.secondary = { enabled = true, height = profile.mana.height or 6 }
                 end
                 profile.blizzard = nil
+            end
+        end
+    end
+    if from < 3 and type(root.profiles) == "table" then
+        -- 1.1.0: what a cooldown icon shows became one setting for both rows (taken from the top
+        -- row); the second row lost its separate mana / background energy master switches (a form
+        -- list with nothing ticked says the same).
+        local MOVED = { "showNumbers", "showSwipe", "desaturate", "cooldownAlpha", "readyAlpha", "hideReady", "dimUnusable" }
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" then
+                local top = profile.cdTop
+                if type(top) == "table" then
+                    profile.icons = type(profile.icons) == "table" and profile.icons or {}
+                    for _, key in ipairs(MOVED) do
+                        if top[key] ~= nil and profile.icons[key] == nil then
+                            profile.icons[key] = top[key]
+                        end
+                    end
+                end
+                for _, key in ipairs({ "mana", "energy" }) do
+                    local section = profile[key]
+                    if type(section) == "table" and section.enabled == false then
+                        section.enabled = true
+                        if type(section.showIn) == "table" then
+                            for form in pairs(section.showIn) do
+                                section.showIn[form] = false
+                            end
+                        end
+                    end
+                end
             end
         end
     end

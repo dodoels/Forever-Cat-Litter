@@ -59,7 +59,8 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Moonkin: Moonfire / Insect Swarm timers; gold border on Starfire while Eclipse is up;
       Innervate at ≤ 40% mana.
 - [ ] Rage bar marks (Maul, Primal Bite) and the mana bar mark (Innervate) sit where expected.
-- [ ] Icon shape Rounded and Circle: icon, border, cooldown swipe all take the shape; overlays
+- [ ] Icon shape Rounded and Circle: cooldown icons, shapeshift counter cells and the Clearcasting
+      icon (with a round glow) all take the shape; icon, border, cooldown swipe too; overlays
       look right; hint borders follow after `/reload`.
 - [ ] Target an elemental, an undead, a mechanical: red X on Rip and Rake (cat) and Lacerate (bear); a beast: no X; unticking a type removes its X. Works in Chinese too.
 

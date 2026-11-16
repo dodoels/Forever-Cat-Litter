@@ -33,9 +33,10 @@ local maxMana -- last readable maximum mana
 local function CreateBadge(key)
     local badge = CreateFrame("Frame", nil, ns.hud)
     badge.key = key
-    Style.CreatePanel(badge)
-    badge.icon = badge:CreateTexture(nil, "ARTWORK")
-    badge.shade = badge:CreateTexture(nil, "ARTWORK", nil, 1)
+    -- The icon look (shape, border, overlay) is the shared one from db.icons.
+    Style.CreateIcon(badge)
+    badge.icon = badge.texture
+    badge.shade = badge:CreateTexture(nil, "ARTWORK", nil, 1) -- darkens the icon behind the number
     badge.shade:SetTexture(ns.Media.WHITE)
     badge.shade:SetVertexColor(0, 0, 0, 0.35)
     badge.cooldown = CreateFrame("Cooldown", nil, badge, "CooldownFrameTemplate")
@@ -280,12 +281,8 @@ end
 
 local function ApplyBadgeLook(badge, fontSize)
     local cfg = ns.db.shift
-    local inset = Style.ApplyPanel(badge)
+    Style.ApplyIconLook(badge, { badge.shade })
     Style.ApplyShadow(badge)
-    Style.Inset(badge.icon, badge, inset)
-    Style.Inset(badge.shade, badge, inset)
-    Style.Inset(badge.cooldown, badge, inset)
-    Style.CropIcon(badge.icon)
     badge.icon:SetShown(cfg.icon)
     badge.shade:SetShown(cfg.icon)
     local top = MaxCount()

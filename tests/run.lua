@@ -344,7 +344,7 @@ local function section_10()
     clean("preview")
     ns.SetPreview(nil)
     ns.OpenOptions()
-    for _, key in ipairs({ "general", "appearance", "bars", "combo", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
+    for _, key in ipairs({ "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
         ns.UI.ShowPageByKey(key)
         clean("options page " .. key)
     end
@@ -400,9 +400,18 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 2 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 3 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
+        -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
+        old = { version = 2, profiles = { Default = {
+            cdTop = { hideReady = true, readyAlpha = 0.5 }, mana = { enabled = false, showIn = { cat = true, bear = true } },
+        } } }
+        ForeverCatLitterDB = old
+        ns.InitDatabase()
+        p = old.profiles.Default
+        check(old.version == 3 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
         ns.SelectProfile()
@@ -613,13 +622,14 @@ local function section_bear_moonkin()
     ns.db.icons.overlay = "both"
     ns.RefreshAll()
     local icon = cooldowns.rows.cdTop.icons[1]
-    check(icon.masked and icon.plate:IsShown() and icon.texture.__masks[icon.mask], "icons: circle masks the icon and shows the border plate")
-    check(icon.shade:IsShown() and icon.gloss:IsShown(), "icons: shade and gloss overlays")
+    check(icon.fclPlate:IsShown() and icon.texture.__masks[icon.fclMask], "icons: circle masks the icon and shows the border plate")
+    check(icon.fclShade:IsShown() and icon.fclGloss:IsShown(), "icons: shade and gloss overlays")
+    check(shift.shiftBadge.fclFill:IsShown() and shift.shiftBadge.icon.__masks[shift.shiftBadge.fclMask], "icons: the shapeshift counter takes the circle too")
     check(tostring(defs.innervate.frame.ring.texture:GetTexture()):find("hint_ring_circle", 1, true) ~= nil, "icons: hint rings follow the circle shape")
     check(hints.NeedsReload(), "icons: aura timers built square ask for a reload")
     ns.db.icons.shape, ns.db.icons.overlay = "square", "none"
     ns.RefreshAll()
-    check(not icon.masked and not icon.plate:IsShown() and not icon.gloss:IsShown(), "icons: back to square")
+    check(not icon.fclPlate:IsShown() and not icon.fclGloss:IsShown() and not (icon.texture.__masks or {})[icon.fclMask], "icons: back to square")
     ns.OpenOptions("hints")
     ns.UI.RebuildPage("hints")
     ns.OpenOptions("cooldowns")

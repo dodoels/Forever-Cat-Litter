@@ -10,7 +10,12 @@
   low health, marks on the rage bar; Moonfire / Insect Swarm timers, Starfire during Eclipse,
   Innervate at low mana.
 - A red X on Rip, Rake and Lacerate when your target is an elemental, undead or mechanical (bleeds don't work on them; each type has its own switch).
-- Cooldown icons can be round or rounded, with shaded edges or gloss, and their own border.
+- Icons can be round or rounded, with shaded edges or gloss, and their own border. One setting
+  (Appearance → Icons) covers the cooldown rows, the shapeshift counter and the Clearcasting icon.
+- Settings tidied up: combo points moved onto the Resource Bars page; the second row's mana and
+  background energy options are in one section; what a cooldown icon shows (numbers, swipe,
+  greying, opacity) is set once for both rows; the hints page is grouped by form. Your settings
+  carry over.
 - Outside Cat Form the combo point row is filled by a dark bar instead of an empty gap (or empty,
   dimmed points, or nothing: your choice on the Combo Points page).
 

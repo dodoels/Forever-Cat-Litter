@@ -11,16 +11,16 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `colors` | `mana`, `energy`, `rage`, `combo`, `comboLast`, `backgroundEnergy`, `text`, `accent` |
 | `primary` | `enabled`, `height`, `text` (none / value / percent / both), `textAlign`, `spark`, `smooth` |
 | `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form) |
-| `mana` | `enabled`, `text`, `showIn.cat`, `showIn.bear` |
-| `energy` | `enabled`, `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
+| `mana` | `enabled` (kept true since 1.1.0; no form ticked = off), `text`, `showIn.cat`, `showIn.bear` |
+| `energy` | `enabled` (as `mana`), `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
 | `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor`, `showImmune`, `immuneElemental`, `immuneUndead`, `immuneMechanical`, `immuneColor` |
 | `hints.bear` | `enabled`, `primalBite`, `maul`, `maulRage`, `enrage`, `lacerate`, `lacerateWindow`, `faerieFire`, `demoRoar`, `debuffWindow`, `defensives`, `barkskinHealth`, `frenziedHealth`, `ticks` |
 | `hints.moonkin` | `enabled`, `moonfire`, `insectSwarm`, `dotWindow`, `eclipse`, `innervate`, `innervateMana`, `ticks` |
-| `icons` | `shape` (square / rounded / circle), `ownBorder`, `borderSize`, `borderColor`, `overlay` (none / shade / gloss / both), `swipeAlpha` |
-| `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
+| `icons` | `shape` (square / rounded / circle), `ownBorder`, `borderSize`, `borderColor`, `overlay` (none / shade / gloss / both), `swipeAlpha` (look of every icon on the HUD); `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable` (both cooldown rows; moved from the rows in 1.1.0, migration in `Database.lua`) |
+| `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
 | `sounds` | `enabled`, `rules` (list of `{ enabled, spell, path, when = "success" / "start", channel, note }`) |
 | `ellesmere` | `cdmChoice` (ask / ours / theirs / both), `accent`, `plugin`, `unlock` |
 

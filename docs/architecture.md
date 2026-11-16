@@ -15,7 +15,8 @@ ForeverCatLitter/
   Core/Database.lua    ns.DEFAULTS, profiles, per-character choice, export / import
   Core/Secret.lua      IsSecret/Plain/PlainNumber, restriction state, BandCurve, EvalPowerCurve
   Core/Forms.lua       ns.Forms.kind (caster|cat|bear|moonkin|travel), preview override
-  Core/Style.lua       pixel size, panels (backdrop + border), fonts, icon crop, glow, shadow
+  Core/Style.lua       pixel size, panels (backdrop + border), fonts, the shared icon look
+                       (CreateIcon / ApplyIconLook: shape mask, plate, overlays, swipe), glow, shadow
   Modules/Hud.lua      root frame ForeverCatLitterHUD, position/scale/strata, show rules, blocks
   Modules/ResourceBars.lua   primary bar and the fixed second row (mana / background energy)
   Modules/ComboPoints.lua    five gated StatusBars
@@ -32,7 +33,9 @@ ForeverCatLitter/
   Modules/EllesmereUI.lua    accent colour, plugin page, unlock element, status
   Options/Widgets.lua  ns.UI: button, toggle, slider, dropdown, swatch, input, PageBuilder
   Options/Window.lua   the window, sidebar, preview strip, scrolling
-  Options/Pages.lua    eleven pages
+  Options/Pages.lua    eleven pages: General, Appearance (incl. Icons), Resource Bars (incl. combo
+                       points), Shapeshift Counter, Clearcasting, Rotation Hints, Cooldowns,
+                       Cast Sounds, EllesmereUI, Profiles, About
   Options/Conflict.lua the EllesmereUI cooldown prompt (ns.ShowCooldownConflict)
   Options/Commands.lua /miao
 tests/                 wow_mock.lua (mock client with secrets), run.lua

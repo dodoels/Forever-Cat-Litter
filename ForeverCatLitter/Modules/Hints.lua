@@ -92,6 +92,26 @@ end
 
 local function StyleLit(group, slot, iconPath, color, inset)
     local pad = math.max(4, slot:GetWidth() * 0.22)
+    if group.inside then
+        if group.gated then
+            Style.Inset(group.iconBar, slot, inset)
+            group.iconBar:SetStatusBarTexture(iconPath)
+            group.iconBar:SetStatusBarColor(1, 0.45, 0.4, 1)
+            Style.Inset(group.glowBar, slot, inset)
+            group.glowBar:SetStatusBarTexture(ns.Media.WHITE)
+            group.glowBar:SetStatusBarColor(color[1], color[2], color[3], 0.25)
+        else
+            Style.Inset(group.icon, slot, inset)
+            group.icon:SetTexture(iconPath)
+            Style.CropIcon(group.icon)
+            group.icon:SetVertexColor(1, 0.45, 0.4, 1)
+            Style.Inset(group.glow, slot, inset)
+            group.glow:SetTexture(ns.Media.WHITE)
+            group.glow:SetBlendMode("BLEND")
+            group.glow:SetVertexColor(color[1], color[2], color[3], 0.25)
+        end
+        return
+    end
     if group.gated then
         Style.Inset(group.iconBar, slot, inset)
         group.iconBar:SetStatusBarTexture(iconPath)
@@ -120,6 +140,9 @@ local rip = CreateSlot("rip")
 rip.missing = CreateLit(rip, 4)
 local rake = CreateSlot("rake")
 rake.missing = CreateLit(rake, nil)
+-- The debuff's timer icon sits on top of these while the debuff is up and must hide them fully,
+-- so they are drawn inside the slot only: a tinted icon, no glow spilling past the edges.
+rip.missing.inside, rake.missing.inside = true, true
 local bite = CreateSlot("bite")
 bite.at4 = CreateLit(bite, 4)
 bite.at5 = CreateLit(bite, 5, 3)

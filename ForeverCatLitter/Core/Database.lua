@@ -113,7 +113,7 @@ ns.DEFAULTS = {
     -- Shapeshift counter: how many more shifts (and Shifting Power casts) the mana pays for.
     shift = {
         enabled = true,
-        side = "RIGHT", -- LEFT | RIGHT | SPLIT (shift left, Shifting Power right)
+        side = "SPLIT", -- LEFT | RIGHT | SPLIT (shift left, Shifting Power right)
         size = 0, -- 0 = as tall as the bars
         gap = 2,
         showShift = true,

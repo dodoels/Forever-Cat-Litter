@@ -52,7 +52,6 @@ S.CLEARCAST_WATCH.travel = S.CLEARCAST_WATCH.caster
 S.COOLDOWNS = {
     -- Cat
     { id = 1322605, row = "top", forms = "cat" }, -- Shifting Power
-    { id = 5217, row = "top", forms = "cat" }, -- Tiger's Fury
     { id = 417141, row = "top", forms = "cat" }, -- Berserk
     { id = 407995, row = "top", forms = "cat" }, -- Primal Bite
     { id = 1850, row = "bottom", forms = "cat" }, -- Dash
@@ -67,7 +66,7 @@ S.COOLDOWNS = {
     { id = 408024, row = "bottom", forms = "feral" }, -- Survival Instincts
     -- Cat and Bear
     { id = 1238122, row = "top", forms = "feral" }, -- Feral Charge
-    { id = 16857, row = "bottom", forms = "feral" }, -- Faerie Fire (Feral)
+    { id = 770, row = "bottom", forms = "any" }, -- Faerie Fire (one spell in every form on Forever)
     -- Any form / caster
     { id = 22812, row = "top", forms = "any" }, -- Barkskin
     { id = 29166, row = "bottom", forms = "caster" }, -- Innervate

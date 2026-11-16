@@ -1,0 +1,108 @@
+# Architecture
+
+## File map (load order = `.toc` order)
+
+```
+ForeverCatLitter/
+  Core/Init.lua        namespace, ns.Print/Debug/Try, game-event bus (ns.On, ns.OnUnit),
+                       message bus (ns.Listen, ns.Fire), module registry, RefreshAll/QueueRefresh
+  Core/Locale.lua      ns.L, RegisterLocale, SetLanguage (zhTW -> zhCN -> English fallback)
+  Locales/*.lua        enUS (keys are English), zhCN (complete), zhTW (overrides)
+  Core/Spells.lua      druid spell IDs, cooldown catalogue, Known/FirstKnown/Cost/Name/Icon
+  Core/Media.lua       bar textures, fonts, shapes, sounds; LibSharedMedia bridge
+  Core/Themes.lua      ns.THEMES, ns.LAYOUTS, ApplyTheme, ApplyLayout, Overwrite
+  Core/Database.lua    ns.DEFAULTS, profiles, per-character choice, export / import
+  Core/Secret.lua      IsSecret/Plain/PlainNumber, restriction state, BandCurve, EvalPowerCurve
+  Core/Forms.lua       ns.Forms.kind (caster|cat|bear|moonkin|travel), preview override
+  Core/Style.lua       pixel size, panels (backdrop + border), fonts, icon crop, glow, shadow
+  Modules/Hud.lua      root frame ForeverCatLitterHUD, position/scale/strata, show rules, blocks
+  Modules/ResourceBars.lua   primary, mana, background energy (bar or underlay)
+  Modules/ComboPoints.lua    five gated StatusBars
+  Modules/ShiftCounter.lua   shift and Shifting Power badges, curve-driven digits
+  Modules/Clearcasting.lua   proc detection through cost, glow/flash/timer/icon/sound
+  Modules/NativeCDM.lua      reads the game's Cooldown Manager, hides its viewers
+  Modules/Cooldowns.lua      cdTop / cdBottom icon rows
+  Modules/Hints.lua          cat rotation hint slots, Rip/Rake AuraContainers
+  Modules/Layout.lua         stacks blocks around the main bar
+  Modules/Mover.lua          unlock mode drag handle
+  Modules/Preview.lua        ns.SetPreview(kind, clearcast)
+  Modules/EllesmereUI.lua    accent colour, plugin page, unlock element, status
+  Options/Widgets.lua  ns.UI: button, toggle, slider, dropdown, swatch, input, PageBuilder
+  Options/Window.lua   the window, sidebar, preview strip, scrolling
+  Options/Pages.lua    eleven pages
+  Options/Commands.lua /fcl
+tests/                 wow_mock.lua (mock client with secrets), run.lua
+tools/                 make_textures.py, locales.py, install.ps1
+```
+
+## Lifecycle
+
+1. Files load; modules call `ns.NewModule(name)` and create their frames (hidden).
+2. `ADDON_LOADED`: `ns.InitDatabase()` (defaults filled into every profile, language set), then
+   each module's `OnInit`.
+3. `PLAYER_LOGIN`: `ns.SelectProfile()`, `ns.ready = true`; on a druid, each module's `OnEnable`
+   (register events, blocks, listeners) then `Refresh`, then `SETTINGS_CHANGED`.
+4. A settings change calls `ns.RefreshAll()`: every module's `Refresh` in file order (Layout is
+   after everything it places), then `SETTINGS_CHANGED`.
+
+`Refresh` re-applies everything from `ns.db`; it must be safe to call at any time, in combat too
+(the exceptions are documented where they occur: AuraContainer creation and HUD geometry wait for
+combat to end).
+
+## Messages
+
+| Message | Fired by | Meaning |
+|---|---|---|
+| `FORM_CHANGED(kind)` | Forms | form (or preview form) changed; listeners run in file order, Layout last |
+| `RESTRICTION_CHANGED(active)` | Secret | secrets switched on/off |
+| `CLEARCAST_CHANGED(active)` | Clearcasting | proc started / ended |
+| `CDM_CHANGED` | NativeCDM | the game's Cooldown Manager data may have changed |
+| `LAYOUT_DIRTY` | any module | a block's height changed outside a refresh; Layout re-runs next frame |
+| `LAYOUT_APPLIED` | Layout | positions are final (Mover refits its handle) |
+| `SETTINGS_CHANGED`, `UNLOCK_CHANGED`, `PREVIEW_ENDED`, `POSITION_CHANGED` | | |
+
+## Blocks and layout
+
+A module registers a block with `ns.RegisterBlock(key, frame, heightFn)`. `heightFn` returns 0
+when the block is not showing. `Layout.Apply` walks `db.hud.order`: blocks before `primary` are
+anchored `BOTTOM` at growing offsets above the HUD centre, blocks after it `TOP` at growing
+offsets below. It then tells ShiftCounter and Clearcasting the vertical extent of the contiguous
+bar group (combo, primary, mana, energy) so badges and glow fit it.
+
+The HUD root has the main bar's rectangle; `db.hud.x / y` is its centre relative to the screen
+centre, in the HUD's own scale.
+
+## Secret-safe patterns in use
+
+| Need | Pattern | File |
+|---|---|---|
+| Show power | raw value into `StatusBar` / `SetText` | ResourceBars |
+| "At least n combo points" | `StatusBar` with range `n-1..n` fed the raw count | ComboPoints, Hints |
+| A count from mana | one FontString per count, alpha from a band curve | ShiftCounter |
+| Energy above / below a number | band curve -> `SetAlpha` on a group frame | Hints |
+| A and B | parent frame alpha = A, child alpha or fill = B | Hints |
+| Cooldown swipe | duration object -> `SetCooldownFromDurationObject` | Cooldowns, ShiftCounter |
+| On cooldown? | `isActive and isOnGCD ~= true` (plain) | Cooldowns |
+| Aura up, time left | AuraContainer button + `SetDurationCooldown` | Hints |
+| Aura below n seconds | `SetDurationText` with a texture as text and a colour curve | Hints |
+| Proc in combat | watched ability's cost reads 0 | Clearcasting |
+
+## Adding things
+
+- **A setting**: default in `Core/Database.lua`, read it in the module's `Refresh`, a control in
+  `Options/Pages.lua` (`page:Toggle(L["..."], "section.key")`), zhCN string, `docs/settings.md`.
+- **A block**: create the frame under `ns.hud`, `ns.RegisterBlock`, add the key to
+  `Layout.lua`'s `KNOWN` and to the default `hud.order` and layout presets.
+- **A theme or layout**: an entry in `Core/Themes.lua`; only keys it lists are overwritten.
+- **A cooldown in the catalogue**: `S.COOLDOWNS` in `Core/Spells.lua` with rank-1 ID.
+- **A language**: `Locales/<code>.lua` calling `ns.RegisterLocale`, add to the `.toc` and to
+  `ns.LANGUAGES`.
+
+## Tests
+
+`tests/wow_mock.lua` fakes the API surface the addon uses. In "combat" it returns secret objects
+that raise on arithmetic, comparison and concatenation, and it records a violation when a secret
+reaches a setter that would reject it in the real client. `tests/run.lua` loads the addon in
+`.toc` order and walks forms, combat, counter maths, hints, Clearcasting, cooldown sources,
+profiles, every options page, slash commands and languages. It proves logic and secret
+discipline, not rendering or real API behaviour.

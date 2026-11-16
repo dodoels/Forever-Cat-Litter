@@ -19,7 +19,7 @@ local state = Mock.state
 local MANA, RAGE, ENERGY = 0, 1, 3
 
 -- A level 60 feral druid.
-for _, id in ipairs({ 768, 5487, 9634, 783, 1322605, 5221, 1082, 1822, 1079, 22568, 6807, 779, 5176, 5217, 5229, 6795, 22812, 29166, 1850 }) do
+for _, id in ipairs({ 768, 5487, 9634, 783, 1322605, 5221, 1082, 1822, 1079, 22568, 6807, 779, 5176, 5229, 6795, 22812, 29166, 1850 }) do
     state.known[id] = true
 end
 state.costs[768] = { { type = MANA, cost = 700 } }
@@ -180,25 +180,25 @@ clean("hints and Clearcasting")
 -- Cooldown rows: catalogue source without the native Cooldown Manager.
 check((cooldowns.ActiveSource("cdTop")) == "catalogue", "cooldowns: catalogue source without native CDM")
 check(#cooldowns.rows.cdTop.entries > 0, "cooldowns: top row has entries")
-state.cooldowns[5217] = { isActive = true, isOnGCD = false }
-Mock.Fire("SPELL_UPDATE_COOLDOWN", 5217)
+state.cooldowns[5229] = { isActive = true, isOnGCD = false }
+Mock.Fire("SPELL_UPDATE_COOLDOWN", 5229)
 Mock.Advance(0.05)
-check(cooldowns.SpellOnCooldown(5217) == true, "cooldowns: real cooldown detected")
-state.cooldowns[5217] = { isActive = true, isOnGCD = true }
-check(cooldowns.SpellOnCooldown(5217) == false, "cooldowns: GCD is not a cooldown")
+check(cooldowns.SpellOnCooldown(5229) == true, "cooldowns: real cooldown detected")
+state.cooldowns[5229] = { isActive = true, isOnGCD = true }
+check(cooldowns.SpellOnCooldown(5229) == false, "cooldowns: GCD is not a cooldown")
 clean("cooldowns in combat")
 
 setCombat(false)
 clean("leaving combat")
 
 -- Native Cooldown Manager as the source.
-state.cdm = { essential = { 5217, 22812 }, utility = { 1850 } }
+state.cdm = { essential = { 5229, 22812 }, utility = { 1850 } }
 Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
 Mock.Advance(0.5)
 check((cooldowns.ActiveSource("cdTop")) == "native", "cooldowns: native source once readable")
-check(#cooldowns.rows.cdTop.entries == 2 and cooldowns.rows.cdTop.entries[1].id == 5217, "cooldowns: top row mirrors Essential")
+check(#cooldowns.rows.cdTop.entries == 2 and cooldowns.rows.cdTop.entries[1].id == 5229, "cooldowns: top row mirrors Essential")
 check(#cooldowns.rows.cdBottom.entries == 1, "cooldowns: bottom row mirrors Utility")
-ns.db.cdTop.hidden["5217"] = true
+ns.db.cdTop.hidden["5229"] = true
 ns.RefreshAll()
 check(#cooldowns.rows.cdTop.entries == 1, "cooldowns: hidden entry left out")
 ns.db.cdTop.hidden = {}
@@ -213,7 +213,7 @@ for _, layout in ipairs(ns.LAYOUTS) do
 end
 clean("themes and layouts")
 ns.db.hud.width = 301
-ns.db.cdTop.list = { 5217, "slot:13" }
+ns.db.cdTop.list = { 5229, "slot:13" }
 local exported = ns.ExportProfile()
 check(exported:sub(1, 5) == "FCL1:", "export has the prefix")
 ns.CopyProfile("Second")

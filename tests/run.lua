@@ -33,12 +33,14 @@ state.costs[5176] = { { type = MANA, cost = 180 } }
 
 local ns = Mock.Load("ForeverCatLitter", "ForeverCatLitter")
 
-local failures, passed = 0, 0
+-- Counters live in a table, not in locals: with this many locals in one chunk gopher-lua stopped
+-- updating captured local counters part-way through (FAIL lines printed but the totals froze).
+local tally = { passed = 0, failed = 0 }
 local function check(condition, label)
     if condition then
-        passed = passed + 1
+        tally.passed = tally.passed + 1
     else
-        failures = failures + 1
+        tally.failed = tally.failed + 1
         print("FAIL: " .. label)
     end
 end
@@ -264,7 +266,44 @@ check(shownDigit(shift.shiftBadge) == 2, "combat with curve creation refused: pr
 setCombat(false)
 clean("curve refusal")
 
-print(string.format("%d passed, %d failed", passed, failures))
-if failures > 0 then
+-- Cooldown conflict with EllesmereUI's Cooldown Manager.
+check(ForeverCatLitterConflict == nil, "conflict: no prompt without EllesmereUI's Cooldown Manager")
+state.addons.EllesmereUICooldownManager = true
+ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
+local function prompt()
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    return ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown()
+end
+local function click(index)
+    local button = ({ ForeverCatLitterConflict:GetChildren() })[index]
+    button:GetScript("OnClick")(button)
+    Mock.Advance(0.1)
+end
+setCombat(true)
+check(not prompt(), "conflict: never prompts in combat")
+setCombat(false)
+Mock.Advance(0.1)
+check(ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown(), "conflict: prompts once combat ends")
+click(3)
+check(ns.db.ellesmere.cdmChoice == "both" and not ForeverCatLitterConflict:IsShown(), "conflict: keep both is remembered")
+check(not prompt(), "conflict: does not ask again after keep both")
+ns.db.ellesmere.cdmChoice = "ask"
+check(prompt(), "conflict: asks when unanswered")
+click(2)
+check(ns.db.ellesmere.cdmChoice == "theirs" and not ns.db.cdTop.enabled and not ns.db.cdBottom.enabled,
+    "conflict: EllesmereUI's bars chosen, our rows hidden")
+check(cooldowns.rows.cdTop.lines == 0 or not cooldowns.rows.cdTop.holder:IsShown(), "conflict: top row gone from the HUD")
+ns.db.cdTop.enabled, ns.db.ellesmere.cdmChoice = true, "ask"
+check(prompt(), "conflict: asks again when reset")
+click(1)
+check(Mock.disabled and Mock.disabled.EllesmereUICooldownManager and Mock.reloaded,
+    "conflict: our rows chosen, EllesmereUI's module disabled and interface reloaded")
+check(prompt(), "conflict: asks again if the module is back after choosing ours")
+click(3)
+clean("cooldown conflict")
+
+print(string.format("%d passed, %d failed", tally.passed, tally.failed))
+if tally.failed > 0 then
     os.exit(1)
 end

@@ -1,6 +1,9 @@
 -- Unlock mode: a drag handle over the whole HUD. Position is saved as an offset from the screen
 -- centre (db.hud.x / y), so it survives resolution and UI scale changes sensibly.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Mover = ns.NewModule("Mover")
 ns.unlocked = false

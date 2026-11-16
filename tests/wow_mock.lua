@@ -318,6 +318,7 @@ end
 C_AddOns = {
     GetAddOnMetadata = function() return "test" end,
     IsAddOnLoaded = function(name) return state.addons[name] or false end,
+    DisableAddOn = function(name) Mock.disabled = Mock.disabled or {}; Mock.disabled[name] = true end,
 }
 C_Secrets = {
     ShouldAurasBeSecret = function() return state.combat end,

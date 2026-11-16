@@ -1,6 +1,9 @@
 -- Preview mode: shows the HUD as it would look in a chosen form with sample values, so every
 -- element can be styled out of combat and outside the form (the options window uses it).
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Preview = ns.NewModule("Preview")
 

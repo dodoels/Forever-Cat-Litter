@@ -17,6 +17,9 @@
 --     visible by a colour curve only below the threshold (ForeverAuras' technique).
 -- Clearcasting (plain, from Clearcasting.lua) picks which Bite thresholds apply.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Hints = ns.NewModule("Hints")
 local Style = ns.Style

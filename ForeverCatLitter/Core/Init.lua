@@ -9,8 +9,14 @@ ns.title = "Cat Litter"
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 
+-- Class gate. The addon is for druids only: on any other class every other file returns on its
+-- first line (`if not ns.isDruid then return end`), so nothing is created, no event is
+-- registered, no slash command exists and the saved variables are left untouched.
 local _, classFile = UnitClass("player")
 ns.isDruid = classFile == "DRUID"
+if not ns.isDruid then
+    return
+end
 
 ---------------------------------------------------------------------------------------------------
 -- Output

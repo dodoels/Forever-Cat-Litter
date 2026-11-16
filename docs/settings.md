@@ -18,7 +18,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `hints` | `enabled`, `size`, `gap`, `idleAlpha`, `preset`, `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `missing`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor` |
 | `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow`, `align`, `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
 | `blizzard` | `hideEssential`, `hideUtility`, `hideBuffIcon`, `hideBuffBar` |
-| `ellesmere` | `accent`, `plugin`, `unlock` |
+| `ellesmere` | `cdmChoice` (ask / ours / theirs / both), `accent`, `plugin`, `unlock` |
 
 Colours are `{ r, g, b, a }`. Cooldown entries are spell IDs (numbers), `"slot:13"`, `"slot:14"`
 or `"item:<id>"`. Export strings start with `FCL1:`; import keeps only keys that exist in the

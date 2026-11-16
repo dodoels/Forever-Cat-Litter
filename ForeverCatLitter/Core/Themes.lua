@@ -3,6 +3,9 @@
 -- picked, so every value stays individually editable afterwards. A profile that has been edited
 -- after picking keeps its theme/layout name, shown as "(customised)" in the options.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 ns.THEMES = {
     {

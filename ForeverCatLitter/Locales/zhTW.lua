@@ -1,6 +1,9 @@
 -- Traditional Chinese. Clients on zhTW fall back to the Simplified Chinese strings (Locale.lua)
 -- for every key not listed here, and to English after that. Add overrides below as needed.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 ns.RegisterLocale("zhTW", {
     ["Cat Litter"] = "貓砂",

@@ -79,6 +79,26 @@ when unusable, and what to do with abilities of another form (show / dim / hide)
 spell IDs, `slot:13` / `slot:14` and `item:<id>`. Charges are not shown (no druid ability on
 Forever has them).
 
+## Class gate
+
+Druid only. On any other class the addon creates no frame, registers no event, defines no slash
+command and leaves its saved variables untouched.
+
+## Cooldown conflict with EllesmereUI
+
+When EllesmereUI's Cooldown Manager is loaded and at least one of our cooldown rows is on, a
+prompt appears a few seconds after login (never in combat; it waits for combat to end) with three
+choices, remembered per profile in `ellesmere.cdmChoice`:
+
+| Choice | Effect |
+|---|---|
+| Use Cat Litter's rows (`ours`) | Disables the `EllesmereUICooldownManager` addon and reloads |
+| Use EllesmereUI's bars (`theirs`) | Turns both of our rows off; the player places EllesmereUI's bars in its unlock mode |
+| Keep both (`both`) | Changes nothing; the player arranges the two by hand |
+
+It asks again only if the answer was `ours` and the module is loaded again, or from the button on
+the EllesmereUI options page.
+
 ## Not in scope
 
 - A buff tracker row (the native tracked-buff viewers can be left visible instead).

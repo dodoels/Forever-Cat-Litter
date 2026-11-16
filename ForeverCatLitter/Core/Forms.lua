@@ -1,6 +1,9 @@
 -- Shapeshift form tracking. ns.Forms.kind is one of: caster, cat, bear, moonkin, travel.
 -- Fires FORM_CHANGED(kind) when it changes. A preview kind (options window) overrides the real one.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Forms = { kind = "caster", real = "caster", spell = nil }
 ns.Forms = Forms

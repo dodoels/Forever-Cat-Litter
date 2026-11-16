@@ -9,6 +9,9 @@
 --   CDM     if EllesmereUI's Cooldown Manager is loaded it owns Blizzard's viewers; NativeCDM.lua
 --           then leaves them alone (see Native.EllesmereOwnsViewers)
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Integration = ns.NewModule("EllesmereUI")
 local E = {}

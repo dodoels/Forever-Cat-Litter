@@ -12,4 +12,6 @@ First version. Not yet verified in the game client.
 - Cooldown rows that mirror and replace the game's Cooldown Manager display.
 - Six themes, five layouts, profiles with text import and export.
 - Options window, English and Simplified Chinese.
-- EllesmereUI: accent colour, options page, unlock mode.
+- EllesmereUI: accent colour, options page, unlock mode, and a prompt when its Cooldown Manager
+  and Cat Litter's cooldown rows are both on.
+- Druid only: on other classes the addon does nothing at all.

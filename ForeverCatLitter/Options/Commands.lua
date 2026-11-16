@@ -1,5 +1,8 @@
 -- Slash commands: /fcl and /catlitter.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local function Status()
     local L = ns.L
@@ -22,10 +25,6 @@ local function Handle(message)
     local L = ns.L
     local command, rest = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if not ns.ready then
-        return
-    end
-    if not ns.isDruid then
-        ns.Print(L["This addon only does something on a druid."])
         return
     end
     if command == "" or command == "options" or command == "config" then

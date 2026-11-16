@@ -9,6 +9,9 @@
 -- Shows: a pulsing glow around the bars, a large icon with a timer, a thin timer line on the main
 -- bar, an optional sound. Other modules read ns.Clearcast.active and listen to CLEARCAST_CHANGED.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Omen = ns.NewModule("Clearcasting")
 local Style = ns.Style

@@ -5,6 +5,9 @@
 -- them, do arithmetic on them or branch on them. Everything in this addon that touches game values
 -- goes through the helpers here. See docs/api-notes.md.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local issecretvalue = issecretvalue
 

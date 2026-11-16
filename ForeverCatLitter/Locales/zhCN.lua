@@ -1,6 +1,9 @@
 -- Simplified Chinese. Keys are the English text; keep %s / %d and \n as they are.
 -- `python tools/locales.py` reports keys that are missing or no longer used.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 ns.RegisterLocale("zhCN", {
     -- Window, navigation
@@ -346,7 +349,23 @@ ns.RegisterLocale("zhCN", {
     ["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."] = "游戏数据与循环规则：wowsims Forever。API 调研：Durts 的 Catnip、ForeverAuras、EllesmereUI、Lychee Dev。部分材质和字体来自 ForeverAuras（见 NOTICE.md）。",
 
     -- Commands
-    ["This addon only does something on a druid."] = "这个插件只对德鲁伊有用。",
+    -- Cooldown conflict prompt
+    ["Two cooldown displays are on"] = "有两套冷却显示同时开着",
+    ["EllesmereUI's Cooldown Manager and Cat Litter's cooldown rows both show your tracked cooldowns. Pick how you want them:"] = "EllesmereUI 的冷却管理器和猫砂的冷却图标排都在显示你追踪的冷却。选一种方式：",
+    ["Use Cat Litter's rows"] = "用猫砂的冷却排",
+    ["Turns EllesmereUI's Cooldown Manager off and reloads the interface."] = "关闭 EllesmereUI 的冷却管理器并重载界面。",
+    ["Use EllesmereUI's bars"] = "用 EllesmereUI 的冷却栏",
+    ["Hides Cat Litter's cooldown rows. Place EllesmereUI's bars with its unlock mode."] = "隐藏猫砂的冷却排。用 EllesmereUI 的解锁模式自己摆放它的冷却栏。",
+    ["Keep both"] = "两个都留着",
+    ["Nothing changes. Arrange the two yourself."] = "什么都不改，两边的位置自己拖。",
+    ["You can change this later: /fcl, EllesmereUI page."] = "之后可以在 /fcl 的 EllesmereUI 页重新选择。",
+    ["EllesmereUI's Cooldown Manager is turned off. Reloading."] = "已关闭 EllesmereUI 的冷却管理器，正在重载。",
+    ["Could not turn it off from here. Disable 'EllesmereUI Cooldown Manager' in the addon list."] = "无法在这里关闭它。请在插件列表里禁用「EllesmereUI Cooldown Manager」。",
+    ["Cat Litter's cooldown rows are hidden. Use EllesmereUI's unlock mode to place its bars."] = "已隐藏猫砂的冷却排。请用 EllesmereUI 的解锁模式摆放它的冷却栏。",
+    ["Keeping both. Move Cat Litter with /fcl unlock and EllesmereUI's bars with its unlock mode."] = "两个都保留。猫砂用 /fcl unlock 移动，EllesmereUI 的冷却栏用它的解锁模式移动。",
+    ["Cooldown display"] = "冷却显示方式",
+    ["Choose again"] = "重新选择",
+    ["Cat Litter's rows, EllesmereUI's bars, or both."] = "猫砂的冷却排、EllesmereUI 的冷却栏，或者两个都要。",
     ["Position reset."] = "位置已重置。",
     ["Debug messages:"] = "调试信息：",
     ["Commands: /fcl, /fcl unlock, /fcl lock, /fcl preview <form>, /fcl reset, /fcl status, /fcl debug"] = "命令：/fcl、/fcl unlock、/fcl lock、/fcl preview <形态>、/fcl reset、/fcl status、/fcl debug",

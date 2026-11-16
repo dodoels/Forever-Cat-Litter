@@ -6,6 +6,9 @@
 -- is applied in Database.lua once the saved variables exist, so player-visible text must be read
 -- from L at run time (inside functions), never at file load.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local tables = {}
 local active = {}

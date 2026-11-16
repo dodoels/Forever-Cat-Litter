@@ -3,6 +3,9 @@
 -- top, blocks after it grow downward from its bottom, and a block with height 0 (hidden in this
 -- form, disabled, empty) takes no room. Our frames are not protected, so this runs in combat too.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Layout = ns.NewModule("Layout")
 

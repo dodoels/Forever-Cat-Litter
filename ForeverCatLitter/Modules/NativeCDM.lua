@@ -9,6 +9,9 @@
 -- If EllesmereUI's Cooldown Manager is running it re-parents the viewers' icons into its own bars,
 -- so then we don't touch the viewers at all.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Native = ns.NewModule("NativeCDM")
 

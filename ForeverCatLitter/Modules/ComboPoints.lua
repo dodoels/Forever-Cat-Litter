@@ -5,6 +5,9 @@
 -- The count is secret in combat, so each segment is a StatusBar ranging i-1..i fed the raw value:
 -- it is full when points >= i and empty below, and Lua never compares the number.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Combo = ns.NewModule("ComboPoints")
 local Style = ns.Style

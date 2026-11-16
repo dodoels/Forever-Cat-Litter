@@ -1,6 +1,9 @@
 -- Options pages. Each page is a function(page) using the PageBuilder (Widgets.lua). Text is read
 -- from L when the page is built, so the chosen language applies.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local UI = ns.UI
 local S = ns.Spells
@@ -413,6 +416,9 @@ UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, funct
             yes(status.cooldownManager), yes(status.resourceBars), yes(status.resourceBarShown)))
         if status.cooldownManager then
             page:Note(L["EllesmereUI's Cooldown Manager is running and owns the game's cooldown bars, so Cat Litter does not hide them. To use Cat Litter's rows only, turn that module off in EllesmereUI; to use EllesmereUI's only, turn off both cooldown rows here."])
+            page:Button(L["Cooldown display"], L["Choose again"], function()
+                ns.ShowCooldownConflict()
+            end, L["Cat Litter's rows, EllesmereUI's bars, or both."])
         end
         if status.resourceBarShown then
             page:Note(L["EllesmereUI's power bar is showing as well. Turn one of the two off to avoid a duplicate."])

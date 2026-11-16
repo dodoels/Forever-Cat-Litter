@@ -6,6 +6,9 @@
 -- Power is secret in combat, so nothing here reads it: UnitPower/UnitPowerMax go straight into
 -- StatusBar:SetMinMaxValues/SetValue and FontString:SetText, which accept secrets.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Bars = ns.NewModule("ResourceBars")
 local Style = ns.Style

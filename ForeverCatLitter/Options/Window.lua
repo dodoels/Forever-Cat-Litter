@@ -1,6 +1,9 @@
 -- The options window: header, sidebar navigation, a preview strip and a scrolling content area.
 -- Built on first open. Pages register themselves in Pages.lua and are built lazily.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local UI = ns.UI
 local WIDTH, HEIGHT = 880, 620

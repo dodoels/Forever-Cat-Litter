@@ -45,4 +45,5 @@ Modules\EllesmereUI.lua
 Options\Widgets.lua
 Options\Window.lua
 Options\Pages.lua
+Options\Conflict.lua
 Options\Commands.lua

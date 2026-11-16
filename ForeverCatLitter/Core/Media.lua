@@ -3,6 +3,9 @@
 -- too when the library is present (EllesmereUI and most UI packs ship it); they are saved as
 -- "lsm:<name>" and fall back to the default if the pack is later removed.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local M = {}
 ns.Media = M

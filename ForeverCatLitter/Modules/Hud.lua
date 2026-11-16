@@ -2,6 +2,9 @@
 -- Layout.lua, so blocks that come and go with the form never move the bar. Owns position, scale,
 -- strata and the show/fade rules.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Hud = ns.NewModule("Hud")
 

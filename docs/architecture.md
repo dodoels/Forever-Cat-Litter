@@ -30,6 +30,7 @@ ForeverCatLitter/
   Options/Widgets.lua  ns.UI: button, toggle, slider, dropdown, swatch, input, PageBuilder
   Options/Window.lua   the window, sidebar, preview strip, scrolling
   Options/Pages.lua    eleven pages
+  Options/Conflict.lua the EllesmereUI cooldown prompt (ns.ShowCooldownConflict)
   Options/Commands.lua /fcl
 tests/                 wow_mock.lua (mock client with secrets), run.lua
 tools/                 make_textures.py, locales.py, install.ps1

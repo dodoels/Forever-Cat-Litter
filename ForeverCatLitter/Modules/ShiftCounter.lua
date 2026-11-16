@@ -8,6 +8,9 @@
 -- is between 3 and 4 costs' worth. Costs stay readable in combat (C_Spell.GetSpellPowerCost); max
 -- mana is cached while readable. See docs/api-notes.md, "Decisions from secret power".
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Shift = ns.NewModule("ShiftCounter")
 local Style = ns.Style

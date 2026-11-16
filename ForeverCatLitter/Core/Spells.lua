@@ -2,6 +2,9 @@
 -- (sim/druid/spell_data_auto_gen.go, build 1.60.x); names are always read from the client, so
 -- nothing here is language dependent. See docs/game-data.md for the source of each fact.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local S = {}
 ns.Spells = S

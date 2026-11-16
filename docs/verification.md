@@ -51,6 +51,13 @@ status` prints the last error.
 - [ ] Its unlock mode can move the HUD and the position is kept.
 - [ ] With its Cooldown Manager on: its bars still show icons (we must not have hidden them).
 - [ ] The options window takes its accent colour.
+- [ ] The cooldown prompt appears after login with its Cooldown Manager on; each of the three
+      buttons does what it says ("Use Cat Litter's rows" must leave the module disabled after the
+      reload); it does not come back after "Keep both".
+
+## 4b. Class gate
+
+- [ ] On a non-druid character: no HUD, `/fcl` is not a command, no Lua error.
 
 ## 5. Looks
 

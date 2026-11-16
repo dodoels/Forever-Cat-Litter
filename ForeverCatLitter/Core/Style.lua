@@ -1,6 +1,9 @@
 -- Shared look: pixel-exact borders, backdrops, fonts, icon cropping. Every visible piece of the
 -- HUD is a "panel" (backdrop + inner border) so one set of style settings drives all of them.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local Style = {}
 ns.Style = Style

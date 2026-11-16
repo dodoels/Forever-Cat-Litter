@@ -9,6 +9,9 @@
 -- ns.db is the active profile. Defaults are filled into it on load (never stripped), so modules
 -- read ns.db.x.y without nil checks. docs/settings.md lists every key.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local DB_VERSION = 1
 local DEFAULT_PROFILE = "Default"
@@ -172,6 +175,7 @@ ns.DEFAULTS = {
         hideBuffBar = false,
     },
     ellesmere = {
+        cdmChoice = "ask", -- ask | ours | theirs | both: see Options/Conflict.lua
         accent = true, -- use EllesmereUI's accent colour for the options window
         plugin = true, -- add a page to EllesmereUI's options
         unlock = true, -- register the HUD with EllesmereUI's unlock mode

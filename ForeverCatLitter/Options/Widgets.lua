@@ -6,6 +6,9 @@
 -- :Input, :Note. Controls bind to a getter/setter pair or to a profile path ("combo.height");
 -- page:Sync() re-reads every control (after a theme, profile or preset change).
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local UI = {}
 ns.UI = UI

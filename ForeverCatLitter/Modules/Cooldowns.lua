@@ -13,6 +13,9 @@
 -- `isActive and isOnGCD ~= true` and may drive desaturation and alpha from Lua. Item cooldowns
 -- are plain numbers.
 local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
 
 local CD = ns.NewModule("Cooldowns")
 local Style = ns.Style

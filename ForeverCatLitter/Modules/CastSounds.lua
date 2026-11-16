@@ -1,5 +1,5 @@
--- Cast sounds: "when I cast X, play this sound file". Each rule names a spell, a sound file (.ogg
--- or .wav, given as a path inside the game folder, like ForeverAuras' "Sound File Path"), the
+-- Cast sounds: "when I cast X, play this sound file". Each rule names a spell, a sound file (.ogg,
+-- .wav or .mp3, given as a path inside the game folder, like ForeverAuras' "Sound File Path"), the
 -- moment (cast succeeds, or cast / channel starts), a sound channel and a note for the player.
 --
 -- The player's own cast events carry the spell ID as a plain number, in combat too (reported by
@@ -18,7 +18,7 @@ local Sounds = ns.NewModule("CastSounds")
 local S = ns.Spells
 local BS = "\\"
 
-Sounds.EXTENSIONS = { ogg = true, wav = true }
+Sounds.EXTENSIONS = { ogg = true, wav = true, mp3 = true }
 Sounds.CHANNELS = { "Master", "SFX", "Dialog", "Ambience", "Music" }
 Sounds.WHEN = { "success", "start" }
 Sounds.FOLDER = "Interface" .. BS .. "AddOns" .. BS .. "MiaoSounds" .. BS

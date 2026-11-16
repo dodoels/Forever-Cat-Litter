@@ -413,7 +413,7 @@ UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(pa
 
     page:Header(L["CAST SOUNDS"])
     page:Note(L["Play a sound file of your own when you cast a spell: a click when Rip goes out, a chime on Shifting Power, a voice line on Innervate. Each sound has a spell, a file, when it plays, a channel and a note of your own."])
-    page:Note(string.format(L["Sound files: .ogg or .wav, placed anywhere inside the game folder (_forever_). Write the path from there, for example %s. You can also paste the full path from Explorer; the part before \"Interface\" is removed. A file added while the game is running may need a /reload, or a restart of the game, before it plays."],
+    page:Note(string.format(L["Sound files: .ogg, .wav or .mp3, placed anywhere inside the game folder (_forever_). Write the path from there, for example %s. You can also paste the full path from Explorer; the part before \"Interface\" is removed. A file added while the game is running may need a /reload, or a restart of the game, before it plays."],
         Sounds.FOLDER .. "rip.ogg"))
     page:Toggle(L["Play cast sounds"], "sounds.enabled")
     page:Button(L["New sound"], L["Add"], function()
@@ -493,11 +493,11 @@ UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(pa
             rule.path = Sounds.NormalizePath(text)
             local check = Sounds.CheckPath(rule.path)
             if check == "extension" then
-                ns.Print(L["Only .ogg and .wav files can be played."])
+                ns.Print(L["Only .ogg, .wav and .mp3 files can be played."])
             end
             ns.QueueRefresh()
             UI.SyncCurrent()
-        end, L["Path inside the game folder, ending in .ogg or .wav."], 300)
+        end, L["Path inside the game folder, ending in .ogg, .wav or .mp3."], 300)
         page:Dropdown(L["Channel"], { get = function() return rule.channel end, set = function(value)
             rule.channel = value
         end }, channelChoices, L["Which volume slider in the game's sound settings controls it."])
@@ -507,7 +507,7 @@ UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(pa
         page:Buttons(L["This sound"], {
             { L["Test"], function()
                 if Sounds.CheckPath(rule.path) ~= "ok" then
-                    ns.Print(L["Only .ogg and .wav files can be played."])
+                    ns.Print(L["Only .ogg, .wav and .mp3 files can be played."])
                 elseif not Sounds.Play(rule) then
                     ns.Print(string.format(L["Could not play %s. Check the path; a file added while the game is running may need a /reload or a restart."], rule.path))
                 end

@@ -452,8 +452,8 @@ local function section_cast_sounds()
         "sounds: a full Windows path is cut down to the part from Interface")
     check(Sounds.NormalizePath(' "Interface/AddOns/MiaoSounds/a.wav" ') == [[Interface\AddOns\MiaoSounds\a.wav]],
         "sounds: forward slashes and quotes are cleaned")
-    check(Sounds.CheckPath("x.mp3") == "extension" and Sounds.CheckPath("x.OGG") == "ok" and Sounds.CheckPath("") == "empty",
-        "sounds: only .ogg and .wav")
+    check(Sounds.CheckPath("x.flac") == "extension" and Sounds.CheckPath("x.OGG") == "ok" and Sounds.CheckPath("x.mp3") == "ok"
+        and Sounds.CheckPath("x.wav") == "ok" and Sounds.CheckPath("") == "empty", "sounds: .ogg, .wav and .mp3 only")
 
     state.names[1079], state.names[9896] = "Rip", "Rip"
     state.names[5185] = "Healing Touch"
@@ -462,7 +462,7 @@ local function section_cast_sounds()
         { enabled = true, spell = 1079, path = [[Interface\AddOns\MiaoSounds\rip.ogg]], when = "success", channel = "SFX", note = "rip" },
         { enabled = true, spell = 5185, path = [[Interface\AddOns\MiaoSounds\ht.wav]], when = "start", channel = "Master", note = "" },
         { enabled = false, spell = 1079, path = [[Interface\AddOns\MiaoSounds\off.ogg]], when = "success", channel = "Master", note = "" },
-        { enabled = true, spell = 1079, path = [[Interface\AddOns\MiaoSounds\bad.mp3]], when = "success", channel = "Master", note = "" },
+        { enabled = true, spell = 1079, path = [[Interface\AddOns\MiaoSounds\bad.flac]], when = "success", channel = "Master", note = "" },
     }
     ns.RefreshAll()
     setCombat(true)

@@ -59,6 +59,11 @@ by default (shifting again into it is a powershift), Cat Form from caster, or a 
 picks. Shifting Power's own cost is read separately. Counts above the configured maximum show as
 `N+`. Zero is drawn in a warning colour. One badge on each side of the bars by default.
 
+Beside the shift badge sit smaller cells (`shift.showOthers`), one for each other form the druid
+knows among Cat, Bear, Moonkin and Travel, each with its own count, stacked two high. Their number
+is "forms known minus the one on the big badge", so it is the same in every form and the cells
+don't move on a shapeshift; only which form each cell shows changes.
+
 ## Clearcasting
 
 Detected through the cost of an ability Clearcasting makes free (Shred/Claw/Rake in Cat,

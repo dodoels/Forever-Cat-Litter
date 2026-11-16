@@ -7,7 +7,7 @@ end
 
 ns.RegisterLocale("zhCN", {
     -- Window, navigation
-    ["Cat Litter"] = "猫砂",
+    ["Miao Litter"] = "猫砂",
     ["Druid HUD for WoW Forever  ·  v%s"] = "无限服德鲁伊专用监控  ·  v%s",
     ["General"] = "常规",
     ["Appearance"] = "外观",
@@ -271,7 +271,7 @@ ns.RegisterLocale("zhCN", {
 
     -- EllesmereUI
     ["ELLESMEREUI"] = "ELLESMEREUI",
-    ["EllesmereUI is not loaded. Cat Litter works on its own; these options take effect when EllesmereUI is installed."] = "未加载 EllesmereUI。猫砂可以独立运行；安装 EllesmereUI 后这些选项才会生效。",
+    ["EllesmereUI is not loaded. Miao Litter works on its own; these options take effect when EllesmereUI is installed."] = "未加载 EllesmereUI。猫砂可以独立运行；安装 EllesmereUI 后这些选项才会生效。",
     ["Detected: Cooldown Manager %s, Resource Bars %s (its power bar showing: %s)."] = "检测到：冷却管理器 %s，资源条 %s（它的能量条正在显示：%s）。",
     ["yes"] = "是",
     ["no"] = "否",
@@ -281,7 +281,7 @@ ns.RegisterLocale("zhCN", {
     ["Add a page to EllesmereUI's options"] = "在 EllesmereUI 设置里添加页面",
     ["Movable in EllesmereUI's unlock mode"] = "可在 EllesmereUI 解锁模式中移动",
     ["Takes effect after a reload."] = "重载后生效。",
-    ["Cat Litter HUD"] = "猫砂监控",
+    ["Miao Litter HUD"] = "猫砂监控",
     ["Druid HUD: resource bars, combo points, shapeshift counter, cooldowns and cat rotation hints."] = "德鲁伊监控：资源条、连击点、变形计数、冷却和猫德循环提示。",
     ["MODULES"] = "模块",
     ["MORE"] = "更多",
@@ -290,7 +290,7 @@ ns.RegisterLocale("zhCN", {
     ["Cat rotation hints"] = "猫德循环提示",
     ["Cooldowns above the bars"] = "资源条上方的冷却",
     ["Cooldowns below the bars"] = "资源条下方的冷却",
-    ["Open the full Cat Litter settings"] = "打开完整的猫砂设置",
+    ["Open the full Miao Litter settings"] = "打开完整的猫砂设置",
 
     -- Profiles
     ["PROFILES"] = "配置",
@@ -307,7 +307,7 @@ ns.RegisterLocale("zhCN", {
     ["Create the export string"] = "生成导出字符串",
     ["Import (paste, then Enter)"] = "导入（粘贴后按回车）",
     ["Profile imported."] = "配置已导入。",
-    ["Import failed: the text is not a Cat Litter profile."] = "导入失败：这段文字不是猫砂的配置。",
+    ["Import failed: the text is not a Miao Litter profile."] = "导入失败：这段文字不是猫砂的配置。",
 
     -- About
     ["FOR KURON"] = "致 KURON",
@@ -319,19 +319,19 @@ ns.RegisterLocale("zhCN", {
     -- Commands
     -- Cooldown conflict prompt
     ["Two cooldown displays are on"] = "有两套冷却显示同时开着",
-    ["EllesmereUI's Cooldown Manager and Cat Litter's cooldown rows both show your tracked cooldowns. Pick how you want them:"] = "EllesmereUI 的冷却管理器和猫砂的冷却图标排都在显示你追踪的冷却。选一种方式：",
-    ["Use Cat Litter's rows"] = "用猫砂的冷却排",
+    ["EllesmereUI's Cooldown Manager and Miao Litter's cooldown rows both show your tracked cooldowns. Pick how you want them:"] = "EllesmereUI 的冷却管理器和猫砂的冷却图标排都在显示你追踪的冷却。选一种方式：",
+    ["Use Miao Litter's rows"] = "用猫砂的冷却排",
     ["Turns EllesmereUI's Cooldown Manager off and reloads the interface."] = "关闭 EllesmereUI 的冷却管理器并重载界面。",
     ["Use EllesmereUI's bars"] = "用 EllesmereUI 的冷却栏",
-    ["Hides Cat Litter's cooldown rows. Place EllesmereUI's bars with its unlock mode."] = "隐藏猫砂的冷却排。用 EllesmereUI 的解锁模式自己摆放它的冷却栏。",
+    ["Hides Miao Litter's cooldown rows. Place EllesmereUI's bars with its unlock mode."] = "隐藏猫砂的冷却排。用 EllesmereUI 的解锁模式自己摆放它的冷却栏。",
     ["Keep both"] = "两个都留着",
     ["Nothing changes. Arrange the two yourself."] = "什么都不改，两边的位置自己拖。",
     ["EllesmereUI's Cooldown Manager is turned off. Reloading."] = "已关闭 EllesmereUI 的冷却管理器，正在重载。",
     ["Could not turn it off from here. Disable 'EllesmereUI Cooldown Manager' in the addon list."] = "无法在这里关闭它。请在插件列表里禁用「EllesmereUI Cooldown Manager」。",
-    ["Cat Litter's cooldown rows are hidden. Use EllesmereUI's unlock mode to place its bars."] = "已隐藏猫砂的冷却排。请用 EllesmereUI 的解锁模式摆放它的冷却栏。",
+    ["Miao Litter's cooldown rows are hidden. Use EllesmereUI's unlock mode to place its bars."] = "已隐藏猫砂的冷却排。请用 EllesmereUI 的解锁模式摆放它的冷却栏。",
     ["Cooldown display"] = "冷却显示方式",
     ["Choose again"] = "重新选择",
-    ["Cat Litter's rows, EllesmereUI's bars, or both."] = "猫砂的冷却排、EllesmereUI 的冷却栏，或者两个都要。",
+    ["Miao Litter's rows, EllesmereUI's bars, or both."] = "猫砂的冷却排、EllesmereUI 的冷却栏，或者两个都要。",
     ["Position reset."] = "位置已重置。",
     ["Debug messages:"] = "调试信息：",
     ["profile"] = "配置",
@@ -346,7 +346,7 @@ ns.RegisterLocale("zhCN", {
     ["/miao  open this window\n/miao unlock  ·  /miao lock  move the HUD\n/miao preview cat|bear|caster|moonkin|off\n/miao reset  reset the position\n/miao debug  toggle debug messages\n/miao status  what the addon detected"] = "/miao  打开本窗口\n/miao unlock  ·  /miao lock  移动监控\n/miao preview cat|bear|caster|moonkin|off  预览形态\n/miao reset  重置位置\n/miao debug  开关调试信息\n/miao status  查看插件检测到的状态",
     ["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug"] = "命令：/miao、/miao unlock、/miao lock、/miao preview <形态>、/miao reset、/miao status、/miao debug",
     ["Drag to move. /miao lock when done."] = "拖动以移动，完成后输入 /miao lock。",
-    ["Keeping both. Move Cat Litter with /miao unlock and EllesmereUI's bars with its unlock mode."] = "两个都保留。猫砂用 /miao unlock 移动，EllesmereUI 的冷却栏用它的解锁模式移动。",
+    ["Keeping both. Move Miao Litter with /miao unlock and EllesmereUI's bars with its unlock mode."] = "两个都保留。猫砂用 /miao unlock 移动，EllesmereUI 的冷却栏用它的解锁模式移动。",
     ["You can change this later: /miao, EllesmereUI page."] = "之后可以在 /miao 的 EllesmereUI 页重新选择。",
     ["Top to bottom. The main bar is the anchor and never moves; the bars keep their size in every form, so shapeshifting moves nothing."] = "从上到下排列。主资源条是锚点，永远不动；各条在任何形态下尺寸都不变，所以切换形态时什么都不会移动。",
     ["Mana / background energy row"] = "法力 / 后台能量行",
@@ -382,7 +382,7 @@ ns.RegisterLocale("zhCN", {
     ["Pool colour"] = "攒能量颜色",
     ["Mark: Bite at 4 points"] = "刻度：4 星撕咬",
     ["Mark: Bite at 5 points"] = "刻度：5 星撕咬",
-    ["Cat Litter reads what you track in the game's Cooldown Manager: Essential goes to the top row, Utility to the bottom row, in your order. To avoid seeing everything twice, switch the game's own Cooldown Manager display off in the game's settings; the list stays readable."] = "猫砂读取你在游戏冷却管理器里追踪的技能：「核心」放上排，「功能」放下排，顺序跟你排的一样。为了不重复显示，请在游戏设置里关掉游戏自带的冷却管理器显示；关掉后列表仍然能读到。",
+    ["Miao Litter reads what you track in the game's Cooldown Manager: Essential goes to the top row, Utility to the bottom row, in your order. To avoid seeing everything twice, switch the game's own Cooldown Manager display off in the game's settings; the list stays readable."] = "猫砂读取你在游戏冷却管理器里追踪的技能：「核心」放上排，「功能」放下排，顺序跟你排的一样。为了不重复显示，请在游戏设置里关掉游戏自带的冷却管理器显示；关掉后列表仍然能读到。",
     ["Where you pick and order what is tracked."] = "在这里挑选和排序要追踪的技能。",
     ["Abilities the current form cannot cast"] = "当前形态无法施放的技能",
     ["From the game data: for example Primal Bite is Bear Form only and Starfire cannot be cast as a cat."] = "依据游戏数据判断：例如原始撕咬只能在熊形态用，星火术在猎豹形态放不了。",
@@ -391,8 +391,17 @@ ns.RegisterLocale("zhCN", {
     ["AUTHOR"] = "作者",
     ["Made by %s."] = "作者：%s。",
     ["Made by the author for personal use. Feedback is welcome, but nothing is promised."] = "本插件为作者个人游戏使用。有任何反馈可以联系，但不保证实现。",
-    ["wowsimscn (simulator and data reference)"] = "wowsimscn（模拟器与数据参考）",
-    ["Resource bars in every form, combo points, shapeshift counter, Clearcasting alert, cat rotation hints and cooldown rows. Everything is configured in Cat Litter's own window."] = "全形态资源条、连击点、变形计数、清晰预兆提示、猫德循环提示和冷却图标排。所有设置都在猫砂自己的窗口里。",
+    ["Resource bars in every form, combo points, shapeshift counter, Clearcasting alert, cat rotation hints and cooldown rows. Everything is configured in Miao Litter's own window."] = "全形态资源条、连击点、变形计数、清晰预兆提示、猫德循环提示和冷却图标排。所有设置都在猫砂自己的窗口里。",
     ["Build detected:"] = "判断的流派：",
     ["game's own cooldown display on:"] = "游戏自带冷却显示开启：",
+    -- 0.2.1
+    ["One-stop feral druid guide"] = "野德一站式攻略站",
+    ["Combat simulator for every class"] = "全职业战斗模拟器",
+    ["The author's page"] = "我的个人主页",
+    ["LICENCE"] = "许可协议（LICENSE）",
+    ["MIT License. Copyright (c) 2026 %s."] = "MIT 许可协议。版权所有 (c) 2026 %s。",
+    ["You may use, copy, modify and share this addon, on one condition: the copyright notice and the licence text must stay in every copy or substantial part of it. It is provided as is, without warranty of any kind. Bundled third-party files keep their own licences (NOTICE.md). Please follow these terms strictly."] = "你可以使用、复制、修改和分享本插件，条件只有一个：在每一份副本或其主要部分中，必须保留版权声明和许可协议全文。本插件按现状提供，不附带任何形式的担保。随附的第三方文件保留各自的许可（见 NOTICE.md）。请严格遵守以上条款。",
+    ["MIT licence. Keep the copyright and licence notice in every copy; follow it strictly."] = "MIT 许可协议：每份副本都必须保留版权声明和许可全文，请严格遵守。",
+    ["Small cells for the other forms"] = "用小格列出其他形态",
+    ["Next to the main count: one small cell for each other form you know, with its own count."] = "在主计数旁边：你会的每个其他形态各占一个小格，分别显示还能变几次。",
 })

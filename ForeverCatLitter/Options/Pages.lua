@@ -180,6 +180,7 @@ UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, funct
     page:Note(L["How many more shapeshifts, and Shifting Power casts, your current mana pays for. Updates live in combat."])
     page:Toggle(L["Show the counter"], "shift.enabled")
     page:Toggle(L["Shapeshift count"], "shift.showShift")
+    page:Toggle(L["Small cells for the other forms"], "shift.showOthers", L["Next to the main count: one small cell for each other form you know, with its own count."])
     page:Toggle(L["Shifting Power count (Cat Form)"], "shift.showPower")
     page:Dropdown(L["Count shifts into"], "shift.target", Choices("auto", "Current form (powershift)", "cat", "Cat Form",
         "bear", "Bear Form", "moonkin", "Moonkin Form", "travel", "Travel Form"))
@@ -386,7 +387,7 @@ end
 UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(page)
     local L = ns.L
     page:Header(L["GAME'S COOLDOWN MANAGER"])
-    page:Note(L["Cat Litter reads what you track in the game's Cooldown Manager: Essential goes to the top row, Utility to the bottom row, in your order. To avoid seeing everything twice, switch the game's own Cooldown Manager display off in the game's settings; the list stays readable."])
+    page:Note(L["Miao Litter reads what you track in the game's Cooldown Manager: Essential goes to the top row, Utility to the bottom row, in your order. To avoid seeing everything twice, switch the game's own Cooldown Manager display off in the game's settings; the list stays readable."])
     page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
         local settings = rawget(_G, "CooldownViewerSettings")
         if settings and settings.Show and not ns.InCombat() then
@@ -404,7 +405,7 @@ UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, funct
     local status = ns.Ellesmere.Status()
     page:Header(L["ELLESMEREUI"])
     if not status.loaded then
-        page:Note(L["EllesmereUI is not loaded. Cat Litter works on its own; these options take effect when EllesmereUI is installed."])
+        page:Note(L["EllesmereUI is not loaded. Miao Litter works on its own; these options take effect when EllesmereUI is installed."])
     else
         local function yes(flag)
             return flag and L["yes"] or L["no"]
@@ -415,7 +416,7 @@ UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, funct
             page:Note(L["EllesmereUI's Cooldown Manager is running, so cooldowns may show twice. Choose which display you want."])
             page:Button(L["Cooldown display"], L["Choose again"], function()
                 ns.ShowCooldownConflict()
-            end, L["Cat Litter's rows, EllesmereUI's bars, or both."])
+            end, L["Miao Litter's rows, EllesmereUI's bars, or both."])
         end
         if status.resourceBarShown then
             page:Note(L["EllesmereUI's power bar is showing as well. Turn one of the two off to avoid a duplicate."])
@@ -475,7 +476,7 @@ UI.RegisterPage("profiles", function() return ns.L["Profiles"] end, function(pag
             ns.Print(L["Profile imported."])
             UI.SyncCurrent()
         else
-            ns.Print(L["Import failed: the text is not a Cat Litter profile."], reason or "")
+            ns.Print(L["Import failed: the text is not a Miao Litter profile."], reason or "")
         end
     end)
 end)
@@ -501,12 +502,15 @@ UI.RegisterPage("about", function() return ns.L["About"] end, function(page)
             self:HighlightText()
         end)
     end
-    Link("miao.tips", ns.LINKS.site)
-    Link(L["wowsimscn (simulator and data reference)"], ns.LINKS.sims)
-    Link("Bilibili", ns.LINKS.bilibili)
+    for _, link in ipairs(ns.Links()) do
+        Link(link.name .. "  ·  " .. link.note, link.url)
+    end
 
     page:Header(L["COMMANDS"])
     page:Note(L["/miao  open this window\n/miao unlock  ·  /miao lock  move the HUD\n/miao preview cat|bear|caster|moonkin|off\n/miao reset  reset the position\n/miao debug  toggle debug messages\n/miao status  what the addon detected"])
     page:Header(L["CREDITS"])
     page:Note(L["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."])
+    page:Header(L["LICENCE"])
+    page:Note(string.format(L["MIT License. Copyright (c) 2026 %s."], ns.AuthorName()) .. "\n\n"
+        .. L["You may use, copy, modify and share this addon, on one condition: the copyright notice and the licence text must stay in every copy or substantial part of it. It is provided as is, without warranty of any kind. Bundled third-party files keep their own licences (NOTICE.md). Please follow these terms strictly."])
 end)

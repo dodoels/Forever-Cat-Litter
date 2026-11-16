@@ -8,16 +8,25 @@ end
 
 local UI = ns.UI
 
-ns.LINKS = {
-    site = "https://miao.tips",
-    sims = "https://wowsimscn.com",
-    bilibili = "https://space.bilibili.com/919498",
-}
+-- The simulator link follows the language: wowsimscn.com for Chinese, wowsims.com/forever otherwise.
+local function Chinese()
+    local language = ns.language or "enUS"
+    return language == "zhCN" or language == "zhTW"
+end
+
+function ns.Links()
+    local L = ns.L
+    return {
+        { name = "miao.tips", note = L["One-stop feral druid guide"], url = "https://miao.tips" },
+        { name = Chinese() and "wowsimscn" or "wowsims", note = L["Combat simulator for every class"],
+            url = Chinese() and "https://wowsimscn.com" or "https://wowsims.com/forever" },
+        { name = "Bilibili", note = L["The author's page"], url = "https://space.bilibili.com/919498" },
+    }
+end
 
 -- Author name by language.
 function ns.AuthorName()
-    local language = ns.language or "enUS"
-    if language == "zhCN" or language == "zhTW" then
+    if Chinese() then
         return "@SOSO财高八抖"
     end
     return "@Elspeth"
@@ -35,7 +44,7 @@ local function Build()
 
     local title = UI.Text(panel, 22, 1)
     title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 14, -4)
-    title:SetText(L["Cat Litter"])
+    title:SetText(L["Miao Litter"])
     local subtitle = UI.Text(panel, 12, 0.6)
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
     subtitle:SetText(string.format(L["Druid HUD for WoW Forever  ·  v%s"], ns.version) .. "  ·  " .. ns.AuthorName())
@@ -45,9 +54,9 @@ local function Build()
     body:SetSpacing(4)
     body:SetWidth(560)
     body:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -18)
-    body:SetText(L["Resource bars in every form, combo points, shapeshift counter, Clearcasting alert, cat rotation hints and cooldown rows. Everything is configured in Cat Litter's own window."])
+    body:SetText(L["Resource bars in every form, combo points, shapeshift counter, Clearcasting alert, cat rotation hints and cooldown rows. Everything is configured in Miao Litter's own window."])
 
-    local open = UI.Button(panel, L["Open the full Cat Litter settings"], 260, 30, function()
+    local open = UI.Button(panel, L["Open the full Miao Litter settings"], 260, 30, function()
         if SettingsPanel and SettingsPanel.Hide and not ns.InCombat() then
             pcall(HideUIPanel, SettingsPanel)
         end
@@ -88,15 +97,17 @@ local function Build()
     footer:SetSpacing(4)
     footer:SetWidth(560)
     footer:SetPoint("TOPLEFT", open, "BOTTOMLEFT", 0, -22 - 4 * 30 - 10)
-    footer:SetText(table.concat({
+    local lines = {
         L["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug"],
         "",
-        "miao.tips  ·  " .. ns.LINKS.site,
-        "wowsimscn  ·  " .. ns.LINKS.sims,
-        "Bilibili  ·  " .. ns.LINKS.bilibili,
-        "",
-        L["Made by the author for personal use. Feedback is welcome, but nothing is promised."],
-    }, "\n"))
+    }
+    for _, link in ipairs(ns.Links()) do
+        lines[#lines + 1] = link.name .. "  ·  " .. link.note .. "  ·  " .. link.url
+    end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = L["Made by the author for personal use. Feedback is welcome, but nothing is promised."]
+    lines[#lines + 1] = L["MIT licence. Keep the copyright and licence notice in every copy; follow it strictly."]
+    footer:SetText(table.concat(lines, "\n"))
 
     panel:SetScript("OnShow", function()
         for _, entry in ipairs(toggles) do
@@ -114,7 +125,7 @@ ns.On("PLAYER_LOGIN", function()
     end
     local ok, err = pcall(function()
         local panel = Build()
-        local category = Settings.RegisterCanvasLayoutCategory(panel, ns.L["Cat Litter"])
+        local category = Settings.RegisterCanvasLayoutCategory(panel, ns.L["Miao Litter"])
         Settings.RegisterAddOnCategory(category)
         ns.settingsCategory = category
     end)

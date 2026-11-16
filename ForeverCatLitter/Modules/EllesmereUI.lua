@@ -4,7 +4,7 @@
 -- no `_`-prefixed field is read.
 --
 --   accent  the options window and the mover take EllesmereUI's accent colour
---   plugin  a "Cat Litter" section in EllesmereUI's options with the main switches
+--   plugin  a "Miao Litter" section in EllesmereUI's options with the main switches
 --   unlock  the HUD is a movable element in EllesmereUI's unlock mode
 --   CDM     if EllesmereUI's Cooldown Manager is loaded it owns Blizzard's viewers; NativeCDM.lua
 --           then leaves them alone (see Native.EllesmereOwnsViewers)
@@ -69,8 +69,8 @@ local function RegisterUnlock()
     local L = ns.L
     local ok, element = pcall(eui.MakeUnlockElement, {
         key = "ForeverCatLitter_HUD",
-        label = L["Cat Litter HUD"],
-        group = "Cat Litter",
+        label = L["Miao Litter HUD"],
+        group = "Miao Litter",
         order = 1,
         noResize = true,
         getFrame = function()
@@ -118,11 +118,11 @@ local function RegisterPlugin()
         return y - height
     end
     local ok, registered = pcall(eui.RegisterPlugin, "ForeverCatLitter", {
-        label = "Cat Litter",
+        label = "Miao Litter",
         modules = {
             {
                 key = "General",
-                title = L["Cat Litter"],
+                title = L["Miao Litter"],
                 description = L["Druid HUD: resource bars, combo points, shapeshift counter, cooldowns and cat rotation hints."],
                 pages = { L["General"] },
                 buildPage = function(_, parent, yOffset)
@@ -144,7 +144,7 @@ local function RegisterPlugin()
                     y = Toggle(W, parent, y, L["Cooldowns below the bars"], function() return db.cdBottom.enabled end, function(v) db.cdBottom.enabled = v end)
                     _, height = W:SectionHeader(parent, L["MORE"], y)
                     y = y - height
-                    _, height = W:WideButton(parent, L["Open the full Cat Litter settings"], y, function()
+                    _, height = W:WideButton(parent, L["Open the full Miao Litter settings"], y, function()
                         if not prebuild and ns.OpenOptions then
                             if type(eui.Hide) == "function" then
                                 pcall(eui.Hide, eui)

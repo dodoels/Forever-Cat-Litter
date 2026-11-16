@@ -123,6 +123,7 @@ ns.DEFAULTS = {
         size = 0, -- 0 = as tall as the bars
         gap = 2,
         showShift = true,
+        showOthers = true, -- small cells for the other forms you know
         showPower = true,
         target = "auto", -- auto | cat | bear | moonkin | travel
         icon = true, -- draw the spell icon behind the number

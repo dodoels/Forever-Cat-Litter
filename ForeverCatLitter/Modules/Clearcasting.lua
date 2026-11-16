@@ -255,11 +255,13 @@ function Omen:Place(top, bottom)
     glowHolder:SetPoint("BOTTOMRIGHT", ns.hud, "CENTER", half, bottom)
     -- The arcs stand outside the shift badges, centred on the bar group, about three bars tall.
     local extent = math.max(12, top - bottom)
-    local badges = ns.db.shift.enabled and (extent + ns.db.shift.gap * 2) or 0
+    -- Outside whatever the shapeshift counter put there (ShiftCounter:Place ran just before).
+    local counter = ns.modules.ShiftCounter
+    local reach = math.max(half, -(counter.leftEdge or -half), counter.rightEdge or half)
     local g = sideGeometry
     g.height = math.max(56, extent * 2.6) * (ns.db.omen.sideScale or 1)
     g.width = g.height * 0.5
-    g.x = half + badges + g.width * 0.55
+    g.x = reach + g.width * 0.5
     g.y = (top + bottom) / 2
     sideLeft:ClearAllPoints()
     sideRight:ClearAllPoints()

@@ -18,6 +18,9 @@ After the first in-game session.
   game's settings.
 - Settings page in the game's AddOns options. The command is now `/miao`.
 - Author, links and a "personal use" note in the About page.
+- The English name is now Miao Litter (猫砂 in Chinese).
+- Shapeshift counter: small cells beside the main count, one for each other form you know.
+- The author's name in the settings header; link descriptions; the licence in the About page.
 
 ## 0.1.0 (unreleased)
 
@@ -32,5 +35,5 @@ First version. Not yet verified in the game client.
 - Six themes, five layouts, profiles with text import and export.
 - Options window, English and Simplified Chinese.
 - EllesmereUI: accent colour, options page, unlock mode, and a prompt when its Cooldown Manager
-  and Cat Litter's cooldown rows are both on.
+  and Miao Litter's cooldown rows are both on.
 - Druid only: on other classes the addon does nothing at all.

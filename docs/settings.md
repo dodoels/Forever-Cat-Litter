@@ -14,7 +14,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `mana` | `enabled`, `text`, `showIn.cat`, `showIn.bear` |
 | `energy` | `enabled`, `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `emptyAlpha` |
-| `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
+| `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
 | `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor` |
 | `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `offForm` (show / dim / hide), `list`, `extra`, `hidden` |

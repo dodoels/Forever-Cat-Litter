@@ -122,6 +122,12 @@ local function section_1()
     check(bars.primary.bar:GetValue() == 5000, "caster: main bar shows mana")
     check(not bars.mana:IsShown() and bars.energy:IsShown(), "caster: second row holds background energy")
     check(shownDigit(shift.shiftBadge) == 7, "caster: 5000 mana / 700 = 7 shifts")
+    -- Small cells: the other forms this druid knows (Bear and Travel; no Moonkin Form).
+    check(shift.shiftBadge.spell == 768, "caster: the big badge counts Cat Form")
+    check(shift.otherBadges[1].spell == 9634 and shift.otherBadges[2].spell == 783 and not shift.otherBadges[3]:IsShown(),
+        "caster: small cells for Dire Bear and Travel Form")
+    check(shownDigit(shift.otherBadges[1]) == 7 and shift.otherBadges[1]:GetWidth() < shift.shiftBadge:GetWidth(),
+        "caster: a small cell shows its own count and is smaller")
 end
 section_1()
 
@@ -130,7 +136,8 @@ local function section_2()
     function geometry()
         return table.concat({
             anchor(bars.primary), anchor(bars.secondary), anchor(combo.frame),
-            anchor(shift.shiftBadge), tostring(ns.modules.Layout.barTop), tostring(ns.modules.Layout.barBottom),
+            anchor(shift.shiftBadge), anchor(shift.otherBadges[1]), anchor(shift.otherBadges[2]),
+            tostring(ns.modules.Layout.barTop), tostring(ns.modules.Layout.barBottom),
         }, " / ")
     end
     casterGeometry = geometry()
@@ -152,6 +159,8 @@ local function section_2()
     check(bars.mana:GetHeight() + bars.energy:GetHeight() == ns.db.secondary.height, "bear: the two halves fill the row exactly")
     check(bars.energy.bar:GetValue() == 100, "bear: background energy value")
     check(not shift.powerBadge:IsShown(), "bear: no Shifting Power badge")
+    check(shift.shiftBadge.spell == 9634 and shift.otherBadges[1].spell == 768 and shift.otherBadges[2].spell == 783,
+        "bear: the big badge counts Dire Bear, the small cells Cat and Travel")
     check(geometry() == casterGeometry, "layout: cat -> bear moves nothing in the bar group")
     setForm(31)
     check(ns.Forms.kind == "moonkin" and geometry() == casterGeometry, "layout: moonkin keeps the same geometry")
@@ -168,6 +177,7 @@ local function section_3()
     setPower(MANA, 2200, "MANA")
     check(issecretvalue(bars.mana.bar:GetValue()), "combat: mana reaches the bar as a secret")
     check(shownDigit(shift.shiftBadge) == 3, "combat: 2200 mana -> 3 shifts (curves)")
+    check(shownDigit(shift.otherBadges[1]) == 3 and shownDigit(shift.otherBadges[2]) == 3, "combat: small cells count through curves too")
     setPower(MANA, 699, "MANA")
     check(shownDigit(shift.shiftBadge) == 0, "combat: 699 mana -> 0 shifts")
     setPower(MANA, 700, "MANA")
@@ -343,12 +353,16 @@ section_10()
 local function section_11()
     -- Languages.
     ns.SetLanguage("zhCN")
-    check(ns.L["General"] == "常规" and ns.L["Cat Litter"] == "猫砂", "zhCN strings load, addon is named 猫砂")
+    check(ns.L["General"] == "常规" and ns.L["Miao Litter"] == "猫砂", "zhCN strings load, addon is named 猫砂")
     check(ns.AuthorName() == "@SOSO财高八抖", "Chinese author name")
     ns.SetLanguage("zhTW")
     check(ns.L["General"] == "一般" and ns.L["Scale"] == "缩放", "zhTW falls back to zhCN")
     ns.SetLanguage("enUS")
     check(ns.L["General"] == "General" and ns.AuthorName() == "@Elspeth", "English is the key; English author name")
+    check(ns.Links()[2].url == "https://wowsims.com/forever", "English simulator link")
+    ns.SetLanguage("zhCN")
+    check(ns.Links()[2].url == "https://wowsimscn.com" and ns.Links()[1].note == "野德一站式攻略站", "Chinese simulator link and site note")
+    ns.SetLanguage("enUS")
 end
 section_11()
 

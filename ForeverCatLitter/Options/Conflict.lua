@@ -1,4 +1,4 @@
--- Cooldown conflict prompt. EllesmereUI's Cooldown Manager and Cat Litter's cooldown rows both
+-- Cooldown conflict prompt. EllesmereUI's Cooldown Manager and Miao Litter's cooldown rows both
 -- display the game's tracked cooldowns, so with both on the player sees them twice. On login this
 -- asks once per profile what to do (db.ellesmere.cdmChoice):
 --   ours    turn EllesmereUI's Cooldown Manager off (disable its addon, reload) and use our rows
@@ -44,9 +44,9 @@ local function Choose(choice)
     elseif choice == "theirs" then
         ns.db.cdTop.enabled, ns.db.cdBottom.enabled = false, false
         ns.RefreshAll()
-        ns.Print(L["Cat Litter's cooldown rows are hidden. Use EllesmereUI's unlock mode to place its bars."])
+        ns.Print(L["Miao Litter's cooldown rows are hidden. Use EllesmereUI's unlock mode to place its bars."])
     else
-        ns.Print(L["Keeping both. Move Cat Litter with /miao unlock and EllesmereUI's bars with its unlock mode."])
+        ns.Print(L["Keeping both. Move Miao Litter with /miao unlock and EllesmereUI's bars with its unlock mode."])
     end
     if UI.SyncCurrent then
         UI.SyncCurrent()
@@ -84,11 +84,11 @@ local function Build()
     body:SetSpacing(3)
     body:SetPoint("TOPLEFT", dialog, "TOPLEFT", 18, -60)
     body:SetWidth(484)
-    body:SetText(L["EllesmereUI's Cooldown Manager and Cat Litter's cooldown rows both show your tracked cooldowns. Pick how you want them:"])
+    body:SetText(L["EllesmereUI's Cooldown Manager and Miao Litter's cooldown rows both show your tracked cooldowns. Pick how you want them:"])
 
     local options = {
-        { "ours", L["Use Cat Litter's rows"], L["Turns EllesmereUI's Cooldown Manager off and reloads the interface."] },
-        { "theirs", L["Use EllesmereUI's bars"], L["Hides Cat Litter's cooldown rows. Place EllesmereUI's bars with its unlock mode."] },
+        { "ours", L["Use Miao Litter's rows"], L["Turns EllesmereUI's Cooldown Manager off and reloads the interface."] },
+        { "theirs", L["Use EllesmereUI's bars"], L["Hides Miao Litter's cooldown rows. Place EllesmereUI's bars with its unlock mode."] },
         { "both", L["Keep both"], L["Nothing changes. Arrange the two yourself."] },
     }
     for index, option in ipairs(options) do

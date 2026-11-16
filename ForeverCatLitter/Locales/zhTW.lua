@@ -6,7 +6,7 @@ if not ns.isDruid then
 end
 
 ns.RegisterLocale("zhTW", {
-    ["Cat Litter"] = "貓砂",
+    ["Miao Litter"] = "貓砂",
     ["General"] = "一般",
     ["Appearance"] = "外觀",
     ["Resource Bars"] = "資源條",

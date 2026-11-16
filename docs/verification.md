@@ -37,7 +37,7 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] **Clearcasting art.** Blue arcs bounce left and right of the bars on a proc, in Cat, Bear and
       caster form; they end when the free cast is used.
 - [ ] **Combo points.** Five points across the full width; the Kitten theme's paws are large.
-- [ ] **Game settings page.** Esc → Options → AddOns shows Cat Litter; its button opens the window.
+- [ ] **Game settings page.** Esc → Options → AddOns shows Miao Litter; its button opens the window.
 - [ ] **Old profile.** The 0.1.0 profile came through the upgrade without errors.
 
 ## Open: assumptions still unverified
@@ -58,7 +58,7 @@ hints sat in their own row; paw combo points were tiny and bunched.
 
 ## With EllesmereUI
 
-- [ ] Its options show a "Cat Litter" section; the toggles work; the button opens our window.
+- [ ] Its options show a "Miao Litter" section; the toggles work; the button opens our window.
 - [ ] Its unlock mode can move the HUD.
 - [ ] The cooldown prompt appears with its Cooldown Manager on; each button does what it says.
 

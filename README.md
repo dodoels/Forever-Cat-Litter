@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/logo.png" width="128" alt="Cat Litter" />
+<img src="docs/logo.png" width="128" alt="Miao Litter" />
 
-# 🐾 Cat Litter
+# 🐾 Miao Litter
 
 **Everything a druid needs to see, in one tidy box.**
 
@@ -47,8 +47,10 @@ Five points spread across the bar, following your target the way Forever counts 
 soft squares, circles, diamonds… or big **paw prints** 🐾.
 
 ### 🔄 Shapeshift counter
-*"Can I shift again?"* Answered before you ask. One badge counts how many more shapeshifts your
-mana pays for; another counts Shifting Power casts in Cat Form. Both stay live **in combat**.
+*"Can I shift again?"* Answered before you ask. A badge counts how many more shapeshifts your
+mana pays for, with smaller cells beside it for each other form you know, so you can plan a
+cat → bear → cat dance at a glance. Another badge counts Shifting Power casts in Cat Form. All of
+it stays live **in combat**.
 
 ### ✨ Clearcasting alert
 Omen of Clarity procs and you'll know: two bright blue arcs bounce on either side of your bars,
@@ -67,7 +69,7 @@ on the cooldown icon it's about**, plus marks on your energy bar:
 | 💠 **Shifting Power** | a gold border | it's ready, affordable, and energy is at or below its ceiling |
 | ⚡ **Energy bar** | tick marks | Bite's energy at 4 and at 5 points, and Shifting Power's ceiling |
 
-The numbers come from the wowsims feral rotation. Cat Litter works out whether you play
+The numbers come from the wowsims feral rotation. Miao Litter works out whether you play
 **Cat / Shred** or **Hybrid / Claw** from your talents (Shredding Attacks makes Shred cheaper) and
 uses the matching set; you can also pick one or type your own. Every hint has its own switch.
 
@@ -78,7 +80,7 @@ the centre, and it only shows what your current form can actually cast (no Prima
 no Starfire either). Prefer your own list? Add spell IDs and trinket slots.
 
 > 💡 Switch the game's own Cooldown Manager *display* off in the game settings so you don't see
-> everything twice. Cat Litter still reads your list.
+> everything twice. Miao Litter still reads your list.
 
 ### 🎨 Make it yours
 - **6 themes** — Feral, Ellesmere, Blizzard, Midnight, Kitten, Mono
@@ -97,7 +99,7 @@ its own too.
 
 1. Copy the `ForeverCatLitter` folder into `World of Warcraft/_forever_/Interface/AddOns/`
 2. `/reload`
-3. `/miao` to open the settings (or Esc → Options → AddOns → Cat Litter)
+3. `/miao` to open the settings (or Esc → Options → AddOns → Miao Litter)
 
 From a checkout on Windows, one line does the copy:
 
@@ -121,7 +123,7 @@ Druids only: on any other class the addon does nothing at all.
 ## 🧠 How it survives combat
 
 Forever uses the modern addon API, where power, cooldown timings and auras are **secret** in
-combat: an addon may *show* them but may not *read* them. Cat Litter is built around that rule
+combat: an addon may *show* them but may not *read* them. Miao Litter is built around that rule
 from the ground up:
 
 - 📊 Bars are handed the raw values and draw themselves
@@ -148,9 +150,10 @@ Start with [`docs/spec.md`](docs/spec.md),
 
 Made by **@Elspeth** (**@SOSO财高八抖**).
 
-- 🐾 [miao.tips](https://miao.tips)
-- 🧮 [wowsimscn.com](https://wowsimscn.com) — the simulator and the data this addon's numbers come from
-- 📺 [Bilibili](https://space.bilibili.com/919498)
+- 🐾 [miao.tips](https://miao.tips) — one-stop feral druid guide
+- 🧮 [wowsims.com/forever](https://wowsims.com/forever) — combat simulator for every class
+  (Chinese edition: [wowsimscn.com](https://wowsimscn.com))
+- 📺 [Bilibili](https://space.bilibili.com/919498) — the author's page
 
 This addon is made for the author's own play. Feedback is welcome, but nothing is promised.
 
@@ -164,6 +167,13 @@ This addon is made for the author's own play. Feedback is welcome, but nothing i
 - 🖼️ Some textures and fonts come from ForeverAuras
 - 🐱 And Kuron, always
 
-Cat Litter's own code and art are under the **MIT licence** (see [`LICENSE`](LICENSE)): use it,
-fork it, learn from it. A few bundled third-party files keep their own licences;
-[`NOTICE.md`](NOTICE.md) lists each one.
+## 📜 Licence
+
+**MIT License** — Copyright (c) 2026 Elspeth (@SOSO财高八抖) and the Miao Litter contributors.
+The full text is in [`LICENSE`](LICENSE).
+
+You may use, copy, modify and share Miao Litter. **One condition, and please follow it strictly:
+the copyright notice and the licence text must stay in every copy or substantial part of it.**
+The addon is provided as is, without warranty of any kind.
+
+A few bundled third-party files keep their own licences; [`NOTICE.md`](NOTICE.md) lists each one.

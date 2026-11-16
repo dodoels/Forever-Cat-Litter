@@ -1,6 +1,6 @@
 # Third-party material
 
-Cat Litter's own code, documentation and generated textures are under the MIT licence
+Miao Litter's own code, documentation and generated textures are under the MIT licence
 (`LICENSE`). The files below are other people's work and keep their own licences.
 
 ## From ForeverAuras (github.com/neroxrw/foreverauras)

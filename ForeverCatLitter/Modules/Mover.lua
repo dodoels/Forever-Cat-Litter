@@ -27,10 +27,11 @@ local function Fit()
     local hud, layout = ns.hud, ns.modules.Layout
     local top, bottom = layout.top or 20, layout.bottom or -20
     local pad = 6
-    local badge = ns.db.shift.enabled and (math.max(12, (layout.barTop or 9) - (layout.barBottom or -9)) * 2 + 8) or 0
+    local counter = ns.modules.ShiftCounter
+    local half = ns.db.hud.width / 2
     handle:ClearAllPoints()
-    handle:SetPoint("TOPLEFT", hud, "CENTER", -ns.db.hud.width / 2 - pad - badge, top + pad)
-    handle:SetPoint("BOTTOMRIGHT", hud, "CENTER", ns.db.hud.width / 2 + pad + badge, bottom - pad)
+    handle:SetPoint("TOPLEFT", hud, "CENTER", math.min(-half, counter.leftEdge or -half) - pad, top + pad)
+    handle:SetPoint("BOTTOMRIGHT", hud, "CENTER", math.max(half, counter.rightEdge or half) + pad, bottom - pad)
     handle:SetScale(hud:GetScale())
     coords:SetText(string.format("x %d   y %d", ns.Round(ns.db.hud.x), ns.Round(ns.db.hud.y)))
 end

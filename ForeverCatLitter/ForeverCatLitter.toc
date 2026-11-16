@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: Cat Litter
+## Title: Miao Litter
 ## Title-zhCN: 猫砂
 ## Title-zhTW: 貓砂
 ## Notes: Druid HUD for WoW Forever: resource bars in every form, combo points, shapeshift counter, Clearcasting alert and a Cooldown Manager replacement.

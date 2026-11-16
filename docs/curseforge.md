@@ -1,5 +1,12 @@
 # Publishing on CurseForge
 
+Project: **Miao Litter 猫砂**, ID 1810878, <https://www.curseforge.com/wow/addons> (created
+2026-11-17 by elspethbado). The ID is in the `.toc` as `## X-Curse-Project-ID`.
+
+The description editor is rich text and does not render Markdown. Open
+`docs/curseforge-description.html` in a browser, copy the formatted part and paste it into the
+editor (the Markdown versions below are kept for other sites).
+
 ## Steps
 
 1. **Get the zip.** Either from GitHub (every green CI run keeps it as an artifact; every version

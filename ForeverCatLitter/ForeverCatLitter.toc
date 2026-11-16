@@ -8,6 +8,7 @@
 ## Author: Elspeth (@SOSO财高八抖)
 ## X-Website: https://miao.tips
 ## X-License: GPL-2.0-only
+## X-Curse-Project-ID: 1810878
 ## Version: 1.0.0
 ## SavedVariables: ForeverCatLitterDB
 ## OptionalDeps: EllesmereUI, LibSharedMedia-3.0

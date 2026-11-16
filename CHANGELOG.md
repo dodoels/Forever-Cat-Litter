@@ -9,7 +9,7 @@
   Enrage, Lacerate / Faerie Fire / Demoralizing Roar timers, Barkskin and Frenzied Regeneration at
   low health, marks on the rage bar; Moonfire / Insect Swarm timers, Starfire during Eclipse,
   Innervate at low mana.
-- A red X on Rip, Rake and Lacerate when your target is an elemental (bleeds don't work on it).
+- A red X on Rip, Rake and Lacerate when your target is an elemental, undead or mechanical (bleeds don't work on them; each type has its own switch).
 - Cooldown icons can be round or rounded, with shaded edges or gloss, and their own border.
 - Outside Cat Form the combo point row is filled by a dark bar instead of an empty gap (or empty,
   dimmed points, or nothing: your choice on the Combo Points page).

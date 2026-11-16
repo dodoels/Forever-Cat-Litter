@@ -26,7 +26,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav / .mp3, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
 | 18 | Bear and moonkin hints from the wowsims APLs, the same way as the cat ones (borders on icons, marks on the bar) | `Hints.lua` (aura timers), `HintsForms.lua` | built |
 | 19 | Nicer cooldown icons: border, texture, and a round option | `Cooldowns.lua` (`StyleIcon`), `icons.*` | built |
-| 20 | An X on Rip, Rake and Lacerate when the target is an elemental (no bleeds) | `Hints.lua` | built |
+| 20 | An X on Rip, Rake and Lacerate when the target is an elemental, undead or mechanical (no bleeds; one switch per type, on by default) | `Hints.lua` | built |
 
 ## Layout: nothing moves on a shapeshift
 
@@ -98,9 +98,10 @@ Limits set by the API: a debuff's time and power cannot be combined into one con
 and Pool ignore Rip's time left (read the Rip icon next to them). The full wowsims APL adapts to
 more talents, gear and fight length than these two sets.
 
-**No bleeds.** When the target's creature type is Elemental (`UnitCreatureType`, type ID 4, or its
+**No bleeds.** When the target's creature type is Elemental, Undead or Mechanical (`UnitCreatureType`, type IDs 4 / 6 / 9, or the
 localised name), a red X covers the Rip, Rake and Lacerate icons (`hints.showImmune`). wowsims only has a
-manual "bleed immune" target option; the elemental rule is the owner's.
+manual "bleed immune" target option; these types are the owner's rule. Each type has its own
+switch (`hints.immuneElemental` / `immuneUndead` / `immuneMechanical`, all on by default).
 
 ## Rotation hints (Bear and Moonkin Form)
 

@@ -73,7 +73,7 @@ The numbers come from the wowsims feral rotation. Miao Litter works out whether 
 **Cat / Shred** or **Hybrid / Claw** from your talents (Shredding Attacks makes Shred cheaper) and
 uses the matching set; you can also pick one or type your own. Every hint has its own switch.
 
-Target an elemental and a red ❌ covers Rip, Rake and Lacerate: bleeds don't work on it.
+Target an elemental, an undead or a mechanical and a red ❌ covers Rip, Rake and Lacerate: bleeds don't work on them (each type can be switched off).
 
 ### 🐻🌙 Bear and Moonkin hints
 The same idea in the other forms, from the wowsims bear and balance rotations: a gold border on

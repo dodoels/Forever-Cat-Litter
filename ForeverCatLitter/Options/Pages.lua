@@ -234,7 +234,10 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
     page:Toggle(L["Marks on the energy bar"], "hints.ticks", L["Bite's energy for 4 and for 5 combo points (each appears once you have that many points) and Shifting Power's ceiling."])
-    page:Toggle(L["X on bleeds (Rip, Rake, Lacerate) when the target takes none"], "hints.showImmune", L["Elementals are immune to bleeds."])
+    page:Toggle(L["X on bleeds (Rip, Rake, Lacerate) when the target takes none"], "hints.showImmune", L["Elementals, undead and mechanicals are immune to bleeds."])
+    page:Toggle(L["  counts: Elemental"], "hints.immuneElemental")
+    page:Toggle(L["  counts: Undead"], "hints.immuneUndead")
+    page:Toggle(L["  counts: Mechanical"], "hints.immuneMechanical")
 
     page:Header(L["BEAR ROTATION HINTS"])
     page:Note(L["From the wowsims Forever bear rotation. Track the abilities in the game's Cooldown Manager for their borders to show."])

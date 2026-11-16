@@ -171,7 +171,10 @@ ns.DEFAULTS = {
         glowColor = { 1, 0.82, 0.25, 1 },
         warnColor = { 1, 0.2, 0.15, 1 },
         poolColor = { 0.35, 0.7, 1, 1 },
-        showImmune = true, -- an X on Rip and Rake when the target is an elemental (takes no bleeds)
+        showImmune = true, -- an X on the bleeds (Rip, Rake, Lacerate) when the target takes none
+        immuneElemental = true, -- which creature types count as taking no bleeds
+        immuneUndead = true,
+        immuneMechanical = true,
         immuneColor = { 1, 0.22, 0.18, 1 },
         -- Bear Form, from the wowsims Forever bear rotation (docs/game-data.md).
         bear = {

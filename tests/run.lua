@@ -566,6 +566,16 @@ local function section_bear_moonkin()
     state.creatureType = { "Elemental" } -- no type ID: compared by name
     Mock.Fire("PLAYER_TARGET_CHANGED")
     check(hints.immune.rip:IsShown(), "cat: elemental recognised by its name")
+    state.creatureType = { "Undead", 6 }
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(hints.immune.rip:IsShown(), "cat: undead target: X")
+    state.creatureType = { "机械" }
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(hints.immune.rake:IsShown(), "cat: mechanical (Chinese name, no ID): X")
+    ns.db.hints.immuneMechanical = false
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(not hints.immune.rake:IsShown(), "cat: mechanical switched off: no X")
+    ns.db.hints.immuneMechanical = true
     state.creatureType = { "Beast", 1 }
     Mock.Fire("PLAYER_TARGET_CHANGED")
     check(not hints.immune.rip:IsShown() and not hints.immune.rake:IsShown(), "cat: beast target: no X")

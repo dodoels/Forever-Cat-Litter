@@ -457,7 +457,7 @@ ns.RegisterLocale("zhCN", {
     ["Icon border colour"] = "图标边框颜色",
     ["Cooldown swipe darkness"] = "冷却遮罩深浅",
     ["X on bleeds (Rip, Rake, Lacerate) when the target takes none"] = "目标不吃流血时在撕扯、斜掠、割伤上打 X",
-    ["Elementals are immune to bleeds."] = "元素生物免疫流血效果。",
+    ["Elementals, undead and mechanicals are immune to bleeds."] = "元素生物、亡灵和机械免疫流血效果。",
     ["BEAR ROTATION HINTS"] = "熊形态提示",
     ["From the wowsims Forever bear rotation. Track the abilities in the game's Cooldown Manager for their borders to show."] = "来自 wowsims Forever 熊坦循环。技能要在游戏冷却管理器里追踪，边框才会出现。",
     ["Enable hints (Bear Form)"] = "启用提示（熊形态）",
@@ -488,4 +488,7 @@ ns.RegisterLocale("zhCN", {
     ["Innervate's mana threshold."] = "激活的法力门槛。",
     ["Aura timers (Rip, Rake, Lacerate, Moonfire and the others) are built once per session: after changing a warning time, the icon size or the icon shape, reload the interface."] = "光环计时（撕扯、斜掠、割伤、月火术等）每次登录只建一次：改了提醒时间、图标大小或图标形状后，请重载界面。",
     ["Colour of the X (no bleeds)"] = "X 的颜色（不吃流血）",
+    ["  counts: Elemental"] = "  算在内：元素生物",
+    ["  counts: Undead"] = "  算在内：亡灵",
+    ["  counts: Mechanical"] = "  算在内：机械",
 })

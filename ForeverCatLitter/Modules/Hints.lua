@@ -14,7 +14,7 @@
 --   ticks  marks on the energy bar at the Bite requirement for 4 and 5 points (each appears once
 --          you have that many points) and at Shifting Power's ceiling
 --   immune a red X over the bleeds (Rip, Rake; Lacerate in Bear Form) when the target is an
---          elemental
+--          elemental, undead or mechanical
 --
 -- Aura timers (AuraContainer, one per aura, on its icon): Rip, Rake (cat); Lacerate, Faerie Fire,
 -- Demoralizing Roar (bear); Moonfire, Insect Swarm (moonkin): time left and a red border near the
@@ -52,7 +52,13 @@ local MOONFIRE_RANKS = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9
 local INSECT_SWARM_RANKS = { 5570, 24974, 24975, 24976, 24977 }
 local ECLIPSE_BUFF = 408255 -- charges from Wrath, each spent by a Starfire
 local STARFIRE = 2912
-local ELEMENTAL = 4 -- creature type ID
+-- Creature types that take no bleeds (the owner's rule), each with its own switch: type ID ->
+-- setting, and names (English and Chinese, as a fallback to the client's localised names).
+local NO_BLEED_TYPES = { [4] = "immuneElemental", [6] = "immuneUndead", [9] = "immuneMechanical" }
+local NO_BLEED_NAMES = {
+    Elemental = 4, Undead = 6, Mechanical = 9,
+    ["元素生物"] = 4, ["亡灵"] = 6, ["机械"] = 9,
+}
 local SHRED_BASE_COST = 60 -- without Shredding Attacks
 
 ns.HINT_PRESETS = {
@@ -185,7 +191,7 @@ local function FormOn(kind)
 end
 Hints.FormOn = FormOn
 
--- Elementals take no bleeds. The creature type is unit identity, not combat state; anything
+-- Elementals, undead and mechanicals take no bleeds. The creature type is unit identity, not combat state; anything
 -- secret is read as "not immune" so the X never shows by mistake.
 function Hints.TargetTakesNoBleeds()
     if not (UnitExists and UnitExists("target")) or not UnitCreatureType then
@@ -195,17 +201,19 @@ function Hints.TargetTakesNoBleeds()
     if not ok or ns.IsSecret(name) or ns.IsSecret(typeID) then
         return false
     end
-    if type(typeID) == "number" then
-        return typeID == ELEMENTAL
+    if type(typeID) ~= "number" and type(name) == "string" then
+        typeID = NO_BLEED_NAMES[name]
+        if not typeID and C_CreatureInfo and C_CreatureInfo.GetCreatureTypeInfo then
+            for id in pairs(NO_BLEED_TYPES) do
+                local info = C_CreatureInfo.GetCreatureTypeInfo(id)
+                if type(info) == "table" and info.name == name then
+                    typeID = id
+                end
+            end
+        end
     end
-    if type(name) ~= "string" then
-        return false
-    end
-    local info = C_CreatureInfo and C_CreatureInfo.GetCreatureTypeInfo and C_CreatureInfo.GetCreatureTypeInfo(ELEMENTAL)
-    if type(info) == "table" and type(info.name) == "string" then
-        return name == info.name
-    end
-    return name == "Elemental" or name == "元素生物"
+    local key = type(typeID) == "number" and NO_BLEED_TYPES[typeID]
+    return key and ns.db.hints[key] and true or false
 end
 
 -- The X over the bleeds (Rip and Rake as a cat, Lacerate as a bear): covers the icon, no margin.

@@ -61,7 +61,7 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Rage bar marks (Maul, Primal Bite) and the mana bar mark (Innervate) sit where expected.
 - [ ] Icon shape Rounded and Circle: icon, border, cooldown swipe all take the shape; overlays
       look right; hint borders follow after `/reload`.
-- [ ] Target an elemental: red X on Rip and Rake (cat) and Lacerate (bear); a beast: no X. Works in Chinese too.
+- [ ] Target an elemental, an undead, a mechanical: red X on Rip and Rake (cat) and Lacerate (bear); a beast: no X; unticking a type removes its X. Works in Chinese too.
 
 ## Open: assumptions still unverified
 

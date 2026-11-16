@@ -140,7 +140,7 @@ long as the buff is there: assumed to work like the debuff case, not yet seen in
 | Fact | Confidence |
 |---|---|
 | `UnitHealthPercent("player", false, curve)` evaluates a curve against health, like `UnitPowerPercent` | used by EllesmereUI's nameplates with `CurveConstants.ScaleTo100`; with a step curve: assumed |
-| `UnitCreatureType("target")` is plain (unit identity), second return the creature type ID (Elemental = 4) | assumed; a secret or missing value is read as "not immune" |
+| `UnitCreatureType("target")` is plain (unit identity), second return the creature type ID (Elemental 4, Undead 6, Mechanical 9) | assumed; a secret or missing value is read as "not immune" |
 | `CreateMaskTexture` / `AddMaskTexture` on our own icon textures; `Cooldown:SetSwipeTexture(mask)`, `SetUseCircularEdge` | long-standing API; not yet seen on Forever |
 
 ## Cast events and sound files

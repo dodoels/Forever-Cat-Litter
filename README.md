@@ -8,6 +8,9 @@
 
 A Druid HUD for **WoW Forever** · interface 16001 · English & 简体中文
 
+[![CurseForge](https://img.shields.io/badge/CurseForge-Miao%20Litter-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/miao-litter)
+[![NewBeeBox](https://img.shields.io/badge/NewBeeBox-%E7%8C%AB%E7%A0%82-3B82F6?style=for-the-badge)](https://www.wclbox.com/games/1/PluginItem/37253?version=9)
+
 [中文说明 🇨🇳](README.zh-CN.md) · [What's inside](#-whats-in-the-box) · [Install](#-install) · [Commands](#%EF%B8%8F-commands)
 
 </div>
@@ -114,6 +117,10 @@ off the game's cooldown bars when EllesmereUI's Cooldown Manager owns them. Work
 its own too.
 
 ## 📥 Install
+
+The easy way: install it from [CurseForge](https://www.curseforge.com/wow/addons/miao-litter) or [NewBeeBox (新手盒子)](https://www.wclbox.com/games/1/PluginItem/37253?version=9), which also keep it updated.
+
+By hand:
 
 1. Copy the `ForeverCatLitter` folder into `World of Warcraft/_forever_/Interface/AddOns/`
 2. `/reload`

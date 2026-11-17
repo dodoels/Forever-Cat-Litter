@@ -8,6 +8,9 @@
 
 **无限服（WoW Forever）** 德鲁伊专用监控 · 接口 16001 · 简体中文 & English
 
+[![CurseForge](https://img.shields.io/badge/CurseForge-Miao%20Litter-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/miao-litter)
+[![新手盒子](https://img.shields.io/badge/%E6%96%B0%E6%89%8B%E7%9B%92%E5%AD%90-%E7%8C%AB%E7%A0%82-3B82F6?style=for-the-badge)](https://www.wclbox.com/games/1/PluginItem/37253?version=9)
+
 [English 🇬🇧](README.md) · [盆里有什么](#-盆里有什么) · [安装](#-安装) · [命令](#%EF%B8%8F-命令)
 
 </div>
@@ -97,6 +100,10 @@
 当它的冷却管理器接管了游戏冷却栏时，猫砂不会去碰那些栏。不装 EllesmereUI 也完全能用。
 
 ## 📥 安装
+
+最省事：在 [新手盒子](https://www.wclbox.com/games/1/PluginItem/37253?version=9) 或 [CurseForge](https://www.curseforge.com/wow/addons/miao-litter) 安装，之后也会自动更新。
+
+手动安装：
 
 1. 把 `ForeverCatLitter` 文件夹复制到 `World of Warcraft/_forever_/Interface/AddOns/`
 2. `/reload`

@@ -119,6 +119,24 @@ jobs:
           git tag "${{ steps.version.outputs.tag }}"
           cat .pkgmeta
 
+      # With a token: check it works and that CurseForge lists this client version, so a dry run
+      # ("Run workflow") tells whether a real upload would go through.
+      - name: Check the CurseForge token and game version
+        if: env.CF_API_KEY != ''
+        run: |
+          client=$(python -c "import re; i = int(re.search(r'^## Interface: (\d+)', open('ForeverCatLitter/ForeverCatLitter.toc', encoding='utf-8').read(), re.M).group(1)); print('%d.%d.%d' % (i // 10000, i // 100 % 100, i % 100))")
+          echo "client version from the .toc: $client"
+          curl -fsS -H "X-Api-Token: $CF_API_KEY" https://wow.curseforge.com/api/game/versions -o "$RUNNER_TEMP/versions.json"             || { echo "::error::CurseForge refused the token (CF_API_KEY)"; exit 1; }
+          python - "$client" "$RUNNER_TEMP/versions.json" <<'PY'
+          import json, sys
+          client, path = sys.argv[1], sys.argv[2]
+          versions = json.load(open(path))
+          hits = [v for v in versions if v.get("name") == client]
+          print("token OK; CurseForge game versions named %s: %s" % (client, [(v["id"], v.get("gameVersionTypeID")) for v in hits]))
+          if not hits:
+              print("::warning::CurseForge has no game version named %s yet; the packager may not tag the file" % client)
+          PY
+
       - name: Upload to CurseForge
         run: |
           cd "$RUNNER_TEMP/flat"

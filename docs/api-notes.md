@@ -114,7 +114,8 @@ refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` retu
 | Calling it from addon code doesn't taint | assumed (read-only; wrapped in `pcall`) |
 | The list stays readable with the game's own Cooldown Manager display switched off | **verified 2026-11-17** (owner) |
 | Fading a viewer from addon code (`SetAlpha(0)` + `EnableMouse(false)`, out of combat) hides it | **disproved 2026-11-17**: it did not hide the bars. The addon no longer touches them; the display is switched off in the game's settings |
-| `Hide`/`Show`/`SetParent`/moving a viewer, or `SetCVar`, taints | reported (EllesmereUI, Catnip) |
+| `Hide`/`Show`/`SetParent`/moving a viewer taints | reported (EllesmereUI, Catnip) |
+| `C_CVar.SetCVar("cooldownViewerEnabled", "0"/"1")` out of combat switches the game's display without taint | reported: ForeverAuras (`CDMBackground.lua`) and EllesmereUI (`EUI_CDM_Lifecycle.lua`) set it to 1 from addon code; we set it only out of combat and on the player's choice. Not yet seen in game for "0" |
 | EllesmereUI's Cooldown Manager re-anchors the viewers' item frames into its own bars and needs the viewers at alpha 1 | reported (its source, `EllesmereUICdmHooks.lua`) |
 | `EventRegistry` events `CooldownViewerSettings.OnShow` / `OnHide` | source |
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- First login: if the game's own cooldown display is on next to Miao Litter's rows, you are asked
+  which one to keep (or both). The Cooldowns page has a switch for it.
+- A reminder lists the abilities you know that aren't tracked in the game's Cooldown Manager yet
+  (so they have no icon and no hint), with a button to open it. It can be turned off.
+
 ## 1.1.0
 
 - New **Cast Sounds** tab: play your own .ogg, .wav or .mp3 file when you cast a spell. Add as many as

@@ -337,7 +337,15 @@ C_AddOns = {
     IsAddOnLoaded = function(name) return state.addons[name] or false end,
     DisableAddOn = function(name) Mock.disabled = Mock.disabled or {}; Mock.disabled[name] = true end,
 }
-C_CVar = { GetCVarBool = function() return false end }
+state.cvars = { cooldownViewerEnabled = false }
+C_CVar = {
+    GetCVarBool = function(name) return state.cvars[name] and true or false end,
+    SetCVar = function(name, value)
+        if state.combat then error("SetCVar in combat") end
+        state.cvars[name] = value == "1" or value == 1 or value == true
+        return true
+    end,
+}
 Settings = {
     RegisterCanvasLayoutCategory = function(frame, name) return { frame = frame, name = name } end,
     RegisterAddOnCategory = function() Mock.settingsCategories = (Mock.settingsCategories or 0) + 1 end,

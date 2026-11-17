@@ -226,6 +226,11 @@ ns.DEFAULTS = {
     },
     cdTop = Row(36, 6, "hide"),
     cdBottom = Row(28, 8, "dim"),
+    -- The game's own Cooldown Manager display next to our rows (Options/Conflict.lua).
+    native = {
+        choice = "ask", -- ask | ours (switch the game's display off) | theirs | both
+        setupReminder = true, -- remind at login when hint abilities aren't tracked there
+    },
     ellesmere = {
         cdmChoice = "ask", -- ask | ours | theirs | both: see Options/Conflict.lua
         accent = true, -- use EllesmereUI's accent colour for the options window

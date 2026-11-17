@@ -172,6 +172,22 @@ prompt appears a few seconds after login (never in combat) with three choices, r
 profile in `ellesmere.cdmChoice`: use our rows (disables the `EllesmereUICooldownManager` addon
 and reloads), use its bars (turns our rows off), or keep both.
 
+## The game's own Cooldown Manager display
+
+Without EllesmereUI's Cooldown Manager, if the game's own display (`cooldownViewerEnabled`) is on
+next to our rows, the same kind of prompt offers: use our rows (switches the game's display off,
+out of combat), use the game's display (turns our rows off), or keep both (`native.choice`). The
+Cooldowns page has a switch for the game's display. The tracked list stays readable with it off.
+
+## Tracking reminder
+
+The rows and hints come from the game's Cooldown Manager. At login, after the prompts above, if
+abilities the hints sit on (Rip, Rake, Ferocious Bite, Shifting Power, Primal Bite, Maul,
+Lacerate, Moonfire, Insect Swarm, Starfire, Innervate) are known but tracked neither there nor
+in a row's own list, a reminder names them with a button to the Cooldown Manager settings.
+"Not now" asks again next login; "Don't remind me" turns it off (`native.setupReminder`, also a
+switch on the Cooldowns page, which lists the missing abilities too).
+
 ## Settings entry points
 
 `/miao` (and `/miao unlock`, `lock`, `preview <form>`, `reset`, `status`, `debug`); a page under

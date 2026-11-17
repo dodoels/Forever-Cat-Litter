@@ -416,11 +416,22 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
     page:Header(L["GAME'S COOLDOWN MANAGER"])
     page:Note(L["Miao Litter reads what you track in the game's Cooldown Manager: Essential goes to the top row, Utility to the bottom row, in your order. To avoid seeing everything twice, switch the game's own Cooldown Manager display off in the game's settings; the list stays readable."])
     page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
-        local settings = rawget(_G, "CooldownViewerSettings")
-        if settings and settings.Show and not ns.InCombat() then
-            pcall(settings.Show, settings)
-        end
+        ns.OpenCooldownSettings()
     end, L["Where you pick and order what is tracked."])
+    local missing = ns.MissingTrackedSpells()
+    if missing and #missing > 0 then
+        page:Note(string.format(L["Not tracked yet, so no icon and no hint: %s."], table.concat(missing, ", ")))
+    end
+    page:Toggle(L["Remind me at login when abilities are not tracked"], "native.setupReminder")
+    page:Toggle(L["Show the game's own cooldown display"], { get = function()
+        return ns.modules.NativeCDM.DisplayEnabled() == true
+    end, set = function(value)
+        if not ns.SetNativeDisplay(value) then
+            ns.Print(L["Could not change it now (not in combat). Try again, or use the game's options (Gameplay)."])
+        end
+        ns.db.native.choice = value and "both" or "ours"
+        UI.SyncCurrent()
+    end }, L["Off avoids seeing every cooldown twice. Your tracked list stays: Miao Litter keeps reading it."])
     page:Header(L["BOTH ROWS"])
     page:Note(L["Shape, border and overlay of the icons are on the Appearance page."])
     page:Toggle(L["Countdown numbers"], "icons.showNumbers")

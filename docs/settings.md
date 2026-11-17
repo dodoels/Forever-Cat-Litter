@@ -22,6 +22,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `icons` | `shape` (square / rounded / circle), `ownBorder`, `borderSize`, `borderColor`, `overlay` (none / shade / gloss / both), `swipeAlpha` (look of every icon on the HUD); `showNumbers`, `showSwipe`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable` (both cooldown rows; moved from the rows in 1.1.0, migration in `Database.lua`) |
 | `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `offForm` (show / dim / hide), `list`, `extra`, `hidden` |
 | `sounds` | `enabled`, `rules` (list of `{ enabled, spell, path, when = "success" / "start", channel, note }`) |
+| `native` | `choice` (ask / ours / theirs / both: the game's own Cooldown Manager display), `setupReminder` |
 | `ellesmere` | `cdmChoice` (ask / ours / theirs / both), `accent`, `plugin`, `unlock` |
 
 Colours are `{ r, g, b, a }`. Cooldown entries are spell IDs (numbers), `"slot:13"`, `"slot:14"`

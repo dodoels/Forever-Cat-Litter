@@ -456,6 +456,62 @@ local function section_14()
         "conflict: our rows chosen, EllesmereUI's module disabled and interface reloaded")
     click(3)
     clean("cooldown conflict")
+
+    -- The game's own Cooldown Manager display (only asked without EllesmereUI's Cooldown Manager).
+    state.cvars.cooldownViewerEnabled = true
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(ForeverCatLitterNativeConflict == nil, "native: not asked while EllesmereUI's Cooldown Manager is loaded")
+    state.addons.EllesmereUICooldownManager = false
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(ForeverCatLitterNativeConflict and ForeverCatLitterNativeConflict:IsShown(), "native: asks when the game's display is on")
+    local function nativeClick(index)
+        local button = ({ ForeverCatLitterNativeConflict:GetChildren() })[index]
+        button:GetScript("OnClick")(button)
+        Mock.Advance(0.1)
+    end
+    nativeClick(1)
+    check(ns.db.native.choice == "ours" and state.cvars.cooldownViewerEnabled == false and not ForeverCatLitterNativeConflict:IsShown(),
+        "native: our rows chosen, the game's display switched off")
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(not ForeverCatLitterNativeConflict:IsShown(), "native: not asked again while it stays off")
+    state.cvars.cooldownViewerEnabled = true
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(ForeverCatLitterNativeConflict:IsShown(), "native: asked again when the game's display came back")
+    nativeClick(3)
+    check(ns.db.native.choice == "both" and state.cvars.cooldownViewerEnabled, "native: keep both changes nothing")
+    setCombat(true)
+    check(not ns.SetNativeDisplay(false) and state.cvars.cooldownViewerEnabled, "native: never switched in combat")
+    setCombat(false)
+    check(ns.SetNativeDisplay(false) and not state.cvars.cooldownViewerEnabled, "native: switched off out of combat")
+    clean("native display")
+
+    -- Setup reminder: known hint abilities missing from the Cooldown Manager.
+    local saved = state.cdm
+    state.cdm = { essential = { 1322605, 1079 }, utility = {} }
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    local missing = ns.MissingTrackedSpells()
+    local text = missing and table.concat(missing, ",") or "nil"
+    check(missing and #missing > 0 and not text:find("Spell 1079", 1, true) and text:find("Spell 1822", 1, true) ~= nil,
+        "setup: Rake known and untracked is listed, Rip tracked is not (" .. text .. ")")
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(ForeverCatLitterSetup and ForeverCatLitterSetup:IsShown() and ForeverCatLitterSetup.body:GetText():find("Spell 1822", 1, true) ~= nil,
+        "setup: reminder shown with the missing abilities")
+    local button = ({ ForeverCatLitterSetup:GetChildren() })[3]
+    button:GetScript("OnClick")(button)
+    check(ns.db.native.setupReminder == false and not ForeverCatLitterSetup:IsShown(), "setup: don't remind me is remembered")
+    ns.db.native.setupReminder = true
+    state.cdm = saved
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    ns.OpenOptions("cooldowns")
+    ns.UI.RebuildPage("cooldowns")
+    clean("setup reminder")
 end
 section_14()
 

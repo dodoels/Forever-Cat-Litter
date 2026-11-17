@@ -67,6 +67,15 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Move the HUD (our `/miao unlock`, and EllesmereUI's unlock mode, also attached to another
       element and with HUD scale ≠ 1), change a colour or size: the HUD stays put; `/reload`: same.
 
+## Open: next version — game's display prompt, tracking reminder
+
+- [ ] Without EllesmereUI's Cooldown Manager and with the game's display on: the prompt appears a
+      few seconds after login; "Use Miao Litter's rows" switches the game's display off, no
+      "action blocked" message; our rows still show the tracked list.
+- [ ] The Cooldowns page switch turns the game's display on and off.
+- [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
+      Cooldown Manager" opens its settings; "Don't remind me" sticks.
+
 ## Open: assumptions still unverified
 
 - [ ] Curves work on energy in combat (Bite, Pool, Shifting Power hints and nothing else depend on it).

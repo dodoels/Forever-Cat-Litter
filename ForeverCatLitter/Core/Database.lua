@@ -31,6 +31,9 @@ local function Row(size, perRow, offForm)
     }
 end
 
+-- Rotation numbers generated from wowsims Forever (Core/GameData.lua).
+local GD = ns.GameData
+
 ns.DEFAULTS = {
     enabled = true,
     locked = true,
@@ -154,12 +157,13 @@ ns.DEFAULTS = {
         ticks = true, -- threshold marks on the energy bar
         tickColor = { 1, 1, 1, 0.9 },
         tick5Color = { 1, 0.55, 0.1, 1 },
-        bite4 = 75, -- energy for Ferocious Bite at 4 combo points
-        bite4cc = 45, -- ... with Clearcasting
-        bite5 = 70,
-        bite5cc = 40,
-        power = 55, -- Shifting Power at or below this energy
-        ripWindow = 3, -- seconds left on Rip that count as "about to expire"
+        -- "My own numbers" start from the Cat / Shred set.
+        bite4 = GD.cat.shred.bite4, -- energy for Ferocious Bite at 4 combo points
+        bite4cc = GD.cat.shred.bite4cc, -- ... with Clearcasting
+        bite5 = GD.cat.shred.bite5,
+        bite5cc = GD.cat.shred.bite5cc,
+        power = GD.cat.shred.power, -- Shifting Power at or below this energy
+        ripWindow = GD.cat.shred.ripWindow, -- seconds left on Rip that count as "about to expire"
         rakeWindow = 2,
         glowColor = { 1, 0.82, 0.25, 1 },
         warnColor = { 1, 0.2, 0.15, 1 },
@@ -174,16 +178,16 @@ ns.DEFAULTS = {
             enabled = true,
             primalBite = true, -- gold: ready and enough rage
             maul = true, -- gold: rage at the Maul threshold (more when Primal Bite is ready)
-            maulRage = 20,
+            maulRage = GD.bear.maulRage,
             enrage = true, -- gold: ready and too little rage for the next attack
             lacerate = true, -- timer, red border when about to expire
-            lacerateWindow = 3,
+            lacerateWindow = GD.bear.lacerateWindow,
             faerieFire = true, -- timer on the target (anyone's), red border when about to expire
             demoRoar = true, -- the same for Demoralizing Roar
             debuffWindow = 3,
             defensives = true, -- Barkskin / Frenzied Regeneration when health is low
-            barkskinHealth = 60,
-            frenziedHealth = 25,
+            barkskinHealth = GD.bear.barkskinHealth,
+            frenziedHealth = GD.bear.frenziedHealth,
             ticks = true, -- Maul and Primal Bite marks on the rage bar
         },
         -- Moonkin Form, from the wowsims Forever balance rotation.
@@ -194,7 +198,7 @@ ns.DEFAULTS = {
             dotWindow = 1.5,
             eclipse = true, -- gold border on Starfire while Eclipse charges are up
             innervate = true, -- gold: ready and mana at or below the threshold
-            innervateMana = 40,
+            innervateMana = GD.moonkin.innervateMana,
             ticks = true, -- Innervate mark on the mana bar
         },
     },

@@ -4,6 +4,11 @@ Numbers the addon uses and where they come from. The source for spell data is th
 database (`sim/core/spelldata/spells_auto_gen.go`, `sim/druid/spell_data_auto_gen.go`, build
 1.60.x). Costs are always read from the client at run time; the figures here are for reference.
 
+The rank IDs and rotation numbers the code uses are **generated** into `Core/GameData.lua` by
+`tools/sync_wowsims.py`, from upstream wowsims/forever; its `MAPPING`
+names the APL variable behind each number. The tables below explain them; when they disagree,
+`GameData.lua` is what runs.
+
 ## Forms
 
 | Form | Spell ID | `GetShapeshiftFormID()` |

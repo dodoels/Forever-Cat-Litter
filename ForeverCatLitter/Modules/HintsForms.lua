@@ -29,8 +29,14 @@ local Hints = ns.modules.Hints
 local S = ns.Spells
 local RAGE, MANA = Enum.PowerType.Rage, Enum.PowerType.Mana
 
-local PRIMAL_BITE, MAUL, ENRAGE, LACERATE = 1238070, 6807, 5229, 1235827
-local BARKSKIN, FRENZIED, INNERVATE = 22812, 22842, 29166
+local RANKS = ns.GameData.ranks -- generated from wowsims Forever (Core/GameData.lua)
+local PRIMAL_BITE, MAUL, ENRAGE, LACERATE = RANKS.PrimalBite[1], RANKS.Maul[1], RANKS.Enrage[1], RANKS.Lacerate[1]
+local BARKSKIN, FRENZIED, INNERVATE = RANKS.Barkskin[1], RANKS.FrenziedRegeneration[1], RANKS.Innervate[1]
+-- Every rank of each, for finding its cooldown icon whichever rank the row shows.
+local RANKS_OF = {
+    [PRIMAL_BITE] = RANKS.PrimalBite, [MAUL] = RANKS.Maul, [ENRAGE] = RANKS.Enrage,
+    [BARKSKIN] = RANKS.Barkskin, [FRENZIED] = RANKS.FrenziedRegeneration, [INNERVATE] = RANKS.Innervate,
+}
 
 local layer = CreateFrame("Frame", nil, ns.hud)
 layer:SetAllPoints(ns.hud)
@@ -286,7 +292,7 @@ local function Attachments()
     local kind = ns.Forms.kind
     local on = Hints.FormOn(kind)
     for _, def in ipairs(DEFS) do
-        local icon = on and def.form == kind and def.on() and Hints.FindIcon({ def.spell }) or nil
+        local icon = on and def.form == kind and def.on() and Hints.FindIcon(RANKS_OF[def.spell]) or nil
         Hints.Attach(def.frame, icon)
     end
     UpdateAll()

@@ -24,6 +24,7 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Spells.lua
 Core\Stances.lua
+Core\GameData.lua
 Core\Media.lua
 Core\Themes.lua
 Core\Database.lua

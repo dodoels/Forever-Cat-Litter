@@ -41,17 +41,10 @@ local Style = ns.Style
 local S = ns.Spells
 local ENERGY, MANA = Enum.PowerType.Energy, Enum.PowerType.Mana
 
-local RIP, RAKE, BITE, SHRED = 1079, 1822, 22568, 5221
-local RIP_RANKS = { 1079, 9492, 9493, 9752, 9894, 9896 }
-local RAKE_RANKS = { 1822, 1823, 1824, 9904 }
--- Spell IDs from wowsims Forever (sim/druid/spell_data_auto_gen.go).
-local LACERATE_RANKS = { 1328617, 1328616, 414644, 1235826, 1235827 }
-local FAERIE_FIRE_RANKS = { 770, 778, 9749, 9907, 16857, 17390, 17391, 17392 } -- caster and feral
-local DEMO_ROAR_RANKS = { 99, 1735, 9490, 9747, 9898 }
-local MOONFIRE_RANKS = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835 }
-local INSECT_SWARM_RANKS = { 5570, 24974, 24975, 24976, 24977 }
-local ECLIPSE_BUFF = 408255 -- charges from Wrath, each spent by a Starfire
-local STARFIRE = 2912
+-- Spell IDs and rotation numbers come from Core/GameData.lua, generated from wowsims Forever by
+-- tools/sync_wowsims.py.
+local RANKS = ns.GameData.ranks
+local SHRED = RANKS.Shred[1]
 -- Creature types that take no bleeds (the owner's rule), each with its own switch: type ID ->
 -- setting, and names (English and Chinese, as a fallback to the client's localised names).
 local NO_BLEED_TYPES = { [4] = "immuneElemental", [6] = "immuneUndead", [9] = "immuneMechanical" }
@@ -61,10 +54,7 @@ local NO_BLEED_NAMES = {
 }
 local SHRED_BASE_COST = 60 -- without Shredding Attacks
 
-ns.HINT_PRESETS = {
-    shred = { bite4 = 75, bite4cc = 45, bite5 = 70, bite5cc = 40, power = 55, ripWindow = 3 },
-    claw = { bite4 = 90, bite4cc = 90, bite5 = 70, bite5cc = 35, power = 53, ripWindow = 4 },
-}
+ns.HINT_PRESETS = ns.GameData.cat -- shred (Cat / Shred) and claw (Hybrid / Claw)
 
 local maxEnergy = 100
 
@@ -218,9 +208,9 @@ end
 
 -- The X over the bleeds (Rip and Rake as a cat, Lacerate as a bear): covers the icon, no margin.
 local BLEEDS = {
-    rip = { form = "cat", spell = RIP },
-    rake = { form = "cat", spell = RAKE },
-    lacerate = { form = "bear", spell = 1235827 },
+    rip = { form = "cat", spells = RANKS.Rip },
+    rake = { form = "cat", spells = RANKS.Rake },
+    lacerate = { form = "bear", spells = RANKS.Lacerate },
 }
 local immune = {}
 for key in pairs(BLEEDS) do
@@ -450,22 +440,22 @@ local function H()
     return ns.db.hints
 end
 local debuffs = {
-    rip = { form = "cat", ranks = RIP_RANKS, icons = { RIP }, filter = "HARMFUL|PLAYER",
+    rip = { form = "cat", ranks = RANKS.Rip, icons = RANKS.Rip, filter = "HARMFUL|PLAYER",
         on = function() return H().showRip end, window = function() return Numbers().ripWindow end },
-    rake = { form = "cat", ranks = RAKE_RANKS, icons = { RAKE }, filter = "HARMFUL|PLAYER",
+    rake = { form = "cat", ranks = RANKS.Rake, icons = RANKS.Rake, filter = "HARMFUL|PLAYER",
         on = function() return H().showRake end, window = function() return H().rakeWindow end },
-    lacerate = { form = "bear", ranks = LACERATE_RANKS, icons = { 1235827 }, filter = "HARMFUL|PLAYER",
+    lacerate = { form = "bear", ranks = RANKS.Lacerate, icons = RANKS.Lacerate, filter = "HARMFUL|PLAYER",
         on = function() return H().bear.lacerate end, window = function() return H().bear.lacerateWindow end },
     -- Anyone's Faerie Fire or Demoralizing Roar counts (the rotation skips it when it is covered).
-    faerieFire = { form = "bear", ranks = FAERIE_FIRE_RANKS, icons = { 17392, 9907 }, filter = "HARMFUL",
+    faerieFire = { form = "bear", ranks = RANKS.FaerieFire, icons = RANKS.FaerieFire, filter = "HARMFUL",
         on = function() return H().bear.faerieFire end, window = function() return H().bear.debuffWindow end },
-    demoRoar = { form = "bear", ranks = DEMO_ROAR_RANKS, icons = { 9898 }, filter = "HARMFUL",
+    demoRoar = { form = "bear", ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
         on = function() return H().bear.demoRoar end, window = function() return H().bear.debuffWindow end },
-    moonfire = { form = "moonkin", ranks = MOONFIRE_RANKS, icons = { 8921 }, filter = "HARMFUL|PLAYER",
+    moonfire = { form = "moonkin", ranks = RANKS.Moonfire, icons = RANKS.Moonfire, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.moonfire end, window = function() return H().moonkin.dotWindow end },
-    insectSwarm = { form = "moonkin", ranks = INSECT_SWARM_RANKS, icons = { 5570 }, filter = "HARMFUL|PLAYER",
+    insectSwarm = { form = "moonkin", ranks = RANKS.InsectSwarm, icons = RANKS.InsectSwarm, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.insectSwarm end, window = function() return H().moonkin.dotWindow end },
-    eclipse = { form = "moonkin", ranks = { ECLIPSE_BUFF }, icons = { STARFIRE }, unit = "player", filter = "HELPFUL",
+    eclipse = { form = "moonkin", ranks = RANKS.EclipseTriggered, icons = RANKS.Starfire, unit = "player", filter = "HELPFUL",
         present = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
 }
 for _, debuff in pairs(debuffs) do
@@ -665,7 +655,7 @@ local function UpdateImmune()
     local on = cfg.showImmune and layer:IsShown() and Hints.TargetTakesNoBleeds()
     for key, frame in pairs(immune) do
         local bleed = BLEEDS[key]
-        local icon = on and bleed.form == kind and FindIcon({ bleed.spell }) or nil
+        local icon = on and bleed.form == kind and FindIcon(bleed.spells) or nil
         if icon then
             frame:ClearAllPoints()
             frame:SetAllPoints(icon)
@@ -680,7 +670,7 @@ Hints.UpdateImmune = UpdateImmune
 local function Attachments()
     local cfg = ns.db.hints
     local cat = ns.Forms.kind == "cat"
-    local biteIcon = cat and (cfg.showBite or cfg.showPool) and FindIcon({ BITE }) or nil
+    local biteIcon = cat and (cfg.showBite or cfg.showPool) and FindIcon(RANKS.FerociousBite) or nil
     Attach(bite.at4, cfg.showBite and biteIcon or nil)
     Attach(bite.at5, cfg.showBite and biteIcon or nil)
     Attach(bite.pool, cfg.showPool and biteIcon or nil)

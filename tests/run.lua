@@ -639,6 +639,24 @@ local function section_bear_moonkin()
 end
 section_bear_moonkin()
 
+local function section_game_data()
+    -- Core/GameData.lua (generated from wowsims) feeds the presets, defaults and spell lookups.
+    local GD = ns.GameData
+    check(type(GD) == "table" and GD.source:find("wowsims/forever", 1, true) ~= nil, "game data: generated file loaded")
+    check(ns.HINT_PRESETS == GD.cat and GD.cat.shred.bite4 > 0 and GD.cat.claw.power > 0, "game data: cat presets come from the APL")
+    check(ns.DEFAULTS.hints.bear.maulRage == GD.bear.maulRage and ns.DEFAULTS.hints.moonkin.innervateMana == GD.moonkin.innervateMana,
+        "game data: bear and moonkin defaults come from the APL")
+    local ok = true
+    for name, ranks in pairs(GD.ranks) do
+        if type(ranks) ~= "table" or #ranks == 0 then
+            ok = false
+            print("no ranks for " .. name)
+        end
+    end
+    check(ok and GD.ranks.Rip[1] == 1079, "game data: every spell has its ranks")
+end
+section_game_data()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

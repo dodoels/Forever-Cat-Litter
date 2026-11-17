@@ -134,13 +134,37 @@ local function HideOurRows()
     ns.RefreshAll()
 end
 
+-- Turns EllesmereUI's Cooldown Manager off for the next load. A player's addon list can hold a
+-- per-character state, which the plain call (character "0") may not override, so both are set;
+-- then the list is saved as the game's AddOns panel does before a reload. True only if the
+-- addon now reads as disabled for this character.
+local function DisableEllesmereCDM()
+    if not (C_AddOns and C_AddOns.DisableAddOn) then
+        return false
+    end
+    local character = UnitName and UnitName("player")
+    pcall(C_AddOns.DisableAddOn, EUI_CDM)
+    if character then
+        pcall(C_AddOns.DisableAddOn, EUI_CDM, character)
+    end
+    if C_AddOns.SaveAddOns then
+        pcall(C_AddOns.SaveAddOns)
+    end
+    if C_AddOns.GetAddOnEnableState and character then
+        local ok, state = pcall(C_AddOns.GetAddOnEnableState, EUI_CDM, character)
+        if ok and type(state) == "number" then
+            return state == 0
+        end
+    end
+    return true
+end
+
 local function ChooseEllesmere(choice)
     local L = ns.L
     ns.db.ellesmere.cdmChoice = choice
     Close("ellesmere")
     if choice == "ours" then
-        local ok = C_AddOns and C_AddOns.DisableAddOn and pcall(C_AddOns.DisableAddOn, EUI_CDM)
-        if ok then
+        if DisableEllesmereCDM() then
             ns.Print(L["EllesmereUI's Cooldown Manager is turned off. Reloading."])
             if ReloadUI then
                 ReloadUI()

@@ -136,6 +136,15 @@ Also used for the bear and moonkin timers (same pattern, other spell IDs). Eclip
 `HELPFUL` group on `player` whose colour curve has a single point, so its border shows for as
 long as the buff is there: assumed to work like the debuff case, not yet seen in game.
 
+## Turning an addon off from code
+
+`C_AddOns.DisableAddOn(name, character)`: `character` defaults to `"0"` (Blizzard's generated
+docs). A per-character state in the addon list may win over it, so the EllesmereUI prompt sets
+both, calls `C_AddOns.SaveAddOns()` (as the AddOns panel does) and reads back
+`GetAddOnEnableState(name, UnitName("player"))` before reloading. *2026-11-17: a player reported
+that choosing our rows did not turn EllesmereUI's Cooldown Manager off; cause not confirmed in
+game.*
+
 ## Bear, moonkin and icon look (1.1.0, unverified)
 
 | Fact | Confidence |

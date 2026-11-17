@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: "Use Miao Litter's rows" in the EllesmereUI prompt could leave EllesmereUI's Cooldown
+  Manager on (when your addon list has it on for that character); it is now switched off for
+  the character and checked before the reload.
 - First login: if the game's own cooldown display is on next to Miao Litter's rows, you are asked
   which one to keep (or both). The Cooldowns page has a switch for it.
 - A reminder lists the abilities you know that aren't tracked in the game's Cooldown Manager yet

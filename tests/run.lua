@@ -452,8 +452,8 @@ local function section_14()
     ns.db.cdTop.enabled, ns.db.ellesmere.cdmChoice = true, "ask"
     check(prompt(), "conflict: asks again when reset")
     click(1)
-    check(Mock.disabled and Mock.disabled.EllesmereUICooldownManager and Mock.reloaded,
-        "conflict: our rows chosen, EllesmereUI's module disabled and interface reloaded")
+    check(Mock.disabledFor and Mock.disabledFor.EllesmereUICooldownManager and Mock.addonsSaved and Mock.reloaded,
+        "conflict: our rows chosen, EllesmereUI's module disabled for this character, saved, reloaded")
     click(3)
     clean("cooldown conflict")
 

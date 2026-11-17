@@ -267,6 +267,7 @@ function GetTime() return Mock.time end
 function GetLocale() return state.locale end
 function UnitClass() return "Druid", state.class end
 function UnitGUID() return "Player-1-00000001" end
+function UnitName() return "Tester" end
 function UnitExists(unit) return unit == "player" or (unit == "target" and state.target) end
 function UnitCanAttack() return state.target end
 function UnitIsDead() return false end
@@ -335,7 +336,18 @@ end
 C_AddOns = {
     GetAddOnMetadata = function() return "test" end,
     IsAddOnLoaded = function(name) return state.addons[name] or false end,
-    DisableAddOn = function(name) Mock.disabled = Mock.disabled or {}; Mock.disabled[name] = true end,
+    -- A per-character state wins over the plain ("0") one, as in the game's addon list.
+    DisableAddOn = function(name, character)
+        Mock.disabled = Mock.disabled or {}
+        Mock.disabledFor = Mock.disabledFor or {}
+        if character and character ~= "0" then Mock.disabledFor[name] = true else Mock.disabled[name] = true end
+    end,
+    SaveAddOns = function() Mock.addonsSaved = true end,
+    GetAddOnEnableState = function(name, character)
+        if (Mock.disabledFor or {})[name] then return 0 end
+        if state.perCharacterOn and state.perCharacterOn[name] then return 2 end
+        return (Mock.disabled or {})[name] and 0 or 2
+    end,
 }
 state.cvars = { cooldownViewerEnabled = false }
 C_CVar = {

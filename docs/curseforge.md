@@ -19,7 +19,8 @@ editor (the Markdown versions below are kept for other sites).
    - Categories: Class → Druid (main); Combat; Unit Frames or Buffs & Debuffs as secondary.
    - Licence: GNU General Public License version 2 (GPLv2).
    - Logo: `docs/logo.png` (square).
-   - Description: paste the text below. Source link: the GitHub repository.
+   - Description: paste the text below. No source link: the repository is private (the zip itself
+     carries the Lua source, which is what GPL v2 asks for).
 3. **Wait for approval.** New projects are reviewed by CurseForge before they go public.
 4. **Upload the file** (*Files → Upload File*): the zip, release type (Alpha or Beta while it is
    early), the changelog for this version from `CHANGELOG.md`, and the game version: pick the WoW

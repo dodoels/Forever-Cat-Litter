@@ -174,6 +174,14 @@ Module detection by addon folder name (`EllesmereUICooldownManager`, `EllesmereU
 its bars are `ERB_PrimaryBar`, `ERB_SecondaryFrame`, `ECME_CDMBar_cooldowns` etc. On Forever its
 resource bars are off by default and its Cooldown Manager on. *source (its repository).*
 
+Unlock mode (9.8.8, `EUI_UnlockMode_Positions.lua`): `savePos(key, point, relPoint, x, y)` gets
+CENTER/CENTER offsets in **UIParent units** (`ConvertToCenterPos` multiplies by the frame's
+scale ratio) and the frame is placed by dividing that ratio back out, so an element that keeps
+its own frame-space offsets must divide by its scale on save and multiply on load. Its anchor
+system ("attach to another element") places a frame without calling `savePos`, so an addon must
+not re-apply its stored position on unrelated refreshes. *source; the 2026-11-17 player report
+"any option change moves the HUD back to its start" matched this.*
+
 ## Dead ends (from the reference addons; don't retry)
 
 - Reading a player buff by ID in combat; walking `UNIT_AURA` `addedAuras`; `auraInstanceID`.

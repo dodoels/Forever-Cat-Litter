@@ -65,11 +65,25 @@ local function UpdateVisibility()
 end
 Hud.UpdateVisibility = UpdateVisibility
 
+-- What ApplyPosition last put on the frame. A settings refresh only re-anchors the HUD when the
+-- saved position itself changed: anything else (a colour, a size) must not move it. Without this,
+-- a HUD placed by another mover (EllesmereUI's unlock anchors, which position the frame without
+-- calling our save) jumped back to the saved default on every option change.
+local applied = { point = nil, x = nil, y = nil }
+
 function Hud:ApplyPosition()
     local db = ns.db.hud
+    local point, x, y = db.point or "CENTER", db.x or 0, db.y or 0
     root:ClearAllPoints()
-    root:SetPoint(db.point or "CENTER", UIParent, db.point or "CENTER", db.x or 0, db.y or 0)
+    root:SetPoint(point, UIParent, point, x, y)
+    applied.point, applied.x, applied.y = point, x, y
 end
+
+local function PositionChanged()
+    local db = ns.db.hud
+    return applied.point ~= (db.point or "CENTER") or applied.x ~= (db.x or 0) or applied.y ~= (db.y or 0)
+end
+Hud.PositionChanged = PositionChanged
 
 local geometryPending = false
 
@@ -84,7 +98,9 @@ local function ApplyGeometry()
     local db = ns.db
     root:SetScale(ns.Clamp(db.hud.scale or 1, 0.4, 3))
     root:SetFrameStrata(db.hud.strata or "MEDIUM")
-    Hud:ApplyPosition()
+    if PositionChanged() then
+        Hud:ApplyPosition()
+    end
 end
 
 function Hud:Refresh()

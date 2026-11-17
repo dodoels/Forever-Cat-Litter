@@ -658,6 +658,45 @@ local function section_game_data()
 end
 section_game_data()
 
+local function section_position()
+    -- Changing an option must not move a HUD that something else placed (EllesmereUI anchors).
+    local hud = ns.hud
+    hud:ClearAllPoints()
+    hud:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 321, -123) -- placed by another mover
+    local placed = anchor(hud)
+    ns.db.style.borderSize = 2
+    ns.RefreshAll()
+    check(anchor(hud) == placed, "position: an option change leaves the HUD where it was put")
+    ns.db.style.borderSize = 1
+    ns.db.hud.x = ns.db.hud.x + 10
+    ns.RefreshAll()
+    check(anchor(hud) ~= placed and hud.__points[1][4] == ns.db.hud.x, "position: changing the position settings moves it")
+    ns.db.hud.x = ns.db.hud.x - 10
+    ns.RefreshAll()
+
+    -- EllesmereUI's unlock mode works in UIParent units; the HUD's own offsets are scaled.
+    local element
+    EllesmereUI = {
+        MakeUnlockElement = function(opts) return opts end,
+        RegisterUnlockElements = function(_, list) element = list[1] end,
+    }
+    ns.db.ellesmere.unlock = true
+    ns.db.hud.scale = 2
+    ns.RefreshAll()
+    check(element ~= nil, "position: registered with EllesmereUI's unlock mode")
+    if element then
+        element.savePos("ForeverCatLitter_HUD", "CENTER", "CENTER", 100, -300)
+        check(ns.db.hud.x == 50 and ns.db.hud.y == -150, "position: EllesmereUI's offsets saved in the HUD's own units")
+        local pos = element.loadPos("ForeverCatLitter_HUD")
+        check(pos.x == 100 and pos.y == -300, "position: and handed back in EllesmereUI's units")
+    end
+    EllesmereUI = nil
+    ns.db.hud.scale, ns.db.hud.x, ns.db.hud.y = 1, 0, -170
+    ns.RefreshAll()
+    clean("position")
+end
+section_position()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

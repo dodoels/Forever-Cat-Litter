@@ -64,6 +64,9 @@ hints sat in their own row; paw combo points were tiny and bunched.
       look right; hint borders follow after `/reload`.
 - [ ] Target an elemental, an undead, a mechanical: red X on Rip and Rake (cat) and Lacerate (bear); a beast: no X; unticking a type removes its X. Works in Chinese too.
 
+- [ ] Move the HUD (our `/miao unlock`, and EllesmereUI's unlock mode, also attached to another
+      element and with HUD scale ≠ 1), change a colour or size: the HUD stays put; `/reload`: same.
+
 ## Open: assumptions still unverified
 
 - [ ] Curves work on energy in combat (Bite, Pool, Shifting Power hints and nothing else depend on it).

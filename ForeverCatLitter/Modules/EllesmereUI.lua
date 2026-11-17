@@ -79,14 +79,22 @@ local function RegisterUnlock()
         getSize = function()
             return ns.hud:GetWidth(), ns.hud:GetHeight()
         end,
+        -- EllesmereUI hands over and expects offsets in UIParent units (it scales by the frame's
+        -- scale itself when placing a frame); db.hud.x / y are in the HUD's own units, as SetPoint
+        -- takes them. Convert both ways, or a scaled HUD lands elsewhere after a save.
         savePos = function(_, point, relPoint, x, y)
             local db = ns.db.hud
+            local scale = ns.hud:GetScale() or 1
+            if scale <= 0 then
+                scale = 1
+            end
             db.point = point or "CENTER"
-            db.x, db.y = x or 0, y or 0
+            db.x, db.y = ns.Round((x or 0) / scale), ns.Round((y or 0) / scale)
         end,
         loadPos = function()
             local db = ns.db.hud
-            return { point = db.point or "CENTER", relPoint = db.point or "CENTER", x = db.x or 0, y = db.y or 0 }
+            local scale = ns.hud:GetScale() or 1
+            return { point = db.point or "CENTER", relPoint = db.point or "CENTER", x = (db.x or 0) * scale, y = (db.y or 0) * scale }
         end,
         clearPos = function()
             local db = ns.db.hud

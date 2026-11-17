@@ -491,4 +491,5 @@ ns.RegisterLocale("zhCN", {
     ["One look for every icon: the cooldown rows, the shapeshift counter and the Clearcasting icon."] = "所有图标共用一套外观：冷却图标排、变形计数、清晰预兆图标。",
     ["One thin row under the main bar, the same size in every form. Cat Form: mana. Caster, Moonkin and Travel Form: background energy (the Cat Form energy waiting for you). Bear Form: both, as two half-height bars."] = "主条下方的一条细行，任何形态下大小都一样。猎豹形态：法力。人形态、枭兽、旅行形态：后台能量（等你变回猫时的能量）。熊形态：两者都有，各占半高。",
     ["Shape, border and overlay of the icons are on the Appearance page."] = "图标的形状、边框和质感在「外观」页。",
+    ["The druid community"] = "德鲁伊社区",
 })

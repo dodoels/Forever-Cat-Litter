@@ -6,7 +6,7 @@
 # to CurseForge as that release type.
 #
 # CurseForge needs two things, both set once:
-#   * the repository secret CF_API_KEY (an API token from https://authors.curseforge.com/account/api-tokens)
+#   * the repository secret CF_API_KEY (an API token from https://authors.curseforge.com/#/settings/api-tokens)
 #   * `## X-Curse-Project-ID: <id>` in the .toc
 # Without them the upload step runs as a dry run: it packages but uploads nothing.
 #

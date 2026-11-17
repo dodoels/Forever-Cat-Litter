@@ -691,6 +691,18 @@ local function section_position()
         check(pos.x == 100 and pos.y == -300, "position: and handed back in EllesmereUI's units")
     end
     EllesmereUI = nil
+
+    -- Logout / reload keeps where the HUD really is, even if something else moved it.
+    ns.db.hud.scale = 1
+    ns.RefreshAll()
+    local hud2 = ns.hud
+    hud2.GetCenter = function() return 960 + 200, 540 - 100 end
+    hud2.GetNumPoints = function() return 1 end
+    local uiCenter = UIParent.GetCenter
+    UIParent.GetCenter = function() return 960, 540 end
+    Mock.Fire("PLAYER_LOGOUT")
+    check(ns.db.hud.x == 200 and ns.db.hud.y == -100, "position: logout stores where the HUD actually is")
+    hud2.GetCenter, hud2.GetNumPoints, UIParent.GetCenter = nil, nil, uiCenter
     ns.db.hud.scale, ns.db.hud.x, ns.db.hud.y = 1, 0, -170
     ns.RefreshAll()
     clean("position")

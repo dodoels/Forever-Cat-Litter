@@ -179,7 +179,8 @@ CENTER/CENTER offsets in **UIParent units** (`ConvertToCenterPos` multiplies by 
 scale ratio) and the frame is placed by dividing that ratio back out, so an element that keeps
 its own frame-space offsets must divide by its scale on save and multiply on load. Its anchor
 system ("attach to another element") places a frame without calling `savePos`, so an addon must
-not re-apply its stored position on unrelated refreshes. *source; the 2026-11-17 player report
+not re-apply its stored position on unrelated refreshes, and should store its live position on
+`PLAYER_LOGOUT` (also fired by /reload) so the next login restores what the player sees. *source; the 2026-11-17 player report
 "any option change moves the HUD back to its start" matched this.*
 
 ## Dead ends (from the reference addons; don't retry)

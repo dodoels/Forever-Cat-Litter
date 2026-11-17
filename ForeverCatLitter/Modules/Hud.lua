@@ -79,6 +79,25 @@ function Hud:ApplyPosition()
     applied.point, applied.x, applied.y = point, x, y
 end
 
+-- Stores where the HUD really is on screen as db.hud.x / y (offsets from the screen centre, in
+-- the HUD's own scaled units, as SetPoint takes them). Whoever moved it (our handle, EllesmereUI's
+-- unlock mode or its anchors, another mover), the next login puts it back there. Returns true if
+-- it read a position.
+function Hud.CapturePosition()
+    local scale = root:GetScale() or 1
+    local centerX, centerY = root:GetCenter()
+    local parentX, parentY = UIParent:GetCenter()
+    if not (centerX and centerY and parentX and parentY) or scale <= 0 then
+        return false
+    end
+    local db = ns.db.hud
+    db.point = "CENTER"
+    db.x = ns.Round(centerX - parentX / scale)
+    db.y = ns.Round(centerY - parentY / scale)
+    applied.point, applied.x, applied.y = db.point, db.x, db.y
+    return true
+end
+
 local function PositionChanged()
     local db = ns.db.hud
     return applied.point ~= (db.point or "CENTER") or applied.x ~= (db.x or 0) or applied.y ~= (db.y or 0)
@@ -121,6 +140,12 @@ function Hud:OnEnable()
     ns.On("PLAYER_REGEN_ENABLED", function()
         if geometryPending then
             ApplyGeometry()
+        end
+    end)
+    -- Logout and /reload: keep the place the player sees, not only what our settings last said.
+    ns.On("PLAYER_LOGOUT", function()
+        if ns.db and root:GetNumPoints() > 0 then
+            Hud.CapturePosition()
         end
     end)
 end

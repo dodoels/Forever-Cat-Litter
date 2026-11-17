@@ -12,8 +12,9 @@
 - A red X on Rip, Rake and Lacerate when your target is an elemental, undead or mechanical (bleeds don't work on them; each type has its own switch).
 - Icons can be round or rounded, with shaded edges or gloss, and their own border. One setting
   (Appearance → Icons) covers the cooldown rows, the shapeshift counter and the Clearcasting icon.
-- Fixed: changing any option moved the HUD back to its starting position when it had been placed
-  with EllesmereUI's unlock mode; a scaled HUD placed there also kept its spot after a reload.
+- Fixed: the HUD went back to its starting position after an option change, a loading screen, a
+  relog or a reload when it had been placed with EllesmereUI's unlock mode (or another mover). It
+  now remembers where it actually is.
 - A link to the Druid Discord on the About page and in the game's AddOns settings.
 - Settings tidied up: combo points moved onto the Resource Bars page; the second row's mana and
   background energy options are in one section; what a cooldown icon shows (numbers, swipe,

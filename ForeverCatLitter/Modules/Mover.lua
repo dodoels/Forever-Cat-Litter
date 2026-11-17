@@ -37,19 +37,9 @@ local function Fit()
 end
 
 local function SavePosition()
-    local hud = ns.hud
-    local scale = hud:GetScale()
-    local centerX, centerY = hud:GetCenter()
-    local parentX, parentY = UIParent:GetCenter()
-    if not (centerX and parentX) then
-        return
+    if ns.modules.Hud.CapturePosition() then
+        ns.modules.Hud:ApplyPosition()
     end
-    local db = ns.db.hud
-    db.point = "CENTER"
-    -- GetCenter is in the frame's own scale; offsets passed to SetPoint are too.
-    db.x = ns.Round(centerX - parentX / scale)
-    db.y = ns.Round(centerY - parentY / scale)
-    ns.modules.Hud:ApplyPosition()
     Fit()
 end
 

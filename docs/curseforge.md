@@ -30,7 +30,7 @@ editor (the Markdown versions below are kept for other sites).
      the project page). The CurseForge app also uses it to match installs.
    - Create an API token at <https://authors.curseforge.com/#/settings/api-tokens> and store it in
      GitHub: repository → Settings → Secrets and variables → Actions → New repository secret,
-     name `CF_API_KEY`.
+     name `CURSE_TOKEN` (the workflow also accepts `CF_API_KEY`).
 6. **Each release after that**: set `## Version` in the `.toc`, add the entry to `CHANGELOG.md`,
    push, wait for CI to pass, then tag:
    `git tag v<version>` and `git push origin v<version>`.

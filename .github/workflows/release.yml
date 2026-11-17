@@ -6,7 +6,7 @@
 # to CurseForge as that release type.
 #
 # CurseForge needs two things, both set once:
-#   * the repository secret CF_API_KEY (an API token from https://authors.curseforge.com/#/settings/api-tokens)
+#   * the repository secret CURSE_TOKEN (or CF_API_KEY): an API token from https://authors.curseforge.com/#/settings/api-tokens)
 #   * `## X-Curse-Project-ID: <id>` in the .toc
 # Without them the upload step runs as a dry run: it packages but uploads nothing.
 #
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_API_KEY: ${{ secrets.CURSE_TOKEN || secrets.CF_API_KEY }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4

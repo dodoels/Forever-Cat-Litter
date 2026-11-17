@@ -21,7 +21,7 @@
   greying, opacity) is set once for both rows; the hints page is grouped by form. Your settings
   carry over.
 - Outside Cat Form the combo point row is filled by a dark bar instead of an empty gap (or empty,
-  dimmed points, or nothing: your choice on the Combo Points page).
+  dimmed points, or nothing: your choice on the Resource Bars page).
 
 ## 1.0.0
 

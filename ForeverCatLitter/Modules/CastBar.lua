@@ -3,7 +3,12 @@
 --
 -- Why it exists: EllesmereUI's Resource Bars carry their own player cast bar and hide the game's
 -- while they run; switching them off (the onboarding prompt) took the player's cast bar with them
--- (owner, 2026-11-18). The game's own cast bar is never touched here.
+-- (owner, 2026-11-18). The game's own cast bar is never touched here: Edit Mode offers no way to
+-- hide it (its settings are size, lock to player frame, cast time: EditModeCastBarSetting), and
+-- hiding it from code means re-parenting a Blizzard frame. So by default (castbar.mode "auto")
+-- this bar steps aside: while casting it reads whether the game's player cast bar is visible
+-- (read only) and shows only when it isn't, e.g. when another addon suppresses it. With all of
+-- EllesmereUI off the game's bar is back, and there is still just one (owner, 2026-11-18).
 --
 -- Cast timings may be secret in combat, so the fill is a StatusBar timed by the cast's duration
 -- object (UnitCastingDuration / UnitChannelDuration -> SetTimerDuration), and the time text
@@ -36,6 +41,24 @@ overlay:SetFrameLevel(frame:GetFrameLevel() + 6)
 local nameText = overlay:CreateFontString(nil, "OVERLAY")
 local timeText = overlay:CreateFontString(nil, "OVERLAY")
 Cast.frame, Cast.bar, Cast.nameText, Cast.timeText = frame, bar, nameText, timeText
+
+-- Is the game's own player cast bar on screen? Read only; anything unreadable counts as "no".
+local function GameBarShown()
+    local game = rawget(_G, "PlayerCastingBarFrame") or rawget(_G, "CastingBarFrame")
+    if not (game and game.IsVisible) then
+        return false
+    end
+    local ok, visible = pcall(game.IsVisible, game)
+    if not ok or ns.IsSecret(visible) or not visible then
+        return false
+    end
+    local okAlpha, alpha = pcall(game.GetEffectiveAlpha or game.GetAlpha, game)
+    if okAlpha and not ns.IsSecret(alpha) and type(alpha) == "number" and alpha <= 0.01 then
+        return false
+    end
+    return true
+end
+Cast.GameBarShown = GameBarShown
 
 local channel = false
 local durationObject, startTime, endTime
@@ -99,8 +122,13 @@ local function FormatTime()
     end
 end
 
+local stepAside -- set below: hides the bar while the game's own shows
+
 local function OnUpdate()
     if ns.Forms.IsPreview() then
+        return
+    end
+    if stepAside() then
         return
     end
     if not durationObject and startTime then
@@ -186,8 +214,24 @@ local function Update()
         FormatTime()
     end
     frame:SetShown(shown)
+    if shown and cfg.mode ~= "always" then
+        -- The game's bar may show a moment after the cast event: look again next frame.
+        C_Timer.After(0, stepAside)
+    end
 end
 Cast.Update = Update
+
+-- "auto": while the game's own cast bar is visible, this one stays out of the way.
+stepAside = function()
+    if not (casting and ns.db.castbar.mode ~= "always" and frame:IsShown()) then
+        return false
+    end
+    if GameBarShown() then
+        frame:Hide()
+        return true
+    end
+    return false
+end
 function Cast.IsCasting()
     return casting
 end

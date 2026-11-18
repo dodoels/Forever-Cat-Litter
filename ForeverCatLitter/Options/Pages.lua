@@ -214,6 +214,8 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Header(L["CAST BAR"])
     page:Note(L["Your cast or channel, under (or above) the whole HUD, only while casting; it takes no room, so nothing moves. It never touches the game's own cast bar."])
     page:Toggle(L["Show the cast bar"], "castbar.enabled")
+    page:Dropdown(L["When"], "castbar.mode", Choices("auto", "Only when the game's own cast bar isn't showing", "always", "Always"),
+        L["Automatic avoids two cast bars: Miao Litter's shows only when the game's own is hidden (for example by another addon). The game's own cast bar has no off switch in Edit Mode, and Miao Litter never hides it for you."])
     page:Dropdown(L["Where"], "castbar.position", Choices("below", "Under the HUD", "above", "Above the HUD"))
     page:Slider(L["Height"], "castbar.height", 8, 32, 1, "%d")
     page:Slider(L["Width (0 = as wide as the HUD)"], "castbar.width", 0, 500, 2, "%d")

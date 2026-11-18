@@ -173,6 +173,11 @@ first version (inactive -> active only) fire only now and then in Cat Form.*
 | A stop event can arrive while the cast still reads as running | reported (Catnip, seen 2026-10-03): re-check 0.2 s and 1 s after a stop |
 | EllesmereUI's Resource Bars carry their own player cast bar (`ERB_CastBar`) and hide the game's while they run (`EllesmereUI.SetPlayerCastBarSuppressed`) | source (EllesmereUI `EUI_ResourceBars_Anchors.lua`, `EllesmereUI_SharedHelpers.lua`). Turning them off removed the owner's cast bar (2026-11-18); hence Miao Litter's own |
 
+Edit Mode's cast bar settings are size, lock to player frame and cast time only
+(`EditModeCastBarSetting`, generated docs): no way to hide it. Reading whether it is visible
+(`PlayerCastingBarFrame:IsVisible()`) is read only. With all of EllesmereUI off the game's bar came
+back next to ours (owner, 2026-11-18); hence `castbar.mode` "auto".
+
 The game's own cast bar is never touched (EllesmereUI's handling of it needs re-parenting around
 Edit Mode, which is exactly the taint risk this addon avoids).
 

@@ -1078,6 +1078,26 @@ local function section_cast_bar()
     state.casting = nil
     Mock.Advance(1.2)
     check(not CB.frame:IsShown(), "cast bar: the re-check after a stop catches a late end")
+    -- The game's own cast bar showing: "auto" steps aside, "always" doesn't.
+    PlayerCastingBarFrame = CreateFrame("Frame", nil, UIParent)
+    PlayerCastingBarFrame.IsVisible = function() return true end
+    state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-4", 5176)
+    Mock.Advance(0.1)
+    check(not CB.frame:IsShown(), "cast bar: steps aside while the game's own shows")
+    ns.db.castbar.mode = "always"
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-4", 5176)
+    Mock.Advance(0.1)
+    check(CB.frame:IsShown(), "cast bar: always mode shows it anyway")
+    ns.db.castbar.mode = "auto"
+    PlayerCastingBarFrame.IsVisible = function() return false end
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-4", 5176)
+    Mock.Advance(0.1)
+    check(CB.frame:IsShown(), "cast bar: shows when the game's own is hidden (by another addon)")
+    PlayerCastingBarFrame = nil
+    state.casting = nil
+    Mock.Fire("UNIT_SPELLCAST_STOP", "player", "cast-4", 5176)
+    Mock.Advance(1.2)
     setCombat(false)
     ns.db.castbar.enabled = false
     state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }

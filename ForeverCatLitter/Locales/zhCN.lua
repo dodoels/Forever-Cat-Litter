@@ -585,4 +585,6 @@ ns.RegisterLocale("zhCN", {
     ["Channel colour"] = "引导颜色",
     ["Sample cast"] = "示例施法",
     ["EllesmereUI Resource Bars (with its cast bar: Miao Litter has its own)"] = "EllesmereUI 资源条（含它的施法条，猫砂有自己的施法条）",
+    ["Only when the game's own cast bar isn't showing"] = "游戏自带的施法条不显示时才显示",
+    ["Automatic avoids two cast bars: Miao Litter's shows only when the game's own is hidden (for example by another addon). The game's own cast bar has no off switch in Edit Mode, and Miao Litter never hides it for you."] = "自动模式可以避免出现两个施法条：只有游戏自带的施法条被隐藏时（比如被别的插件隐藏），猫砂的才会显示。游戏自带的施法条在编辑模式里没有关闭选项，猫砂也不会替你去隐藏它。",
 })

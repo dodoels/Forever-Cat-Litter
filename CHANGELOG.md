@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The cast bar no longer doubles up with the game's own: by default it shows only while the
+  game's cast bar is hidden (for example by another addon). "Always" is an option.
+
 ## 1.5.0
 
 - New: a cast bar under the HUD (or above it), only while you cast. Turning off EllesmereUI's

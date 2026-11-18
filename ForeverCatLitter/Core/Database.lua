@@ -127,6 +127,7 @@ ns.DEFAULTS = {
     -- Cast bar under (or above) the whole HUD, while casting (Modules/CastBar.lua).
     castbar = {
         enabled = true,
+        mode = "auto", -- auto (only while the game's own cast bar isn't showing) | always
         position = "below", -- below | above the whole HUD
         x = 0,
         y = 0,

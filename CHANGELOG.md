@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - First login: one simple prompt lists what Miao Litter replaces (the game's own cooldown
   display, EllesmereUI's Cooldown Manager and Resource Bars) and turns them off, for this

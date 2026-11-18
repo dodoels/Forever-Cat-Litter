@@ -462,10 +462,19 @@ local function section_14()
     state.addons.EllesmereUICooldownManager, state.addons.EllesmereUIResourceBars = false, false
     Mock.Fire("PLAYER_ENTERING_WORLD")
     Mock.Advance(4)
-    check(state.cvars.cooldownViewerEnabled == false and ns.global.nativeRestore, "native: hidden on this druid, noted for restore")
+    check(state.cvars.cooldownViewerEnabled == false and ns.global.nativeRestore.Tester, "native: hidden on this druid, noted for this character")
     check(not ForeverCatLitterOnboarding:IsShown(), "onboarding: nothing left to ask")
     Mock.Fire("PLAYER_LOGOUT")
-    check(state.cvars.cooldownViewerEnabled == true and ns.global.nativeRestore == nil, "native: put back at logout")
+    check(state.cvars.cooldownViewerEnabled == true and ns.global.nativeRestore.Tester == nil, "native: put back at logout")
+    -- A flag another character left behind (its session ended without a logout) is not acted on here.
+    ns.global.nativeRestore.Someone = true
+    state.cvars.cooldownViewerEnabled = false
+    ns.db.native.hide = false
+    Mock.Fire("PLAYER_LOGOUT")
+    check(state.cvars.cooldownViewerEnabled == false, "native: another character's flag never switches this one's display")
+    ns.global.nativeRestore.Someone = nil
+    state.cvars.cooldownViewerEnabled = true
+    ns.db.native.hide = true
     Mock.Fire("PLAYER_ENTERING_WORLD")
     Mock.Advance(4)
     check(state.cvars.cooldownViewerEnabled == false, "native: hidden again on the next login")

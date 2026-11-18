@@ -86,6 +86,15 @@ local function NativeOn()
     return ns.modules.NativeCDM.DisplayEnabled() == true
 end
 
+-- "This character switched the display off and owes a restore", per character key, so a session
+-- of one character that ended without a logout can never make another character turn its own
+-- display on.
+local function Owed()
+    local key = CharacterKey() or "?"
+    ns.global.nativeRestore = type(ns.global.nativeRestore) == "table" and ns.global.nativeRestore or {}
+    return ns.global.nativeRestore, key
+end
+
 local function SetCVarSafely(value)
     if ns.InCombat() or not (C_CVar and C_CVar.SetCVar) then
         return false
@@ -109,17 +118,22 @@ local function ApplyNativeHide()
         return
     end
     if SetCVarSafely("0") then
-        ns.global.nativeRestore = true
+        local owed, key = Owed()
+        owed[key] = true
     end
 end
 ns.ApplyNativeHide = ApplyNativeHide
 
 local function RestoreNative()
-    if ns.global and ns.global.nativeRestore then
+    if not ns.global then
+        return
+    end
+    local owed, key = Owed()
+    if owed[key] then
         -- At logout the attempt is made even in combat; if refused, the flag stays and the next
         -- login of this druid puts things right.
         if C_CVar and C_CVar.SetCVar and pcall(C_CVar.SetCVar, CVAR, "1") then
-            ns.global.nativeRestore = nil
+            owed[key] = nil
         end
     end
 end
@@ -132,10 +146,9 @@ function ns.SetNativeHidden(hidden)
         ApplyNativeHide()
         return not NativeOn() or ns.InCombat()
     end
-    if ns.global.nativeRestore then
-        if SetCVarSafely("1") then
-            ns.global.nativeRestore = nil
-        end
+    local owed, key = Owed()
+    if owed[key] and SetCVarSafely("1") then
+        owed[key] = nil
     end
     return true
 end

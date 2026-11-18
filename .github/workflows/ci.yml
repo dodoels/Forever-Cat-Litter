@@ -60,6 +60,16 @@ jobs:
           glua tests/run.lua
           glua tests/run_other_class.lua
 
+      # Every released version's saved variables, upgraded: settings kept, nothing errors, nothing
+      # outside the addon changed (tests/run_upgrades.lua).
+      - name: Upgrade tests
+        run: |
+          status=0
+          for fixture in tests/fixtures/sv_*.lua; do
+            glua tests/run_upgrades.lua "$fixture" || status=1
+          done
+          exit $status
+
       - name: Build the zip
         run: python tools/package.py
 

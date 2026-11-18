@@ -61,6 +61,28 @@ def main():
             if not any(os.path.isfile(os.path.join(BASE, "Media", folder, c)) for c in candidates):
                 problems.append("media file missing: Media/%s/%s (%s)" % (folder, name, path))
 
+    # Calls that change things outside this addon. The owner's first rule: never break the player's
+    # game setup. Each is allowed only where it is reviewed and tested (Options/Onboarding.lua: on
+    # the player's choice, this character only, put back where possible); the rest never.
+    allowed = {
+        "SetCVar": {"Options/Onboarding.lua"},
+        "DisableAddOn": {"Options/Onboarding.lua"},
+        "EnableAddOn": {"Options/Onboarding.lua"},
+        "SaveAddOns": {"Options/Onboarding.lua"},
+        "ReloadUI": {"Options/Onboarding.lua", "Options/Pages.lua"},
+    }
+    never = ["SetBinding", "SaveBindings", "C_EditMode.", "ConsoleExec", "SetCVarBitfield", "SendChatMessage",
+             "PickupAction", "PlaceAction", "Settings.SetValue", "DisableAllAddOns", "ResetCVars"]
+    for path in sorted(on_disk):
+        for number, line in enumerate(read(os.path.join(BASE, path)).splitlines(), 1):
+            code = line.split("--", 1)[0]
+            for name, files in allowed.items():
+                if re.search(r"\b" + re.escape(name) + r"\b", code) and path not in files:
+                    problems.append("%s outside its reviewed place: %s:%d" % (name, path, number))
+            for name in never:
+                if name in code:
+                    problems.append("%s is never used (it changes the player's setup): %s:%d" % (name, path, number))
+
     version = re.search(r"^## Version: (.+)$", toc, flags=re.M)
     if not version:
         problems.append("no ## Version in the .toc")

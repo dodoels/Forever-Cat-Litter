@@ -64,16 +64,26 @@ local function GameBar()
 end
 
 -- "replace": the game's bar stops hearing casts. Only events it is registered for are taken.
+-- Safe to call again: it takes whatever got registered again since (checked at login, on
+-- entering the world and at each cast start), so the game's bar can't come back mid-session.
 local function SilenceGameBar()
     local game = GameBar()
-    if taken or not (game and game.IsEventRegistered and game.UnregisterEvent) then
+    if not (game and game.IsEventRegistered and game.UnregisterEvent) then
         return
     end
-    taken = {}
+    taken = taken or {}
     for _, event in ipairs(GAME_CAST_EVENTS) do
         local ok, registered = pcall(game.IsEventRegistered, game, event)
         if ok and registered == true and pcall(game.UnregisterEvent, game, event) then
-            taken[#taken + 1] = event
+            local known = false
+            for _, have in ipairs(taken) do
+                if have == event then
+                    known = true
+                end
+            end
+            if not known then
+                taken[#taken + 1] = event
+            end
         end
     end
 end
@@ -97,6 +107,22 @@ end
 Cast.SilenceGameBar, Cast.RestoreGameBar = SilenceGameBar, RestoreGameBar
 function Cast.TookGameBar()
     return taken ~= nil
+end
+
+-- For /miao status: mode, whether the game's bar exists and still hears casts, events taken.
+function Cast.Diagnose()
+    local game = GameBar()
+    local listening
+    if game and game.IsEventRegistered then
+        local ok, registered = pcall(game.IsEventRegistered, game, "UNIT_SPELLCAST_START")
+        listening = ok and registered == true
+    end
+    return ns.db.castbar.mode, game ~= nil, listening, taken and #taken or 0
+end
+
+local function Replacing()
+    local cfg = ns.db.castbar
+    return cfg.enabled and cfg.mode == "replace"
 end
 
 -- Is the game's own player cast bar on screen? Read only; anything unreadable counts as "no".
@@ -353,6 +379,9 @@ end
 
 local function OnStart(_, unit)
     if unit == "player" then
+        if Replacing() then
+            SilenceGameBar() -- in case something gave it its events back
+        end
         Update()
     end
 end
@@ -374,4 +403,9 @@ function Cast:OnEnable()
         ns.OnUnit(event, OnStop)
     end
     ns.Listen("LAYOUT_APPLIED", Place)
+    ns.On("PLAYER_ENTERING_WORLD", function()
+        if Replacing() then
+            SilenceGameBar()
+        end
+    end)
 end

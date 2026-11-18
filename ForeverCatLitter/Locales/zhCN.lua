@@ -590,4 +590,8 @@ ns.RegisterLocale("zhCN", {
     ["Keep it; show Miao Litter's only when it is hidden"] = "保留它，它不显示时才显示猫砂的",
     ["Show both"] = "两个都显示",
     ["Replace: the game's cast bar stops receiving cast events while Miao Litter's is on (as EllesmereUI's unit frames do it); nothing of it is moved or hidden, and switching back gives it its events again. A reload resets it too."] = "替换：猫砂施法条开着时，游戏自带的施法条收不到施法事件，所以不会出现（EllesmereUI 的单元框体也是这么做的）；不会移动或隐藏它，切回其他选项就把事件还给它，重载界面也会自动恢复。",
+    ["Cast bar:"] = "施法条：",
+    ["game's cast bar found:"] = "找到游戏施法条：",
+    ["it still hears casts:"] = "它还在收施法事件：",
+    ["events taken:"] = "拿走的事件数：",
 })

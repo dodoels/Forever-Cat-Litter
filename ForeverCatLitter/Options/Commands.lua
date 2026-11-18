@@ -18,6 +18,9 @@ local function Status()
     ns.Print("EllesmereUI:", tostring(eui.loaded), "· CDM:", tostring(eui.cooldownManager),
         "· Resource Bars:", tostring(eui.resourceBars), "· plugin:", tostring(eui.plugin), "· unlock:", tostring(eui.unlock))
     ns.Print(L["Step curves available:"], tostring(ns.CAN_CURVE), "·", L["restricted now:"], tostring(ns.Restricted()))
+    local mode, gameBar, listening, taken = ns.modules.CastBar.Diagnose()
+    ns.Print(L["Cast bar:"], tostring(mode), "·", L["game's cast bar found:"], tostring(gameBar),
+        "·", L["it still hears casts:"], tostring(listening), "·", L["events taken:"], tostring(taken))
     if ns.lastError then
         ns.Print("|cffff4040" .. L["last error:"] .. "|r", ns.lastError)
     end

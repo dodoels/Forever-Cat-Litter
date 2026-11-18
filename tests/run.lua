@@ -1088,6 +1088,18 @@ local function section_cast_bar()
     check(ns.db.castbar.mode == "replace" and not game:IsEventRegistered("UNIT_SPELLCAST_START")
         and not game:IsEventRegistered("UNIT_SPELLCAST_CHANNEL_START"), "replace: the game's cast bar no longer hears casts")
     check(not game:IsEventRegistered("UNIT_SPELLCAST_INTERRUPTED"), "replace: an event it didn't have isn't added")
+    -- Something gives it its events back mid-session: the next cast start takes them again.
+    game:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+    state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-5", 5176)
+    Mock.Advance(0.1)
+    check(not game:IsEventRegistered("UNIT_SPELLCAST_START"), "replace: events given back by something else are taken again")
+    local mode, found, listening, takenCount = CB.Diagnose()
+    check(mode == "replace" and found and listening == false and takenCount == 3, "replace: /miao status can report it")
+    SlashCmdList.FOREVERCATLITTER("status")
+    state.casting = nil
+    Mock.Fire("UNIT_SPELLCAST_STOP", "player", "cast-5", 5176)
+    Mock.Advance(1.2)
     ns.db.castbar.mode = "auto"
     ns.RefreshAll()
     check(game:IsEventRegistered("UNIT_SPELLCAST_START") and game:IsEventRegistered("UNIT_SPELLCAST_CHANNEL_START")

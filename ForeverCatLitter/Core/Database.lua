@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 4
+local DB_VERSION = 5
 local DEFAULT_PROFILE = "Default"
 
 local function Row(size, perRow, offForm)
@@ -108,7 +108,7 @@ ns.DEFAULTS = {
     -- Swing timer: a line inside the bottom of the main bar (Modules/Swing.lua).
     swing = {
         enabled = true,
-        showIn = { cat = true, bear = true },
+        showIn = { cat = true, bear = true, caster = true }, -- caster form melees too
         thickness = 3,
         color = { 1, 1, 1, 0.9 },
         maulColor = { 1, 0.59, 0.12, 1 }, -- while Maul is queued
@@ -331,6 +331,14 @@ local function Migrate(root)
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" and type(profile.energy) == "table" and type(profile.energy.showIn) == "table" then
                 profile.energy.showIn.travel = true
+            end
+        end
+    end
+    if from < 5 and type(root.profiles) == "table" then
+        -- 1.3.1: the swing timer shows in caster form too (it auto-attacks).
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" and type(profile.swing) == "table" and type(profile.swing.showIn) == "table" then
+                profile.swing.showIn.caster = true
             end
         end
     end

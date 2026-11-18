@@ -401,7 +401,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 4 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 5 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -411,7 +411,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 4 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 5 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
@@ -830,7 +830,9 @@ local function section_swing_gcd()
     setForm(1)
     check(Swing.line:IsShown(), "swing: shown in Cat Form")
     setForm(nil)
-    check(not Swing.line:IsShown(), "swing: hidden in caster form")
+    check(Swing.line:IsShown(), "swing: shown in caster form (it melees too)")
+    setForm(31)
+    check(not Swing.line:IsShown(), "swing: hidden in Moonkin Form")
     setForm(8)
     check(Swing.line:IsShown(), "swing: shown in Bear Form")
     setCombat(true)

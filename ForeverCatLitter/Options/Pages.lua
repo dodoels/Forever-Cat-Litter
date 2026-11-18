@@ -166,6 +166,7 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Toggle(L["Show the swing timer"], "swing.enabled")
     page:Toggle(L["In Cat Form"], "swing.showIn.cat")
     page:Toggle(L["In Bear Form"], "swing.showIn.bear")
+    page:Toggle(L["In caster form"], "swing.showIn.caster")
     page:Slider(L["Thickness"], "swing.thickness", 1, 8, 1, "%d")
     page:Color(L["Colour"], "swing.color", true)
     page:Color(L["Colour while Maul is queued"], "swing.maulColor", true)

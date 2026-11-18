@@ -13,7 +13,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form) |
 | `mana` | `enabled` (kept true since 1.1.0; no form ticked = off), `text`, `showIn.cat`, `showIn.bear` |
 | `energy` | `enabled` (as `mana`), `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
-| `swing` | `enabled`, `showIn.cat`, `showIn.bear`, `thickness`, `color`, `maulColor`, `backAlpha` |
+| `swing` | `enabled`, `showIn.cat`, `showIn.bear`, `showIn.caster`, `thickness`, `color`, `maulColor`, `backAlpha` |
 | `gcd` | `enabled`, `thickness`, `color` |
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |

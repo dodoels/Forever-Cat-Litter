@@ -1,5 +1,5 @@
 -- Swing timer: a thin line inside the bottom of the main bar that fills from left to right until
--- the next auto-attack. Cat and Bear Form by default (swing.showIn). It sits inside the main bar,
+-- the next auto-attack. Cat, Bear and caster form by default (swing.showIn). It sits inside the main bar,
 -- so it takes no room in the layout and nothing moves.
 --
 -- Timing comes from the PLAYER_SWING event (duration, weapon slot); its duration is a plain number

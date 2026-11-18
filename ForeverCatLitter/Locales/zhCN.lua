@@ -534,4 +534,5 @@ ns.RegisterLocale("zhCN", {
     ["Show the global cooldown"] = "显示公共冷却",
     ["In Cat Form"] = "猎豹形态",
     ["In Bear Form"] = "熊形态",
+    ["In caster form"] = "人形态",
 })

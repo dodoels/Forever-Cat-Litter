@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The swing timer also shows in caster form (you can melee there too).
 - Fixed: the global cooldown line around the main bar only showed now and then in Cat Form, when
   abilities were pressed back to back.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1
 
 - Shapeshift counter: choose which forms are counted and their order (the big cell is your current
   form; in caster form, the first of your order). Shapeshift Counter page, "Forms".

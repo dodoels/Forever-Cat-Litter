@@ -62,6 +62,9 @@ Why each choice:
   `barBottom`: combo, main bar, second row, health, swing), the same in every form.
 - `tests/run.lua` ("bar group") checks every row and badge keeps its place in all five forms with
   every optional row on.
+- **The cast bar is not a row.** It shows only while casting, so as a row it would either leave a
+  hole most of the time or move things when it appears. It hangs under (or above) the whole HUD
+  instead, taking no room (since 1.5.0).
 
 ## Themes
 

@@ -22,6 +22,7 @@ ForeverCatLitter/
   Modules/ResourceBars.lua   primary bar and the fixed second row (mana / background energy)
   Modules/Swing.lua          swing timer line in the main bar (PLAYER_SWING)
   Modules/GcdBorder.lua      GCD trail around the main bar border
+  Modules/CastBar.lua        player cast bar under / above the HUD (not a block)
   Modules/HealthBar.lua      optional health bar block ("health")
   Modules/ComboPoints.lua    five gated StatusBars
   Modules/ShiftCounter.lua   shift and Shifting Power badges, curve-driven digits

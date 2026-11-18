@@ -266,7 +266,7 @@ function ns.OverlappingDisplays()
         list[#list + 1] = { key = "eui_cdm", name = L["EllesmereUI Cooldown Manager"] }
     end
     if ns.Ellesmere.ModuleLoaded(EUI_BARS) then
-        list[#list + 1] = { key = "eui_bars", name = L["EllesmereUI Resource Bars"] }
+        list[#list + 1] = { key = "eui_bars", name = L["EllesmereUI Resource Bars (with its cast bar: Miao Litter has its own)"] }
     end
     return list
 end

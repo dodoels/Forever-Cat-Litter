@@ -124,6 +124,20 @@ ns.DEFAULTS = {
         color = { 1, 1, 1, 0.85 }, -- with colorMode custom
         head = true, -- a glowing dot at the moving end
     },
+    -- Cast bar under (or above) the whole HUD, while casting (Modules/CastBar.lua).
+    castbar = {
+        enabled = true,
+        position = "below", -- below | above the whole HUD
+        x = 0,
+        y = 0,
+        width = 0, -- 0 = the HUD's width
+        height = 16,
+        showIcon = true,
+        showName = true,
+        showTime = true,
+        castColor = { 1, 0.7, 0, 1 },
+        channelColor = { 0.3, 0.8, 1, 1 },
+    },
     -- Player health, off by default (Modules/HealthBar.lua).
     health = {
         enabled = false,

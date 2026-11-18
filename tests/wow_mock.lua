@@ -196,6 +196,7 @@ function Frame:SetTexture(path) self.__texture = path end
 function Frame:GetTexture() return self.__texture end
 function Frame:SetMinMaxValues(low, high) self.__min, self.__max = low, high end
 function Frame:SetValue(value) self.__value = value end
+function Frame:SetTimerDuration(duration, interpolation, direction) self.__timer = { duration, direction } end
 function Frame:GetValue() return self.__value end
 function Frame:SetStatusBarTexture(path) self.__barTexture = self.__barTexture or NewObject("Texture", self); self.__barTexture.__texture = path end
 function Frame:GetStatusBarTexture() return self.__barTexture end
@@ -258,6 +259,7 @@ Enum = {
     PowerType = { Mana = 0, Rage = 1, Energy = 3, ComboPoints = 4 },
     LuaCurveType = { Linear = 0, Step = 1 },
     StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 },
+    StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
     CooldownViewerCategory = { Essential = 0, Utility = 1, TrackedBuff = 2, TrackedBar = 3 },
     DurationTextBindingProperty = { RemainingDuration = 0 },
     UITextureSliceMode = { Stretched = 0 },
@@ -310,6 +312,30 @@ function UnitCreatureType(unit)
     return nil
 end
 C_CreatureInfo = { GetCreatureTypeInfo = function(id) return id == 4 and { name = "Elemental" } or nil end }
+-- Casting: state.casting = { name, texture, start (s), length (s), channel = bool }
+local Duration = {}
+Duration.__index = Duration
+function Duration:SetTimeFromStart(start, length) self.start, self.length = start, length end
+function Duration:GetElapsedDuration() return MaybeSecret(Mock.time - self.start) end
+function Duration:GetRemainingDuration() return MaybeSecret(self.start + self.length - Mock.time) end
+function Duration:GetTotalDuration() return MaybeSecret(self.length) end
+C_DurationUtil = { CreateDuration = function() return setmetatable({ start = 0, length = 0 }, Duration) end }
+local function CastInfo(wantChannel)
+    local c = state.casting
+    if not c or (c.channel and true or false) ~= wantChannel then return nil end
+    return c.name, c.name, c.texture, MaybeSecret(c.start * 1000), MaybeSecret((c.start + c.length) * 1000)
+end
+function UnitCastingInfo(unit) if unit == "player" then return CastInfo(false) end end
+function UnitChannelInfo(unit) if unit == "player" then return CastInfo(true) end end
+local function CastDuration(wantChannel)
+    local c = state.casting
+    if not c or (c.channel and true or false) ~= wantChannel then return nil end
+    local d = setmetatable({}, Duration)
+    d:SetTimeFromStart(c.start, c.length)
+    return d
+end
+function UnitCastingDuration(unit) if unit == "player" then return CastDuration(false) end end
+function UnitChannelDuration(unit) if unit == "player" then return CastDuration(true) end end
 function UnitHealth() return MaybeSecret(state.healthValue or 9000) end
 function UnitHealthMax() return MaybeSecret(state.healthMax or 10000) end
 function UnitHealthPercent(_, _, curve)

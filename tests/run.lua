@@ -1052,6 +1052,45 @@ local function section_bar_group()
 end
 section_bar_group()
 
+local function section_cast_bar()
+    local CB = ns.modules.CastBar
+    setForm(nil)
+    check(not CB.frame:IsShown(), "cast bar: hidden while not casting")
+    local before = anchor(bars.primary)
+    setCombat(true)
+    state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-1", 5176)
+    Mock.Advance(0.5)
+    check(CB.frame:IsShown() and CB.bar.__timer and CB.bar.__timer[2] == Enum.StatusBarTimerDirection.ElapsedTime,
+        "cast bar: a cast fills from the game's duration object")
+    check(CB.timeText:GetText() ~= "" and CB.nameText:GetText() == "Wrath", "cast bar: name and time, secrets passed to the text")
+    check(anchor(bars.primary) == before, "cast bar: takes no room, nothing moves")
+    state.casting = nil
+    Mock.Fire("UNIT_SPELLCAST_STOP", "player", "cast-1", 5176)
+    Mock.Advance(1.2)
+    check(not CB.frame:IsShown(), "cast bar: gone when the cast ends")
+    state.casting = { name = "Tranquility", texture = "icon:740", start = Mock.time, length = 8, channel = true }
+    Mock.Fire("UNIT_SPELLCAST_CHANNEL_START", "player", "cast-2", 740)
+    Mock.Advance(0.1)
+    check(CB.frame:IsShown() and CB.bar.__timer[2] == Enum.StatusBarTimerDirection.RemainingTime, "cast bar: a channel drains")
+    -- A stop event while the cast still reads as running: the late re-check hides it.
+    Mock.Fire("UNIT_SPELLCAST_CHANNEL_STOP", "player", "cast-2", 740)
+    state.casting = nil
+    Mock.Advance(1.2)
+    check(not CB.frame:IsShown(), "cast bar: the re-check after a stop catches a late end")
+    setCombat(false)
+    ns.db.castbar.enabled = false
+    state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-3", 5176)
+    Mock.Advance(0.1)
+    check(not CB.frame:IsShown(), "cast bar: can be switched off")
+    state.casting = nil
+    ns.db.castbar.enabled = true
+    ns.RefreshAll()
+    clean("cast bar")
+end
+section_cast_bar()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New: a cast bar under the HUD (or above it), only while you cast. Turning off EllesmereUI's
+  Resource Bars also removed its cast bar; this one takes over. Its own switch, size, position and
+  colours on the Resource Bars page.
 - New Welcome page at the top of the settings: what Miao Litter is, how much you can change, and
   where to start.
 - The first-login prompt now says hello, and a first login with nothing to turn off gets a short

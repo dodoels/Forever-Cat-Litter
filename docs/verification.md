@@ -76,6 +76,14 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
       Cooldown Manager" opens its settings; "Don't remind me" sticks.
 
+## Open: cast bar (next version)
+
+- [ ] Wrath / Healing Touch: the bar fills over the cast with the name and "elapsed / total";
+      Tranquility drains; interrupted or cancelled casts make it go away at once.
+- [ ] In combat too (cast times may be secret).
+- [ ] With EllesmereUI's Resource Bars off, this is the only cast bar; with the game's own cast
+      bar visible as well, two show (the game's is never touched).
+
 ## Open: welcome (next version)
 
 - [ ] A fresh account / cleared saved variables: the welcome appears once; "Open the settings"

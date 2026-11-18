@@ -164,6 +164,18 @@ starts whenever the GCD reads active and none is running, and a player cast of a
 that came 0.10-0.17 s before the cast (Catnip, measured 2026-10-10). *2026-11-17: the owner saw the
 first version (inactive -> active only) fire only now and then in Cat Form.*
 
+## Cast bar
+
+| Fact | Confidence |
+|---|---|
+| `UnitCastingDuration` / `UnitChannelDuration("player")` give a duration object for the running cast; `StatusBar:SetTimerDuration(object, interpolation, direction)` runs a bar from it, secret or not | reported (Catnip `Cast.lua`, after the Forever ThreatPlates castbar; Blizzard generated docs for `SetTimerDuration` and `StatusBarTimerDirection`) |
+| The object's `GetElapsedDuration` / `GetRemainingDuration` / `GetTotalDuration` can go straight to `string.format` | reported (Catnip); Catnip's api-research lists `UnitCastingInfo` times as unverified, so the bar falls back to remaining-only text and to plain times |
+| A stop event can arrive while the cast still reads as running | reported (Catnip, seen 2026-10-03): re-check 0.2 s and 1 s after a stop |
+| EllesmereUI's Resource Bars carry their own player cast bar (`ERB_CastBar`) and hide the game's while they run (`EllesmereUI.SetPlayerCastBarSuppressed`) | source (EllesmereUI `EUI_ResourceBars_Anchors.lua`, `EllesmereUI_SharedHelpers.lua`). Turning them off removed the owner's cast bar (2026-11-18); hence Miao Litter's own |
+
+The game's own cast bar is never touched (EllesmereUI's handling of it needs re-parenting around
+Edit Mode, which is exactly the taint risk this addon avoids).
+
 ## Health
 
 `UnitHealth` / `UnitHealthMax` go straight into the StatusBar; the percentage is

@@ -27,6 +27,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 18 | Bear and moonkin hints from the wowsims APLs, the same way as the cat ones (borders on icons, marks on the bar) | `Hints.lua` (aura timers), `HintsForms.lua` | built |
 | 19 | Nicer cooldown icons: border, texture, and a round option | `Cooldowns.lua` (`StyleIcon`), `icons.*` | built |
 | 24 | Swing timer for Cat, Bear and caster form, on by default; its own row at the bottom of the bars (or inside the main bar) | `Swing.lua` | built |
+| 28 | A cast bar (EllesmereUI's went away with its Resource Bars) under or above the HUD, only while casting, taking no room | `CastBar.lua` | built |
 | 27 | Fixed rows in the bar group: placeholders where a form has nothing, a slot for the health bar, nothing moves on a shapeshift | `Layout.lua`, `ResourceBars.lua`, `Swing.lua`; design.md | built |
 | 25 | GCD as a line running once around the main bar's border | `GcdBorder.lua` | built |
 | 26 | Everything the addon draws can be switched off | every module has `enabled` (and per-form switches where it matters) | built |

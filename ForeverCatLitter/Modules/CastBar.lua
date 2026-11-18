@@ -1,0 +1,271 @@
+-- Cast bar: the player's cast or channel as a bar under (or above) the whole HUD, shown only while
+-- casting. It is not a layout block (it takes no room), so it never moves the HUD.
+--
+-- Why it exists: EllesmereUI's Resource Bars carry their own player cast bar and hide the game's
+-- while they run; switching them off (the onboarding prompt) took the player's cast bar with them
+-- (owner, 2026-11-18). The game's own cast bar is never touched here.
+--
+-- Cast timings may be secret in combat, so the fill is a StatusBar timed by the cast's duration
+-- object (UnitCastingDuration / UnitChannelDuration -> SetTimerDuration), and the time text
+-- passes the object's numbers straight to string.format; names and icons go to SetText /
+-- SetTexture, which accept secrets. This is Catnip's Cast.lua approach (after the Forever
+-- ThreatPlates castbar); docs/api-notes.md marks it reported, not yet seen by us in game. Without
+-- duration objects it falls back to UnitCastingInfo's plain start / end times. A stop event can
+-- arrive while the cast still reads as running (Catnip, 2026-10-03), so it looks again 0.2 s and
+-- 1 s after any stop.
+local ADDON, ns = ...
+if not ns.isDruid then
+    return
+end
+
+local Cast = ns.NewModule("CastBar")
+local Style = ns.Style
+
+local frame = CreateFrame("Frame", nil, ns.hud)
+frame:SetSize(240, 14)
+frame:SetFrameLevel(ns.hud:GetFrameLevel() + 14)
+frame:Hide()
+Style.CreatePanel(frame)
+local bar = CreateFrame("StatusBar", nil, frame)
+bar:SetMinMaxValues(0, 1)
+bar:SetValue(0)
+local icon = frame:CreateTexture(nil, "ARTWORK")
+local overlay = CreateFrame("Frame", nil, frame)
+overlay:SetAllPoints(frame)
+overlay:SetFrameLevel(frame:GetFrameLevel() + 6)
+local nameText = overlay:CreateFontString(nil, "OVERLAY")
+local timeText = overlay:CreateFontString(nil, "OVERLAY")
+Cast.frame, Cast.bar, Cast.nameText, Cast.timeText = frame, bar, nameText, timeText
+
+local channel = false
+local durationObject, startTime, endTime
+local fullFormat = true -- false once the duration object lacks elapsed / total getters
+local casting = false
+
+local function Timer(object, isChannel)
+    if not (bar.SetTimerDuration and Enum.StatusBarTimerDirection) then
+        return false
+    end
+    local direction = isChannel and Enum.StatusBarTimerDirection.RemainingTime or Enum.StatusBarTimerDirection.ElapsedTime
+    local interpolation = Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.Immediate
+    return pcall(bar.SetTimerDuration, bar, object, interpolation, direction)
+end
+
+local function PlainDuration(start, length)
+    if not (C_DurationUtil and C_DurationUtil.CreateDuration) then
+        return nil
+    end
+    local ok, object = pcall(function()
+        local made = C_DurationUtil.CreateDuration()
+        made:SetTimeFromStart(start, length)
+        return made
+    end)
+    return ok and object or nil
+end
+
+-- Created once (this runs every frame while casting: no closure per frame).
+local function FormatFull()
+    -- No "a and b or c" here: that would test a secret's truthiness.
+    local shown
+    if channel then
+        shown = durationObject:GetRemainingDuration()
+    else
+        shown = durationObject:GetElapsedDuration()
+    end
+    timeText:SetText(string.format("%.1f / %.1f", shown, durationObject:GetTotalDuration()))
+end
+
+local function FormatRemaining()
+    timeText:SetText(string.format("%.1f", durationObject:GetRemainingDuration()))
+end
+
+local function FormatTime()
+    if not ns.db.castbar.showTime then
+        timeText:SetText("")
+        return
+    end
+    if durationObject then
+        if fullFormat then
+            if pcall(FormatFull) then
+                return
+            end
+            fullFormat = false
+        end
+        pcall(FormatRemaining)
+    elseif startTime then
+        local now = GetTime()
+        local shown = channel and endTime - now or now - startTime
+        timeText:SetText(string.format("%.1f / %.1f", math.max(shown, 0), endTime - startTime))
+    end
+end
+
+local function OnUpdate()
+    if ns.Forms.IsPreview() then
+        return
+    end
+    if not durationObject and startTime then
+        -- No timer on the bar: move it by hand from the plain times.
+        local length = endTime - startTime
+        local progress = length > 0 and (GetTime() - startTime) / length or 1
+        bar:SetValue(channel and 1 - progress or progress)
+    end
+    FormatTime()
+end
+frame:SetScript("OnUpdate", OnUpdate)
+
+local function IsActive(infoFn)
+    if not infoFn then
+        return false
+    end
+    local ok, active = pcall(function()
+        return infoFn("player") ~= nil
+    end)
+    return ok and active and true or false
+end
+
+-- Starts the bar for the current cast; returns whether it could.
+local function Start(durationFn, infoFn)
+    local name, _, texture, startMS, endMS = infoFn("player")
+    local cfg = ns.db.castbar
+    nameText:SetText(cfg.showName and name or "")
+    icon:SetTexture(texture)
+    durationObject, startTime, endTime = nil, nil, nil
+    bar:SetMinMaxValues(0, 1)
+    if durationFn then
+        local ok, object = pcall(durationFn, "player")
+        if ok and object and Timer(object, channel) then
+            durationObject = object
+            return true
+        end
+    end
+    startMS, endMS = ns.PlainNumber(startMS), ns.PlainNumber(endMS)
+    if not (startMS and endMS) then
+        return false
+    end
+    startTime, endTime = startMS / 1000, endMS / 1000
+    local object = PlainDuration(startTime, endTime - startTime)
+    if object and Timer(object, channel) then
+        durationObject = object
+    end
+    return true
+end
+
+local function Colour()
+    local cfg = ns.db.castbar
+    bar:SetStatusBarColor(Style.Color(channel and cfg.channelColor or cfg.castColor))
+end
+
+local function Update()
+    local cfg = ns.db.castbar
+    if not cfg.enabled then
+        casting = false
+        frame:Hide()
+        return
+    end
+    if ns.Forms.IsPreview() then
+        channel = false
+        Colour()
+        nameText:SetText(cfg.showName and ns.L["Sample cast"] or "")
+        icon:SetTexture(ns.Spells.Icon(5185))
+        bar:SetValue(0.6)
+        timeText:SetText(cfg.showTime and "1.5 / 2.5" or "")
+        frame:Show()
+        return
+    end
+    local shown = false
+    if IsActive(UnitCastingInfo) then
+        channel = false
+        shown = Start(UnitCastingDuration, UnitCastingInfo)
+    elseif IsActive(UnitChannelInfo) then
+        channel = true
+        shown = Start(UnitChannelDuration, UnitChannelInfo)
+    end
+    casting = shown
+    if shown then
+        Colour()
+        FormatTime()
+    end
+    frame:SetShown(shown)
+end
+Cast.Update = Update
+function Cast.IsCasting()
+    return casting
+end
+
+local function RecheckSoon()
+    C_Timer.After(0.2, Update)
+    C_Timer.After(1, Update)
+end
+
+-- Under or above the whole HUD (Layout.bottom / top), with the player's offsets.
+local function Place()
+    local db = ns.db
+    local cfg = db.castbar
+    local layout = ns.modules.Layout
+    local width = cfg.width > 0 and cfg.width or db.hud.width
+    local height = math.max(6, cfg.height)
+    frame:SetSize(width, height)
+    frame:ClearAllPoints()
+    if cfg.position == "above" then
+        frame:SetPoint("BOTTOM", ns.hud, "CENTER", cfg.x, (layout.top or 20) + db.hud.gap + 2 + cfg.y)
+    else
+        frame:SetPoint("TOP", ns.hud, "CENTER", cfg.x, (layout.bottom or -20) - db.hud.gap - 2 + cfg.y)
+    end
+end
+Cast.Place = Place
+
+function Cast:Refresh()
+    local db = ns.db
+    local cfg = db.castbar
+    Place()
+    local inset = Style.ApplyPanel(frame)
+    Style.ApplyShadow(frame)
+    local height = math.max(6, cfg.height)
+    local iconSize = cfg.showIcon and (height - 2 * inset) or 0
+    icon:ClearAllPoints()
+    icon:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -inset)
+    icon:SetSize(math.max(1, iconSize), math.max(1, height - 2 * inset))
+    icon:SetShown(cfg.showIcon)
+    Style.CropIcon(icon)
+    bar:ClearAllPoints()
+    bar:SetPoint("TOPLEFT", frame, "TOPLEFT", inset + iconSize, -inset)
+    bar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
+    bar:SetStatusBarTexture(ns.Media.BarTexture(db.style.barTexture))
+    local fontSize = math.max(8, math.min(db.style.fontSize, height - 2))
+    Style.SetFont(nameText, fontSize, true)
+    Style.SetFont(timeText, fontSize)
+    nameText:ClearAllPoints()
+    nameText:SetPoint("LEFT", bar, "LEFT", 4, 0)
+    nameText:SetPoint("RIGHT", timeText, "LEFT", -4, 0)
+    nameText:SetJustifyH("LEFT")
+    nameText:SetWordWrap(false)
+    timeText:ClearAllPoints()
+    timeText:SetPoint("RIGHT", bar, "RIGHT", -4, 0)
+    Colour()
+    Update()
+end
+
+local function OnStart(_, unit)
+    if unit == "player" then
+        Update()
+    end
+end
+
+local function OnStop(_, unit)
+    if unit == "player" then
+        Update()
+        RecheckSoon()
+    end
+end
+
+function Cast:OnEnable()
+    for _, event in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
+        "UNIT_SPELLCAST_CHANNEL_UPDATE" }) do
+        ns.OnUnit(event, OnStart)
+    end
+    for _, event in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
+        "UNIT_SPELLCAST_CHANNEL_STOP" }) do
+        ns.OnUnit(event, OnStop)
+    end
+    ns.Listen("LAYOUT_APPLIED", Place)
+end

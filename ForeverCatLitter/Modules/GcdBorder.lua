@@ -29,7 +29,6 @@ end
 Gcd.holder, Gcd.edges = holder, edges
 
 local start, length = 0, 0
-local wasActive = false
 local width, height, thickness = 0, 0, 2
 local spans = { 0, 0, 0, 0 } -- edge lengths, set on Refresh (no table per frame)
 
@@ -87,38 +86,82 @@ local function ClassicLength()
     return 1.5
 end
 
-local function OnCooldown()
-    if not holder:IsShown() or not (C_Spell and C_Spell.GetSpellCooldown) then
-        return
+local sweepEnd = 0 -- GetTime() the running trail ends; 0 when none
+local namedAt = 0 -- when the last SPELL_UPDATE_COOLDOWN naming a spell came (a GCD's start)
+
+local function GcdInfo()
+    if not (C_Spell and C_Spell.GetSpellCooldown) then
+        return nil
     end
     local ok, info = pcall(C_Spell.GetSpellCooldown, S.GCD)
-    if not ok or type(info) ~= "table" or ns.IsSecret(info) then
-        return
+    if not ok or type(info) ~= "table" or ns.IsSecret(info) or ns.IsSecret(info.isActive) then
+        return nil
     end
-    local active = info.isActive
-    if ns.IsSecret(active) then
-        return
-    end
-    active = active and true or false
-    if active and not wasActive then
-        start = GetTime()
-        local readable = ns.PlainNumber(info.duration)
-        local begun = ns.PlainNumber(info.startTime)
-        if readable and readable > 0 and readable <= 2 then
-            length = readable
-            if begun and begun > 0 then
-                start = begun
-            end
-        else
-            length = ClassicLength()
+    return info
+end
+
+local function StartTrail(info, from)
+    start = from
+    local readable = ns.PlainNumber(info.duration)
+    local begun = ns.PlainNumber(info.startTime)
+    if readable and readable > 0 and readable <= 2 then
+        length = readable
+        if begun and begun > 0 then
+            start = begun
         end
-        holder:SetScript("OnUpdate", OnUpdate)
-    elseif not active and wasActive then
-        Stop()
+    else
+        length = ClassicLength()
     end
-    wasActive = active
+    sweepEnd = start + length
+    holder:SetScript("OnUpdate", OnUpdate)
+end
+
+-- A GCD that reads active while no trail runs gets one. Judged by time, not by an inactive ->
+-- active change: back-to-back GCDs never read inactive in between (Catnip, Gcd.lua).
+local function OnCooldown(_, spellID)
+    if not holder:IsShown() then
+        return
+    end
+    local now = GetTime()
+    if spellID ~= nil and not ns.IsSecret(spellID) then
+        namedAt = now
+    end
+    local info = GcdInfo()
+    if not info then
+        return
+    end
+    if info.isActive and now >= sweepEnd then
+        StartTrail(info, now)
+    elseif not info.isActive and now < sweepEnd then
+        Stop()
+        sweepEnd = 0
+    end
 end
 Gcd.OnCooldown = OnCooldown
+
+-- A cast of a spell that is itself under the GCD while an older trail still runs means a new GCD
+-- began back to back. The GCD's cooldown update comes 0.10-0.17 s before the cast event (Catnip,
+-- measured 2026-10-10), so the new trail starts from that update. Off-GCD spells (Maul) don't
+-- count: their own isOnGCD is false.
+local function OnCast(_, unit, _, spellID)
+    if unit ~= "player" or not holder:IsShown() or spellID == nil or ns.IsSecret(spellID) then
+        return
+    end
+    local now = GetTime()
+    if now - start < 0.4 then
+        return -- this GCD's own trail
+    end
+    local info = GcdInfo()
+    if not (info and info.isActive) then
+        return
+    end
+    local ok, own = pcall(C_Spell.GetSpellCooldown, spellID)
+    if not ok or type(own) ~= "table" or ns.IsSecret(own) or ns.IsSecret(own.isOnGCD) or own.isOnGCD ~= true then
+        return
+    end
+    StartTrail(info, (now - namedAt <= 0.3) and namedAt or now)
+end
+Gcd.OnCast = OnCast
 
 function Gcd:Refresh()
     local cfg = ns.db.gcd
@@ -136,6 +179,7 @@ function Gcd:Refresh()
     local show = cfg.enabled and ns.db.primary.enabled and true or false
     holder:SetShown(show)
     Stop()
+    sweepEnd = 0
     if show and ns.Forms.IsPreview() then
         Draw(0.4)
     end
@@ -143,4 +187,6 @@ end
 
 function Gcd:OnEnable()
     ns.On("SPELL_UPDATE_COOLDOWN", OnCooldown)
+    ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", OnCast)
+    ns.OnUnit("UNIT_SPELLCAST_START", OnCast)
 end

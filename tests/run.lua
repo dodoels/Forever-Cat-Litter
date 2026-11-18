@@ -867,6 +867,24 @@ local function section_swing_gcd()
     check(Gcd.edges[3]:IsShown(), "gcd: later it reaches the bottom edge")
     Mock.Advance(0.3)
     check(not Gcd.edges[1]:IsShown() and Gcd.holder:GetScript("OnUpdate") == nil, "gcd: gone after 1.0 s in Cat Form")
+    -- Back to back: the next GCD starts just before our trail ends, so the GCD never reads
+    -- inactive; the cast of an on-GCD spell starts the new trail.
+    Mock.Fire("SPELL_UPDATE_COOLDOWN", 5221)
+    Mock.Advance(0.1)
+    check(Gcd.edges[1]:IsShown(), "gcd: a new GCD with no trail running starts one")
+    Mock.Advance(0.85)
+    Mock.Fire("SPELL_UPDATE_COOLDOWN", 5221) -- next GCD starts while the trail is finishing
+    Mock.Advance(0.1)
+    check(not Gcd.edges[1]:IsShown(), "gcd: the old trail ended")
+    state.cooldowns[5221] = { isActive = true, isOnGCD = true }
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-1", 5221)
+    Mock.Advance(0.05)
+    check(Gcd.edges[1]:IsShown(), "gcd: the back-to-back GCD gets its trail from the cast")
+    Mock.Advance(1.2)
+    state.cooldowns[6807] = { isActive = false, isOnGCD = false }
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-2", 6807)
+    Mock.Advance(0.05)
+    check(not Gcd.edges[1]:IsShown(), "gcd: an off-GCD spell (Maul) starts no trail")
     state.cooldowns[29515] = nil
     Mock.Fire("SPELL_UPDATE_COOLDOWN")
     setCombat(false)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the global cooldown line around the main bar only showed now and then in Cat Form, when
+  abilities were pressed back to back.
+
 ## 1.3.0
 
 - New: a swing timer, a thin line inside the bottom of the main bar, in Cat and Bear Form. It

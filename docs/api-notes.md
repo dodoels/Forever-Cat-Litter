@@ -153,9 +153,16 @@ way; not seen in game by any reference yet.
 | Forever's GCD is on spell 29515 (no 61304); `isActive` is plain in combat, start / duration are secret then | reported (Catnip `Gcd.lua`, after EllesmereUI's Forever fix) |
 | GCD length: 1.0 s with energy, 1.5 s otherwise; measured 0.99 s / 1.50 s | reported (Catnip, 2026-10-10) |
 
-The GCD trail times itself from the moment `isActive` turns on (real duration out of combat),
-because the line's position is needed every frame and the duration object can only drive a
-Cooldown swipe.
+The GCD trail times itself (real duration out of combat, 1.0 / 1.5 s in combat), because the
+line's position is needed every frame. A StatusBar timer (`SetTimerDuration`) runs over the whole
+duration, so it can't be split per edge, and a radial bar sweeps by angle, which on a wide bar
+crawls mid-edge and races at the corners.
+
+Starting it: back-to-back GCDs never read inactive in between (Catnip `Gcd.lua`), so a trail
+starts whenever the GCD reads active and none is running, and a player cast of a spell whose own
+`isOnGCD` is true restarts it when the running trail is older than 0.4 s, from the cooldown update
+that came 0.10-0.17 s before the cast (Catnip, measured 2026-10-10). *2026-11-17: the owner saw the
+first version (inactive -> active only) fire only now and then in Cat Form.*
 
 ## Health
 

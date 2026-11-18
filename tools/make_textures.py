@@ -234,6 +234,19 @@ def icon_cross():
     save(image, "icon_cross")
 
 
+def glow_dot():
+    """A soft round glow, bright in the middle: the head of the GCD line."""
+    size = 32
+    image = Image.new("RGBA", (size, size))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2)
+            alpha = max(0.0, 1.0 - d) ** 1.8
+            pixels[x, y] = (255, 255, 255, int(alpha * 255))
+    save(image, "glow_dot")
+
+
 def shade(u, v):
     # dark towards the edges, clear in the middle: depth without a heavy frame
     d = max(abs(u - 0.5), abs(v - 0.5)) * 2
@@ -286,6 +299,7 @@ icon_mask("rounded", "icon_mask_rounded")
 icon_overlay("icon_shade", shade)
 icon_overlay("icon_gloss", gloss)
 icon_cross()
+glow_dot()
 omen_side()
 spark()
 shape("shape_diamond", diamond)

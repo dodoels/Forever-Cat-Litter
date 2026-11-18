@@ -14,7 +14,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `mana` | `enabled` (kept true since 1.1.0; no form ticked = off), `text`, `showIn.cat`, `showIn.bear` |
 | `energy` | `enabled` (as `mana`), `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
 | `swing` | `enabled`, `showIn.cat`, `showIn.bear`, `showIn.caster`, `thickness`, `color`, `maulColor`, `backAlpha` |
-| `gcd` | `enabled`, `thickness`, `color` |
+| `gcd` | `enabled`, `thickness` (default 1), `colorMode` (contrast / custom), `color` (custom), `head` |
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |

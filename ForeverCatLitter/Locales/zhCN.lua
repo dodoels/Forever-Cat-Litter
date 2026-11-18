@@ -535,4 +535,8 @@ ns.RegisterLocale("zhCN", {
     ["In Cat Form"] = "猎豹形态",
     ["In Bear Form"] = "熊形态",
     ["In caster form"] = "人形态",
+    ["Glowing dot at its end"] = "末端的发光点",
+    ["Highlight against the main bar"] = "与主资源条反差的高亮色",
+    ["My own colour"] = "自定义颜色",
+    ["The highlight takes the opposite hue of what the main bar shows (energy, rage or mana), so it always stands out."] = "高亮色取主资源条（能量、怒气或法力）颜色的反色，所以总是很显眼。",
 })

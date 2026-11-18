@@ -175,7 +175,10 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Note(L["A line runs once around the main bar's border while the global cooldown lasts."])
     page:Toggle(L["Show the global cooldown"], "gcd.enabled")
     page:Slider(L["Thickness"], "gcd.thickness", 1, 6, 1, "%d")
-    page:Color(L["Colour"], "gcd.color", true)
+    page:Toggle(L["Glowing dot at its end"], "gcd.head")
+    page:Dropdown(L["Colour"], "gcd.colorMode", Choices("contrast", "Highlight against the main bar", "custom", "My own colour"),
+        L["The highlight takes the opposite hue of what the main bar shows (energy, rage or mana), so it always stands out."])
+    page:Color(L["My own colour"], "gcd.color", true)
 
     page:Header(L["HEALTH"])
     page:Note(L["Your health as a thin bar under the second row (move it on the General page, Block order). Off by default."])

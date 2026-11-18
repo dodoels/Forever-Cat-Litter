@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 5
+local DB_VERSION = 6
 local DEFAULT_PROFILE = "Default"
 
 local function Row(size, perRow, offForm)
@@ -117,8 +117,10 @@ ns.DEFAULTS = {
     -- Global cooldown: a trail once around the main bar's border (Modules/GcdBorder.lua).
     gcd = {
         enabled = true,
-        thickness = 2,
-        color = { 1, 1, 1, 0.85 },
+        thickness = 1,
+        colorMode = "contrast", -- contrast (a highlight against the main bar's colour) | custom
+        color = { 1, 1, 1, 0.85 }, -- with colorMode custom
+        head = true, -- a glowing dot at the moving end
     },
     -- Player health, off by default (Modules/HealthBar.lua).
     health = {
@@ -339,6 +341,14 @@ local function Migrate(root)
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" and type(profile.swing) == "table" and type(profile.swing.showIn) == "table" then
                 profile.swing.showIn.caster = true
+            end
+        end
+    end
+    if from < 6 and type(root.profiles) == "table" then
+        -- 1.3.1: the GCD line is thinner by default; profiles still on the old default follow.
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" and type(profile.gcd) == "table" and profile.gcd.thickness == 2 then
+                profile.gcd.thickness = 1
             end
         end
     end

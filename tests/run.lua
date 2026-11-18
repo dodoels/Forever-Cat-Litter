@@ -401,7 +401,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 5 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 6 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -411,7 +411,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 5 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 6 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
@@ -865,6 +865,12 @@ local function section_swing_gcd()
     Mock.Fire("SPELL_UPDATE_COOLDOWN")
     Mock.Advance(0.25)
     check(Gcd.edges[1]:IsShown() and not Gcd.edges[3]:IsShown(), "gcd: a quarter in, the trail is on the top edge")
+    check(Gcd.head:IsShown(), "gcd: a glowing dot leads the line")
+    local r, g, b = Gcd.ContrastColor(ns.db.colors.energy)
+    check(b > r and b > 0.9, "gcd: against yellow energy the highlight is blue")
+    r, g, b = Gcd.ContrastColor(ns.db.colors.mana)
+    check(r > b and r > 0.9, "gcd: against blue mana the highlight is warm")
+    check(ns.DEFAULTS.gcd.thickness == 1, "gcd: thin by default")
     Mock.Advance(0.6)
     check(Gcd.edges[3]:IsShown(), "gcd: later it reaches the bottom edge")
     Mock.Advance(0.3)

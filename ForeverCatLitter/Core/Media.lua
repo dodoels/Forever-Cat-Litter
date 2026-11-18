@@ -78,6 +78,7 @@ end
 M.TEXTURES = TEX
 M.GLOW = TEX .. "glow_box"
 M.SPARK = TEX .. "spark"
+M.GLOW_DOT = TEX .. "glow_dot"
 M.SHADOW = TEX .. "FA_Border_DropShadow"
 M.LOGO = TEX .. "logo"
 

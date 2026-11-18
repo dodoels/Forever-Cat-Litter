@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The global cooldown line is thinner, glows, and takes a highlight colour that contrasts with the
+  main bar (blue on energy, cyan on rage, gold on mana), led by a soft glowing dot. Your own colour
+  and the dot are options.
 - The swing timer also shows in caster form (you can melee there too).
 - Fixed: the global cooldown line around the main bar only showed now and then in Cat Form, when
   abilities were pressed back to back.

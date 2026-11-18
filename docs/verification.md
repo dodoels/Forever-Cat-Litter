@@ -76,6 +76,13 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
       Cooldown Manager" opens its settings; "Don't remind me" sticks.
 
+## Open: swing timer and GCD
+
+- [ ] Cat and Bear: the swing line fills over each swing and restarts on the next; orange while
+      Maul is queued, white again when it goes off.
+- [ ] GCD: the line runs once around the main bar per GCD (about 1 s as a cat, 1.5 s otherwise),
+      in and out of combat; nothing while idle.
+
 ## Open: 1.2.0
 
 - [ ] Travel Form shows background energy in the second row.

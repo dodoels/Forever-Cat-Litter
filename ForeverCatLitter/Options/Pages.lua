@@ -161,6 +161,21 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Dropdown(L["Background energy style"], "energy.mode", Choices("bar", "In the second row", "underlay", "Behind the main bar"))
     page:Dropdown(L["Background energy text"], "energy.text", Choices("none", "None", "value", "Value"), L["Shown when the bar is at least 8 high."])
 
+    page:Header(L["SWING TIMER"])
+    page:Note(L["A thin line inside the bottom of the main bar that fills until your next auto-attack. It turns orange while Maul is queued."])
+    page:Toggle(L["Show the swing timer"], "swing.enabled")
+    page:Toggle(L["In Cat Form"], "swing.showIn.cat")
+    page:Toggle(L["In Bear Form"], "swing.showIn.bear")
+    page:Slider(L["Thickness"], "swing.thickness", 1, 8, 1, "%d")
+    page:Color(L["Colour"], "swing.color", true)
+    page:Color(L["Colour while Maul is queued"], "swing.maulColor", true)
+
+    page:Header(L["GLOBAL COOLDOWN"])
+    page:Note(L["A line runs once around the main bar's border while the global cooldown lasts."])
+    page:Toggle(L["Show the global cooldown"], "gcd.enabled")
+    page:Slider(L["Thickness"], "gcd.thickness", 1, 6, 1, "%d")
+    page:Color(L["Colour"], "gcd.color", true)
+
     page:Header(L["HEALTH"])
     page:Note(L["Your health as a thin bar under the second row (move it on the General page, Block order). Off by default."])
     page:Toggle(L["Show the health bar"], "health.enabled")

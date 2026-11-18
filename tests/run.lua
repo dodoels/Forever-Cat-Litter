@@ -822,6 +822,61 @@ local function section_health_travel_shift()
 end
 section_health_travel_shift()
 
+local function section_swing_gcd()
+    local Swing, Gcd = ns.modules.Swing, ns.modules.GcdBorder
+    -- Swing timer: Cat and Bear by default, fills over the swing, Maul colour while queued.
+    setForm(1)
+    check(Swing.line:IsShown(), "swing: shown in Cat Form")
+    setForm(nil)
+    check(not Swing.line:IsShown(), "swing: hidden in caster form")
+    setForm(8)
+    check(Swing.line:IsShown(), "swing: shown in Bear Form")
+    setCombat(true)
+    Mock.Fire("PLAYER_SWING", 2.5, 16)
+    Mock.Advance(1.25)
+    local value = Swing.line:GetValue()
+    check(value and value > 0.4 and value < 0.6, "swing: half way after half the swing (" .. tostring(value) .. ")")
+    Mock.Advance(2)
+    check(Swing.line:GetValue() == 1 and Swing.line:GetScript("OnUpdate") == nil, "swing: full and idle after the swing")
+    state.names[6807] = "Maul"
+    state.currentSpell = "Maul"
+    Mock.Fire("ACTIONBAR_UPDATE_STATE")
+    check(Swing.MaulQueued(), "swing: Maul queued is seen")
+    state.currentSpell = nil
+    Mock.Fire("ACTIONBAR_UPDATE_STATE")
+    check(not Swing.MaulQueued(), "swing: and no longer once it went off")
+    setCombat(false)
+    ns.db.swing.enabled = false
+    ns.RefreshAll()
+    check(not Swing.line:IsShown(), "swing: can be switched off")
+    ns.db.swing.enabled = true
+    ns.RefreshAll()
+    clean("swing timer")
+
+    -- GCD trail: starts when the GCD turns active, runs around the border, stops after its length.
+    setForm(1)
+    check(Gcd.holder:IsShown(), "gcd: on by default")
+    setCombat(true)
+    state.cooldowns[29515] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    Mock.Advance(0.25)
+    check(Gcd.edges[1]:IsShown() and not Gcd.edges[3]:IsShown(), "gcd: a quarter in, the trail is on the top edge")
+    Mock.Advance(0.6)
+    check(Gcd.edges[3]:IsShown(), "gcd: later it reaches the bottom edge")
+    Mock.Advance(0.3)
+    check(not Gcd.edges[1]:IsShown() and Gcd.holder:GetScript("OnUpdate") == nil, "gcd: gone after 1.0 s in Cat Form")
+    state.cooldowns[29515] = nil
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    setCombat(false)
+    ns.db.gcd.enabled = false
+    ns.RefreshAll()
+    check(not Gcd.holder:IsShown(), "gcd: can be switched off")
+    ns.db.gcd.enabled = true
+    ns.RefreshAll()
+    clean("gcd trail")
+end
+section_swing_gcd()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

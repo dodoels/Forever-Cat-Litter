@@ -144,6 +144,19 @@ Clearcasting (16870, -100%) takes Shred from 60 to 0. *verified 2026-10-09 (Catn
 `A_ADD_FLAT_MODIFIER` (Idol of Shifting Tides, Shredding Attacks) is **assumed** to show the same
 way; not seen in game by any reference yet.
 
+## Swing timer and GCD
+
+| Fact | Confidence |
+|---|---|
+| `PLAYER_SWING(duration, weaponSlot)` fires on each auto-attack; `duration` is a plain number in combat | reported (Catnip `Swing.lua`, verified in game) |
+| A queued Maul reads as `C_Spell.IsCurrentSpell(name)`, re-read on `ACTIONBAR_UPDATE_STATE` / `CURRENT_SPELL_CAST_CHANGED` | reported (Catnip `Swing.lua`) |
+| Forever's GCD is on spell 29515 (no 61304); `isActive` is plain in combat, start / duration are secret then | reported (Catnip `Gcd.lua`, after EllesmereUI's Forever fix) |
+| GCD length: 1.0 s with energy, 1.5 s otherwise; measured 0.99 s / 1.50 s | reported (Catnip, 2026-10-10) |
+
+The GCD trail times itself from the moment `isActive` turns on (real duration out of combat),
+because the line's position is needed every frame and the duration object can only drive a
+Cooldown swipe.
+
 ## Health
 
 `UnitHealth` / `UnitHealthMax` go straight into the StatusBar; the percentage is

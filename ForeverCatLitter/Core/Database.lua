@@ -105,6 +105,21 @@ ns.DEFAULTS = {
         mode = "bar", -- bar (its own line) | underlay (behind the main bar)
         showIn = { bear = true, caster = true, moonkin = false, travel = true },
     },
+    -- Swing timer: a line inside the bottom of the main bar (Modules/Swing.lua).
+    swing = {
+        enabled = true,
+        showIn = { cat = true, bear = true },
+        thickness = 3,
+        color = { 1, 1, 1, 0.9 },
+        maulColor = { 1, 0.59, 0.12, 1 }, -- while Maul is queued
+        backAlpha = 0.35,
+    },
+    -- Global cooldown: a trail once around the main bar's border (Modules/GcdBorder.lua).
+    gcd = {
+        enabled = true,
+        thickness = 2,
+        color = { 1, 1, 1, 0.85 },
+    },
     -- Player health, off by default (Modules/HealthBar.lua).
     health = {
         enabled = false,

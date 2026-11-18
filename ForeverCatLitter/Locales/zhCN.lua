@@ -523,4 +523,15 @@ ns.RegisterLocale("zhCN", {
     ["Health bar"] = "血量条",
     ["Show the health bar"] = "显示血量条",
     ["Your health as a thin bar under the second row (move it on the General page, Block order). Off by default."] = "把你的血量显示成第二行下面的一条细条（可以在「常规」页的「模块顺序」里移动）。默认关闭。",
+    -- 1.3.0: swing timer, global cooldown
+    ["SWING TIMER"] = "平砍计时",
+    ["A thin line inside the bottom of the main bar that fills until your next auto-attack. It turns orange while Maul is queued."] = "主资源条底部的一条细线，填满时就是下一次平砍。排了槌击时变成橙色。",
+    ["Show the swing timer"] = "显示平砍计时",
+    ["Thickness"] = "粗细",
+    ["Colour while Maul is queued"] = "排了槌击时的颜色",
+    ["GLOBAL COOLDOWN"] = "公共冷却",
+    ["A line runs once around the main bar's border while the global cooldown lasts."] = "公共冷却期间，一条线沿主资源条的边框跑一圈。",
+    ["Show the global cooldown"] = "显示公共冷却",
+    ["In Cat Form"] = "猎豹形态",
+    ["In Bear Form"] = "熊形态",
 })

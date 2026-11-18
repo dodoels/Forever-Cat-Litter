@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New: a swing timer, a thin line inside the bottom of the main bar, in Cat and Bear Form. It
+  turns orange while Maul is queued.
+- New: the global cooldown as a line that runs once around the main bar's border.
+- Both can be switched off, each on its own (Resource Bars page).
+
 ## 1.2.0
 
 - New: a health bar (off by default; Resource Bars page). It sits under the second row and can be

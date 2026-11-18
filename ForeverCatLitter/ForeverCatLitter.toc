@@ -45,6 +45,8 @@ Modules\Hints.lua
 Modules\HintsForms.lua
 Modules\CastSounds.lua
 Modules\Layout.lua
+Modules\Swing.lua
+Modules\GcdBorder.lua
 Modules\Mover.lua
 Modules\Preview.lua
 Modules\EllesmereUI.lua

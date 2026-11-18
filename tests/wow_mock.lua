@@ -415,6 +415,7 @@ function C_Spell.GetSpellCooldown(id)
 end
 function C_Spell.GetSpellCooldownDuration(id) return { spell = id } end
 function C_Spell.IsSpellUsable() return true, false end
+function C_Spell.IsCurrentSpell(name) return state.currentSpell ~= nil and state.currentSpell == name end
 
 C_UnitAuras = {}
 function C_UnitAuras.GetPlayerAuraBySpellID(id)

@@ -401,7 +401,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 6 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 7 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -411,7 +411,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 6 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 7 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
@@ -1078,8 +1078,39 @@ local function section_cast_bar()
     state.casting = nil
     Mock.Advance(1.2)
     check(not CB.frame:IsShown(), "cast bar: the re-check after a stop catches a late end")
-    -- The game's own cast bar showing: "auto" steps aside, "always" doesn't.
+    -- "replace" (default): the game's bar stops hearing casts; given back exactly when switched.
     PlayerCastingBarFrame = CreateFrame("Frame", nil, UIParent)
+    local game = PlayerCastingBarFrame
+    for _, event in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_START" }) do
+        game:RegisterUnitEvent(event, "player")
+    end
+    ns.RefreshAll()
+    check(ns.db.castbar.mode == "replace" and not game:IsEventRegistered("UNIT_SPELLCAST_START")
+        and not game:IsEventRegistered("UNIT_SPELLCAST_CHANNEL_START"), "replace: the game's cast bar no longer hears casts")
+    check(not game:IsEventRegistered("UNIT_SPELLCAST_INTERRUPTED"), "replace: an event it didn't have isn't added")
+    ns.db.castbar.mode = "auto"
+    ns.RefreshAll()
+    check(game:IsEventRegistered("UNIT_SPELLCAST_START") and game:IsEventRegistered("UNIT_SPELLCAST_CHANNEL_START")
+        and not game:IsEventRegistered("UNIT_SPELLCAST_INTERRUPTED"), "replace: switching away gives back exactly what was taken")
+    ns.db.castbar.mode = "replace"
+    ns.RefreshAll()
+    ns.db.castbar.enabled = false
+    ns.RefreshAll()
+    check(game:IsEventRegistered("UNIT_SPELLCAST_START"), "replace: switching the cast bar off gives the events back")
+    ns.db.castbar.enabled = true
+    -- Another addon silenced the game's bar before us: we leave it silenced.
+    game:UnregisterEvent("UNIT_SPELLCAST_START")
+    game:UnregisterEvent("UNIT_SPELLCAST_STOP")
+    game:UnregisterEvent("UNIT_SPELLCAST_CHANNEL_START")
+    ns.db.castbar.mode = "auto"
+    ns.RefreshAll()
+    ns.db.castbar.mode = "replace"
+    ns.RefreshAll()
+    ns.db.castbar.mode = "auto"
+    ns.RefreshAll()
+    check(not game:IsEventRegistered("UNIT_SPELLCAST_START"), "replace: a bar another addon silenced is not brought back")
+
+    -- "auto": steps aside while the game's own shows; "always" doesn't.
     PlayerCastingBarFrame.IsVisible = function() return true end
     state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }
     Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-4", 5176)
@@ -1095,6 +1126,8 @@ local function section_cast_bar()
     Mock.Advance(0.1)
     check(CB.frame:IsShown(), "cast bar: shows when the game's own is hidden (by another addon)")
     PlayerCastingBarFrame = nil
+    ns.db.castbar.mode = "replace"
+    ns.RefreshAll()
     state.casting = nil
     Mock.Fire("UNIT_SPELLCAST_STOP", "player", "cast-4", 5176)
     Mock.Advance(1.2)

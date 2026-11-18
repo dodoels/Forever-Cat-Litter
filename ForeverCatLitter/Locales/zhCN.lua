@@ -585,6 +585,9 @@ ns.RegisterLocale("zhCN", {
     ["Channel colour"] = "引导颜色",
     ["Sample cast"] = "示例施法",
     ["EllesmereUI Resource Bars (with its cast bar: Miao Litter has its own)"] = "EllesmereUI 资源条（含它的施法条，猫砂有自己的施法条）",
-    ["Only when the game's own cast bar isn't showing"] = "游戏自带的施法条不显示时才显示",
-    ["Automatic avoids two cast bars: Miao Litter's shows only when the game's own is hidden (for example by another addon). The game's own cast bar has no off switch in Edit Mode, and Miao Litter never hides it for you."] = "自动模式可以避免出现两个施法条：只有游戏自带的施法条被隐藏时（比如被别的插件隐藏），猫砂的才会显示。游戏自带的施法条在编辑模式里没有关闭选项，猫砂也不会替你去隐藏它。",
+    ["The game's own cast bar"] = "游戏自带的施法条",
+    ["Replace it with Miao Litter's"] = "用猫砂的替换它",
+    ["Keep it; show Miao Litter's only when it is hidden"] = "保留它，它不显示时才显示猫砂的",
+    ["Show both"] = "两个都显示",
+    ["Replace: the game's cast bar stops receiving cast events while Miao Litter's is on (as EllesmereUI's unit frames do it); nothing of it is moved or hidden, and switching back gives it its events again. A reload resets it too."] = "替换：猫砂施法条开着时，游戏自带的施法条收不到施法事件，所以不会出现（EllesmereUI 的单元框体也是这么做的）；不会移动或隐藏它，切回其他选项就把事件还给它，重载界面也会自动恢复。",
 })

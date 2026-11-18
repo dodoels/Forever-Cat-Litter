@@ -3,12 +3,19 @@
 --
 -- Why it exists: EllesmereUI's Resource Bars carry their own player cast bar and hide the game's
 -- while they run; switching them off (the onboarding prompt) took the player's cast bar with them
--- (owner, 2026-11-18). The game's own cast bar is never touched here: Edit Mode offers no way to
--- hide it (its settings are size, lock to player frame, cast time: EditModeCastBarSetting), and
--- hiding it from code means re-parenting a Blizzard frame. So by default (castbar.mode "auto")
--- this bar steps aside: while casting it reads whether the game's player cast bar is visible
--- (read only) and shows only when it isn't, e.g. when another addon suppresses it. With all of
--- EllesmereUI off the game's bar is back, and there is still just one (owner, 2026-11-18).
+-- (owner, 2026-11-18). Edit Mode offers no way to hide the game's own cast bar (its settings are
+-- size, lock to player frame, cast time: EditModeCastBarSetting). castbar.mode:
+--   replace  (default) ours replaces it: the game's player cast bar stops receiving the cast
+--            events, so it never starts. This is the oUF way, which EllesmereUI's unit frames use
+--            (EllesmereUI_SharedHelpers.lua, BLIZZ_CAST_EVENTS / Capture / Restore): nothing is
+--            hidden, moved or re-parented, Edit Mode is not touched, and it lasts for this session
+--            only (a /reload gives the game its events back). Only the events this addon took are
+--            given back, and only when ours is off or another mode is picked; a bar another addon
+--            silenced is left as it found it. The only place this addon touches a Blizzard frame
+--            (tools/check.py keeps it to this file).
+--   auto     ours steps aside: while casting it reads (read only) whether the game's bar is
+--            visible and shows only when it isn't, e.g. when another addon suppresses it.
+--   always   both may show.
 --
 -- Cast timings may be secret in combat, so the fill is a StatusBar timed by the cast's duration
 -- object (UnitCastingDuration / UnitChannelDuration -> SetTimerDuration), and the time text
@@ -42,9 +49,59 @@ local nameText = overlay:CreateFontString(nil, "OVERLAY")
 local timeText = overlay:CreateFontString(nil, "OVERLAY")
 Cast.frame, Cast.bar, Cast.nameText, Cast.timeText = frame, bar, nameText, timeText
 
+-- The game's cast events, as EllesmereUI lists them (BLIZZ_CAST_EVENTS).
+local GAME_CAST_EVENTS = {
+    "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_EMPOWER_START",
+    "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_EMPOWER_STOP",
+    "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_EMPOWER_UPDATE",
+    "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
+    "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE",
+}
+local taken -- the events this addon took from the game's bar, to give back exactly those
+
+local function GameBar()
+    return rawget(_G, "PlayerCastingBarFrame")
+end
+
+-- "replace": the game's bar stops hearing casts. Only events it is registered for are taken.
+local function SilenceGameBar()
+    local game = GameBar()
+    if taken or not (game and game.IsEventRegistered and game.UnregisterEvent) then
+        return
+    end
+    taken = {}
+    for _, event in ipairs(GAME_CAST_EVENTS) do
+        local ok, registered = pcall(game.IsEventRegistered, game, event)
+        if ok and registered == true and pcall(game.UnregisterEvent, game, event) then
+            taken[#taken + 1] = event
+        end
+    end
+end
+
+-- Gives back what was taken, for the player unit, unless something registered it again meanwhile.
+local function RestoreGameBar()
+    local game = GameBar()
+    if not taken then
+        return
+    end
+    if game and game.RegisterUnitEvent then
+        for _, event in ipairs(taken) do
+            local ok, registered = pcall(game.IsEventRegistered, game, event)
+            if ok and registered ~= true then
+                pcall(game.RegisterUnitEvent, game, event, "player")
+            end
+        end
+    end
+    taken = nil
+end
+Cast.SilenceGameBar, Cast.RestoreGameBar = SilenceGameBar, RestoreGameBar
+function Cast.TookGameBar()
+    return taken ~= nil
+end
+
 -- Is the game's own player cast bar on screen? Read only; anything unreadable counts as "no".
 local function GameBarShown()
-    local game = rawget(_G, "PlayerCastingBarFrame") or rawget(_G, "CastingBarFrame")
+    local game = GameBar() or rawget(_G, "CastingBarFrame")
     if not (game and game.IsVisible) then
         return false
     end
@@ -214,7 +271,7 @@ local function Update()
         FormatTime()
     end
     frame:SetShown(shown)
-    if shown and cfg.mode ~= "always" then
+    if shown and cfg.mode == "auto" then
         -- The game's bar may show a moment after the cast event: look again next frame.
         C_Timer.After(0, stepAside)
     end
@@ -223,7 +280,7 @@ Cast.Update = Update
 
 -- "auto": while the game's own cast bar is visible, this one stays out of the way.
 stepAside = function()
-    if not (casting and ns.db.castbar.mode ~= "always" and frame:IsShown()) then
+    if not (casting and ns.db.castbar.mode == "auto" and frame:IsShown()) then
         return false
     end
     if GameBarShown() then
@@ -261,6 +318,11 @@ Cast.Place = Place
 function Cast:Refresh()
     local db = ns.db
     local cfg = db.castbar
+    if cfg.enabled and cfg.mode == "replace" then
+        SilenceGameBar()
+    else
+        RestoreGameBar()
+    end
     Place()
     local inset = Style.ApplyPanel(frame)
     Style.ApplyShadow(frame)

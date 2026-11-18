@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- The cast bar no longer doubles up with the game's own: by default it shows only while the
-  game's cast bar is hidden (for example by another addon). "Always" is an option.
+- The cast bar replaces the game's own by default, so there is only one: while Miao Litter's is
+  on, the game's cast bar stays away (switch back any time; a reload resets it too). You can also
+  keep the game's and show Miao Litter's only when it is hidden, or show both.
 
 ## 1.5.0
 

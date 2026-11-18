@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 6
+local DB_VERSION = 7
 local DEFAULT_PROFILE = "Default"
 
 local function Row(size, perRow, offForm)
@@ -127,7 +127,7 @@ ns.DEFAULTS = {
     -- Cast bar under (or above) the whole HUD, while casting (Modules/CastBar.lua).
     castbar = {
         enabled = true,
-        mode = "auto", -- auto (only while the game's own cast bar isn't showing) | always
+        mode = "replace", -- replace (the game's own stops showing) | auto (only while the game's isn't showing) | always
         position = "below", -- below | above the whole HUD
         x = 0,
         y = 0,
@@ -368,6 +368,15 @@ local function Migrate(root)
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" and type(profile.gcd) == "table" and profile.gcd.thickness == 2 then
                 profile.gcd.thickness = 1
+            end
+        end
+    end
+    if from < 7 and type(root.profiles) == "table" then
+        -- 1.5.1: the cast bar's default became "replace". "auto" was only ever the default of
+        -- unreleased builds (no release saved it), so a saved "auto" is that old default.
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" and type(profile.castbar) == "table" and profile.castbar.mode == "auto" then
+                profile.castbar.mode = "replace"
             end
         end
     end

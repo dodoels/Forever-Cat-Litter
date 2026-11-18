@@ -176,7 +176,13 @@ first version (inactive -> active only) fire only now and then in Cat Form.*
 Edit Mode's cast bar settings are size, lock to player frame and cast time only
 (`EditModeCastBarSetting`, generated docs): no way to hide it. Reading whether it is visible
 (`PlayerCastingBarFrame:IsVisible()`) is read only. With all of EllesmereUI off the game's bar came
-back next to ours (owner, 2026-11-18); hence `castbar.mode` "auto".
+back next to ours (owner, 2026-11-18); hence `castbar.mode`. The owner wants ours to replace the
+game's, as EllesmereUI does: "replace" (default) unregisters the game's bar's cast events
+(EllesmereUI's `BLIZZ_CAST_EVENTS`, the oUF way its unit frames use: `Capture` / `Restore` in
+`EllesmereUI_SharedHelpers.lua`), gives back exactly the ones it took, leaves a bar another addon
+silenced alone, and lasts for the session. EllesmereUI's Resource Bars go further (re-parenting the
+bar under a hidden frame, with Edit Mode and combat workarounds); that is not copied. Unverified in
+game: that the game's bar stays away with its events gone.
 
 The game's own cast bar is never touched (EllesmereUI's handling of it needs re-parenting around
 Edit Mode, which is exactly the taint risk this addon avoids).

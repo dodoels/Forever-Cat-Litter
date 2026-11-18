@@ -70,6 +70,8 @@ def main():
         "EnableAddOn": {"Options/Onboarding.lua"},
         "SaveAddOns": {"Options/Onboarding.lua"},
         "ReloadUI": {"Options/Onboarding.lua", "Options/Pages.lua"},
+        # The only Blizzard frame this addon touches: its cast events (see CastBar.lua).
+        "PlayerCastingBarFrame": {"Modules/CastBar.lua"},
     }
     never = ["SetBinding", "SaveBindings", "C_EditMode.", "ConsoleExec", "SetCVarBitfield", "SendChatMessage",
              "PickupAction", "PlaceAction", "Settings.SetValue", "DisableAllAddOns", "ResetCVars"]

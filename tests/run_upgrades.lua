@@ -107,6 +107,7 @@ local MOVED = {
     ["mana.showIn"] = true, ["energy.showIn"] = true, -- v3, v4 (Travel energy on)
     ["swing.showIn"] = true, -- v5: caster form on
     ["gcd.thickness"] = true, -- v6: the old default 2 becomes 1
+    ["castbar.mode"] = true, -- v7: an unreleased default "auto" becomes "replace"
 }
 local changed = {}
 local function compare(old, new, prefix)

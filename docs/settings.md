@@ -15,7 +15,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `energy` | `enabled` (as `mana`), `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
 | `swing` | `enabled`, `position` (bottom: own row under the bars / inside: in the main bar), `showIn.cat`, `showIn.bear`, `showIn.caster`, `thickness`, `color`, `maulColor`, `backAlpha` |
 | `gcd` | `enabled`, `thickness` (default 1), `colorMode` (contrast / custom), `color` (custom), `head` |
-| `castbar` | `enabled`, `mode` (auto: only while the game's own isn't showing / always), `position` (below / above the whole HUD), `x`, `y`, `width` (0 = HUD width), `height`, `showIcon`, `showName`, `showTime`, `castColor`, `channelColor` |
+| `castbar` | `enabled`, `mode` (replace: the game's own stops showing / auto: only while the game's isn't showing / always), `position` (below / above the whole HUD), `x`, `y`, `width` (0 = HUD width), `height`, `showIcon`, `showName`, `showTime`, `castColor`, `channelColor` |
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `formOrder` (list: cat / bear / moonkin / travel), `formShow.<form>`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |

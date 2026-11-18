@@ -179,6 +179,7 @@ function Frame:RegisterEvent(event)
 end
 function Frame:RegisterUnitEvent(event) Frame.RegisterEvent(self, event) end
 function Frame:UnregisterEvent(event) if Mock.events[event] then Mock.events[event][self] = nil end end
+function Frame:IsEventRegistered(event) return (Mock.events[event] and Mock.events[event][self]) and true or false end
 function Frame:CreateTexture() local t = NewObject("Texture", self); self.__regions[#self.__regions + 1] = t; return t end
 function Frame:CreateMaskTexture() local t = NewObject("MaskTexture", self); self.__regions[#self.__regions + 1] = t; return t end
 function Frame:AddMaskTexture(mask) self.__masks = self.__masks or {}; self.__masks[mask] = true end

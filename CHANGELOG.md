@@ -6,6 +6,8 @@
   turns orange while Maul is queued.
 - New: the global cooldown as a line that runs once around the main bar's border.
 - Both can be switched off, each on its own (Resource Bars page).
+- Fixed: the first-login reminder about untracked abilities drew its text under the buttons
+  when the list was long.
 
 ## 1.2.0
 

@@ -248,18 +248,19 @@ local function Build(kind, spec)
     body:SetWidth(484)
     dialog.body = body
 
-    for index, option in ipairs(spec.options) do
-        local y = -108 - (index - 1) * 62
+    -- Placed by Layout, under the body text, whose length varies (the reminder's spell list).
+    dialog.rows = {}
+    for _, option in ipairs(spec.options) do
         local button = UI.Button(dialog, option[2], 200, 28, function()
             spec.choose(option[1])
         end)
-        button:SetPoint("TOPLEFT", dialog, "TOPLEFT", 18, y)
         local note = UI.Text(dialog, 11, 0.55)
         note:SetWordWrap(true)
         note:SetSpacing(2)
         note:SetWidth(264)
         note:SetPoint("LEFT", button, "RIGHT", 14, 0)
         note:SetText(option[3])
+        dialog.rows[#dialog.rows + 1] = { button = button, note = note }
     end
 
     local footer = UI.Text(dialog, 10, 0.4)
@@ -324,6 +325,14 @@ local function Show(kind)
     local spec = SPECS[kind](ns.L)
     local dialog = dialogs[kind] or Build(kind, spec)
     dialog.body:SetText(type(spec.body) == "function" and spec.body() or spec.body)
+    -- Stack the buttons under the text and size the dialog to fit, whatever the text's length.
+    local y = 60 + math.max(14, dialog.body:GetStringHeight() or 14) + 18
+    for _, row in ipairs(dialog.rows) do
+        row.button:ClearAllPoints()
+        row.button:SetPoint("TOPLEFT", dialog, "TOPLEFT", 18, -y)
+        y = y + math.max(28, row.note:GetStringHeight() or 28) + 16
+    end
+    dialog:SetHeight(y + 30)
     dialog:Show()
     return true
 end

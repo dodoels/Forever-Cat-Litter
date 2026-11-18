@@ -502,6 +502,8 @@ local function section_14()
     Mock.Advance(4)
     check(ForeverCatLitterSetup and ForeverCatLitterSetup:IsShown() and ForeverCatLitterSetup.body:GetText():find("Spell 1822", 1, true) ~= nil,
         "setup: reminder shown with the missing abilities")
+    local first = ForeverCatLitterSetup.rows[1].button.__points[1]
+    check(first and -first[5] > 60 + ForeverCatLitterSetup.body:GetStringHeight(), "setup: buttons sit below the text")
     local button = ({ ForeverCatLitterSetup:GetChildren() })[3]
     button:GetScript("OnClick")(button)
     check(ns.db.native.setupReminder == false and not ForeverCatLitterSetup:IsShown(), "setup: don't remind me is remembered")

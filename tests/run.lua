@@ -1152,6 +1152,37 @@ local function section_cast_bar()
     state.casting = nil
     ns.db.castbar.enabled = true
     ns.RefreshAll()
+    -- HUD hidden out of combat (player's choice): the cast bar still shows, the game's is gone.
+    ns.db.hud.visibility = "combat"
+    ns.RefreshAll()
+    Mock.Advance(0.1)
+    check(not ns.hud:IsShown(), "cast bar: (setup) HUD hidden out of combat")
+    state.casting = { name = "Hearthstone", texture = "icon:8690", start = Mock.time, length = 10 }
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-6", 8690)
+    Mock.Advance(0.1)
+    check(CB.frame:IsVisible() and (CB.frame:GetAlpha() or 1) == 1, "cast bar: shows while the HUD is hidden out of combat")
+    state.casting = nil
+    Mock.Fire("UNIT_SPELLCAST_STOP", "player", "cast-6", 8690)
+    Mock.Advance(1.2)
+    ns.db.hud.visibility = "always"
+    -- The whole addon switched off: no cast bar, and the game's gets its events back.
+    PlayerCastingBarFrame = CreateFrame("Frame", nil, UIParent)
+    PlayerCastingBarFrame:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+    ns.RefreshAll()
+    check(not PlayerCastingBarFrame:IsEventRegistered("UNIT_SPELLCAST_START"), "cast bar: (setup) replacing")
+    ns.db.enabled = false
+    ns.RefreshAll()
+    state.casting = { name = "Wrath", texture = "icon:5176", start = Mock.time, length = 2 }
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "cast-7", 5176)
+    Mock.Advance(0.1)
+    check(not CB.frame:IsShown() and PlayerCastingBarFrame:IsEventRegistered("UNIT_SPELLCAST_START"),
+        "cast bar: addon off gives the game's cast bar back")
+    state.casting = nil
+    Mock.Fire("UNIT_SPELLCAST_STOP", "player", "cast-7", 5176)
+    Mock.Advance(1.2)
+    ns.db.enabled = true
+    PlayerCastingBarFrame = nil
+    ns.RefreshAll()
     clean("cast bar")
 end
 section_cast_bar()

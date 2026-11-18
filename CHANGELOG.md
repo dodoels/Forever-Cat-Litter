@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.5.1
 
 - The cast bar replaces the game's own by default, so there is only one: while Miao Litter's is
   on, the game's cast bar stays away (switch back any time; a reload resets it too). You can also
   keep the game's and show Miao Litter's only when it is hidden, or show both.
+- The cast bar now also shows when the HUD is hidden (out of combat, without a target or while
+  mounted, if you set it that way), and it is always fully visible.
+- Turning Miao Litter off in its settings gives the game's cast bar back right away.
 
 ## 1.5.0
 

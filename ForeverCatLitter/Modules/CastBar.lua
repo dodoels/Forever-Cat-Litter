@@ -33,8 +33,14 @@ end
 local Cast = ns.NewModule("CastBar")
 local Style = ns.Style
 
-local frame = CreateFrame("Frame", nil, ns.hud)
+-- Parented to UIParent, anchored to the HUD and scaled like it: the HUD hides itself out of combat,
+-- without a target or while mounted when the player picks that, and with "replace" the game's bar
+-- is gone, so a cast bar inside the HUD would leave the player with none (a hearthstone, a heal out
+-- of combat). It stays fully opaque, as the game's bar is: a low idle alpha on the HUD must not
+-- make the only cast bar unreadable.
+local frame = CreateFrame("Frame", nil, UIParent)
 frame:SetSize(240, 14)
+frame:SetFrameStrata(ns.hud:GetFrameStrata() or "MEDIUM")
 frame:SetFrameLevel(ns.hud:GetFrameLevel() + 14)
 frame:Hide()
 Style.CreatePanel(frame)
@@ -120,9 +126,12 @@ function Cast.Diagnose()
     return ns.db.castbar.mode, game ~= nil, listening, taken and #taken or 0
 end
 
+local function Wanted()
+    return ns.db.enabled and ns.db.castbar.enabled
+end
+
 local function Replacing()
-    local cfg = ns.db.castbar
-    return cfg.enabled and cfg.mode == "replace"
+    return Wanted() and ns.db.castbar.mode == "replace"
 end
 
 -- Is the game's own player cast bar on screen? Read only; anything unreadable counts as "no".
@@ -268,7 +277,7 @@ end
 
 local function Update()
     local cfg = ns.db.castbar
-    if not cfg.enabled then
+    if not Wanted() then
         casting = false
         frame:Hide()
         return
@@ -332,6 +341,7 @@ local function Place()
     local width = cfg.width > 0 and cfg.width or db.hud.width
     local height = math.max(6, cfg.height)
     frame:SetSize(width, height)
+    frame:SetScale(ns.hud:GetScale() or 1)
     frame:ClearAllPoints()
     if cfg.position == "above" then
         frame:SetPoint("BOTTOM", ns.hud, "CENTER", cfg.x, (layout.top or 20) + db.hud.gap + 2 + cfg.y)
@@ -344,7 +354,7 @@ Cast.Place = Place
 function Cast:Refresh()
     local db = ns.db
     local cfg = db.castbar
-    if cfg.enabled and cfg.mode == "replace" then
+    if Replacing() then
         SilenceGameBar()
     else
         RestoreGameBar()

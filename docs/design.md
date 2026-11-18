@@ -64,7 +64,9 @@ Why each choice:
   every optional row on.
 - **The cast bar is not a row.** It shows only while casting, so as a row it would either leave a
   hole most of the time or move things when it appears. It hangs under (or above) the whole HUD
-  instead, taking no room (since 1.5.0).
+  instead, taking no room (since 1.5.0). It is anchored to the HUD but parented to UIParent
+  (scaled like the HUD), so it still shows when the HUD hides itself out of combat, without a
+  target or while mounted: with "replace" it is the player's only cast bar (1.5.1).
 
 ## Themes
 

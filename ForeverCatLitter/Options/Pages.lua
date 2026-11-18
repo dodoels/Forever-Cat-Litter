@@ -71,9 +71,10 @@ UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
     page:Note(L["Top to bottom. The main bar is the anchor and never moves; the bars keep their size in every form, so shapeshifting moves nothing."])
     local names = {
         cdTop = "Cooldowns (top row)", combo = "Combo points", primary = "Main bar",
-        secondary = "Mana / background energy row", health = "Health bar", cdBottom = "Cooldowns (bottom row)",
+        secondary = "Mana / background energy row", health = "Health bar", swing = "Swing timer",
+        cdBottom = "Cooldowns (bottom row)",
     }
-    for _, key in ipairs({ "cdTop", "combo", "primary", "secondary", "health", "cdBottom" }) do
+    for _, key in ipairs(ns.modules.Layout.Order()) do
         page:Buttons(L[names[key]], {
             { L["Up"], function() ns.modules.Layout.Move(key, -1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
             { L["Down"], function() ns.modules.Layout.Move(key, 1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
@@ -151,6 +152,8 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Note(L["One thin row under the main bar, the same size in every form. Cat Form: mana. Caster, Moonkin and Travel Form: background energy (the Cat Form energy waiting for you). Bear Form: both, as two half-height bars."])
     page:Toggle(L["Show the second row"], "secondary.enabled")
     page:Slider(L["Height"], "secondary.height", 2, 24, 1, "%d")
+    page:Dropdown(L["In a form with nothing for this row"], "secondary.empty", Choices("bar", "A dark bar", "gap", "Nothing (a gap)"),
+        L["The row keeps its room in every form, so the HUD never moves; this is what fills it."])
     page:Toggle(L["Mana in Cat Form"], "mana.showIn.cat")
     page:Toggle(L["Mana in Bear Form"], "mana.showIn.bear")
     page:Dropdown(L["Mana text"], "mana.text", Choices("none", "None", "value", "Value", "percent", "Percent"), L["Shown when the bar is at least 8 high."])
@@ -164,6 +167,8 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Header(L["SWING TIMER"])
     page:Note(L["A thin line inside the bottom of the main bar that fills until your next auto-attack. It turns orange while Maul is queued."])
     page:Toggle(L["Show the swing timer"], "swing.enabled")
+    page:Dropdown(L["Where"], "swing.position", Choices("bottom", "Its own row under the bars", "inside", "Inside the main bar's bottom"),
+        L["Its own row keeps the main bar clear of it. The row stays in every form (empty where there is no swing), so nothing moves."])
     page:Toggle(L["In Cat Form"], "swing.showIn.cat")
     page:Toggle(L["In Bear Form"], "swing.showIn.bear")
     page:Toggle(L["In caster form"], "swing.showIn.caster")

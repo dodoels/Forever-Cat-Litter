@@ -22,14 +22,46 @@ Rules the code follows:
   theme changes the whole HUD consistently.
 - **Words use the game's font, numbers use the chosen font**, so a Latin-only number font never
   breaks Chinese text.
-- **Hints are places, not a queue.** Five fixed slots; unlit slots stay faintly visible so the
-  positions can be learned. Warm glow = act (Bite, Shifting Power), red = a bleed needs attention,
-  blue = wait (pool).
+- **Hints are places, not a queue.** A hint is a border on the cooldown icon it is about, plus
+  marks on the main bar; no row of its own. Warm glow = act (Bite, Shifting Power, Primal Bite),
+  red = a debuff about to run out, blue = wait (pool).
 - **Screen sizes.** One `width` drives every bar; layouts (Compact 190, Classic 240, Wide 340)
   cover laptop to ultrawide; `scale` multiplies everything; position is an offset from the screen
   centre, so it holds across resolutions.
 
 `docs/mockup.png` (from `tools/mockup.py`) draws the six themes from the same numbers.
+
+## The bar group: fixed rows (2026-11-18)
+
+The HUD must not move or resize when the form changes, while the player picks what to show:
+a main resource, a second resource, background energy, an optional health bar, a swing timer. So
+the bar group is a stack of **fixed rows**: each row the player switches on has the same height in
+every form, and where a form has nothing for it, a dark bar (the theme's backdrop and border)
+fills it, so the stack reads as one piece. Top to bottom (`hud.order`, movable on the General
+page):
+
+| Row | Cat | Bear | Caster / Travel | Moonkin | Empty in a form |
+|---|---|---|---|---|---|
+| cooldowns, top (`cdTop`) | castable icons | castable icons | castable icons | castable icons | one line, centred |
+| combo points (`combo`) | points | - | - | - | dark bar (`combo.offForm`) |
+| main bar (`primary`) | energy | rage | mana | mana | never empty |
+| second row (`secondary`) | mana | mana + background energy, two halves | background energy | background energy (off by default) | dark bar (`secondary.empty`) |
+| health (`health`, off by default) | health | health | health | health | never empty |
+| swing (`swing`, own row by default) | swing | swing, orange with Maul queued | swing | - | empty strip |
+| cooldowns, bottom (`cdBottom`) | icons, may wrap | | | | below the bars, so it may grow |
+
+Why each choice:
+- **Placeholders, not collapsing rows.** Collapsing an empty row would move everything under it
+  on a shapeshift. The dark bar matches the other panels, so an empty slot looks deliberate.
+- **The health bar has its own slot** under the second row: switching it on adds one row and
+  never changes the others.
+- **The swing timer has its own thin row at the bottom** (since 1.5.0). The main bar already
+  carries the energy / rage marks and the GCD trail around its border; a swing line inside it too
+  was crowded. The 1.3 look ("inside the main bar's bottom") stays as an option.
+- **The shapeshift badges and Clearcasting arcs span the contiguous bar rows** (`Layout.barTop`,
+  `barBottom`: combo, main bar, second row, health, swing), the same in every form.
+- `tests/run.lua` ("bar group") checks every row and badge keeps its place in all five forms with
+  every optional row on.
 
 ## Themes
 

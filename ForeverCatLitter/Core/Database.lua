@@ -53,7 +53,7 @@ ns.DEFAULTS = {
         alphaIdle = 1,
         visibility = "always", -- always | combat | target | combat_or_target
         hideMounted = false,
-        order = { "cdTop", "combo", "primary", "secondary", "health", "cdBottom" },
+        order = { "cdTop", "combo", "primary", "secondary", "health", "swing", "cdBottom" },
     },
     style = {
         barTexture = "smooth",
@@ -91,6 +91,7 @@ ns.DEFAULTS = {
     secondary = {
         enabled = true,
         height = 6,
+        empty = "bar", -- a form with nothing for this row: bar (a dark bar, like the combo row) | gap
     },
     -- Mana while the main bar shows something else.
     mana = {
@@ -108,6 +109,7 @@ ns.DEFAULTS = {
     -- Swing timer: a line inside the bottom of the main bar (Modules/Swing.lua).
     swing = {
         enabled = true,
+        position = "bottom", -- bottom (its own row under the bars) | inside (inside the main bar's bottom)
         showIn = { cat = true, bear = true, caster = true }, -- caster form melees too
         thickness = 3,
         color = { 1, 1, 1, 0.9 },

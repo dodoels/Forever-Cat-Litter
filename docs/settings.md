@@ -10,10 +10,10 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `style` | `barTexture`, `font`, `fontSize`, `fontOutline`, `borderSize`, `borderColor`, `backdropColor`, `iconZoom`, `shadow` |
 | `colors` | `mana`, `energy`, `rage`, `combo`, `comboLast`, `backgroundEnergy`, `health`, `text`, `accent` |
 | `primary` | `enabled`, `height`, `text` (none / value / percent / both), `textAlign`, `spark`, `smooth` |
-| `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form) |
+| `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form), `empty` (bar / gap: a form with nothing for it) |
 | `mana` | `enabled` (kept true since 1.1.0; no form ticked = off), `text`, `showIn.cat`, `showIn.bear` |
 | `energy` | `enabled` (as `mana`), `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
-| `swing` | `enabled`, `showIn.cat`, `showIn.bear`, `showIn.caster`, `thickness`, `color`, `maulColor`, `backAlpha` |
+| `swing` | `enabled`, `position` (bottom: own row under the bars / inside: in the main bar), `showIn.cat`, `showIn.bear`, `showIn.caster`, `thickness`, `color`, `maulColor`, `backAlpha` |
 | `gcd` | `enabled`, `thickness` (default 1), `colorMode` (contrast / custom), `color` (custom), `head` |
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |

@@ -539,4 +539,12 @@ ns.RegisterLocale("zhCN", {
     ["You can change this later: /miao, Cooldowns and EllesmereUI pages."] = "之后可以在 /miao 的「冷却」和「EllesmereUI」页修改。",
     ["FORMS"] = "形态",
     ["Which forms are counted, and their order. The big cell is the form you are in (or the one picked above); in caster form it is the first one here. The small cells follow in this order."] = "选择哪些形态参与计数，以及它们的顺序。大格是你当前所在的形态（或上面选定的形态）；人形态下大格是这里排第一的形态。小格按这里的顺序排列。",
+    -- 1.5.0: bar group layout
+    ["In a form with nothing for this row"] = "某形态下这一行没有内容时",
+    ["The row keeps its room in every form, so the HUD never moves; this is what fills it."] = "这一行在任何形态下都保留位置，HUD 不会移动；这里决定用什么填充。",
+    ["Swing timer"] = "平砍计时",
+    ["Where"] = "位置",
+    ["Its own row under the bars"] = "资源条下方单独一行",
+    ["Inside the main bar's bottom"] = "主资源条底部内侧",
+    ["Its own row keeps the main bar clear of it. The row stays in every form (empty where there is no swing), so nothing moves."] = "单独一行能让主资源条更清爽。这一行在任何形态下都保留（没有平砍的形态显示为空），所以不会移动。",
 })

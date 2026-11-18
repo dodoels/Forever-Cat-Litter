@@ -13,8 +13,8 @@ end
 
 local Layout = ns.NewModule("Layout")
 
-local BAR_BLOCKS = { combo = true, primary = true, secondary = true, health = true }
-local KNOWN = { "cdTop", "combo", "primary", "secondary", "health", "cdBottom" }
+local BAR_BLOCKS = { combo = true, primary = true, secondary = true, health = true, swing = true }
+local KNOWN = { "cdTop", "combo", "primary", "secondary", "health", "swing", "cdBottom" }
 
 -- The saved order, repaired: unknown keys dropped, missing ones appended in their default place.
 local function Order()

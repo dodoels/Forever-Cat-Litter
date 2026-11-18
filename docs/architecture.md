@@ -77,13 +77,16 @@ combat to end).
 ## Blocks and layout
 
 A module registers a block with `ns.RegisterBlock(key, frame, heightFn)`. Blocks: `cdTop`,
-`combo`, `primary`, `secondary`, `cdBottom`. `Layout.Apply` walks `db.hud.order`: blocks before
+`combo`, `primary`, `secondary`, `health`, `swing`, `cdBottom` (the design and the per-form
+table: `docs/design.md`, "The bar group: fixed rows"). `Layout.Apply` walks `db.hud.order`: blocks before
 `primary` are anchored `BOTTOM` at growing offsets above the HUD centre, blocks after it `TOP`
-below. It then gives ShiftCounter and Clearcasting the vertical extent of the bar group (combo,
-primary, secondary).
+below. It then gives ShiftCounter and Clearcasting the vertical extent of the bar group (the
+contiguous bar rows: combo, primary, secondary, health, swing). A saved order missing a block
+added later gets it right after the block it follows by default.
 
-**Invariant: no height in the bar group depends on the form.** `combo` and `secondary` report
-their configured height in every form (their content hides, the room stays), and `cdTop` is
+**Invariant: no height in the bar group depends on the form.** `combo`, `secondary`, `health`
+and `swing` report their configured height in every form (their content hides, a dark bar or an
+empty strip keeps the room), and `cdTop` is
 always one line. A new block that sits in the bar group must follow the same rule; a block whose
 height varies belongs below the bars. `tests/run.lua` compares the geometry across four forms.
 

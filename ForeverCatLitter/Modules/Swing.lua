@@ -1,6 +1,9 @@
--- Swing timer: a thin line inside the bottom of the main bar that fills from left to right until
--- the next auto-attack. Cat, Bear and caster form by default (swing.showIn). It sits inside the main bar,
--- so it takes no room in the layout and nothing moves.
+-- Swing timer: a thin line that fills from left to right until the next auto-attack. Cat, Bear and
+-- caster form by default (swing.showIn). Two places (swing.position):
+--   bottom  its own thin row at the bottom of the bars (block "swing"), so the main bar keeps only
+--           its marks and the GCD trail. The row has the same height in every form: where the
+--           swing isn't shown (Moonkin, Travel) it stays as an empty dark strip, so nothing moves.
+--   inside  inside the bottom of the main bar (no room taken; the 1.3 look).
 --
 -- Timing comes from the PLAYER_SWING event (duration, weapon slot); its duration is a plain number
 -- in combat (Catnip, Swing.lua, verified in game). While Maul is queued the line takes the Maul
@@ -16,6 +19,12 @@ local Swing = ns.NewModule("Swing")
 local Style = ns.Style
 local S = ns.Spells
 
+local row = CreateFrame("Frame", nil, ns.hud) -- the block, when the swing has its own row
+row:SetSize(240, 4)
+row:Hide()
+Style.CreatePanel(row)
+Swing.row = row
+
 local line = CreateFrame("StatusBar", nil, ns.hud)
 line:SetMinMaxValues(0, 1)
 line:SetValue(0)
@@ -28,10 +37,27 @@ Swing.line = line
 local start, duration = 0, 0
 local maulQueued = false
 
+local function OwnRow()
+    local cfg = ns.db.swing
+    return cfg.enabled and cfg.position ~= "inside"
+end
+
+-- Shown in this form (the row itself, when it has one, shows in every form).
 local function Wanted()
     local cfg = ns.db.swing
     local kind = ns.Forms.kind
-    return cfg.enabled and cfg.showIn[kind] and ns.db.primary.enabled and true or false
+    if not (cfg.enabled and cfg.showIn[kind]) then
+        return false
+    end
+    return OwnRow() or ns.db.primary.enabled
+end
+
+-- The row's height: the line plus the border around it, the same in every form.
+local function RowHeight()
+    if not OwnRow() then
+        return 0
+    end
+    return ns.db.swing.thickness + 2 * (ns.db.style.borderSize or 0)
 end
 
 local function OnUpdate()
@@ -83,14 +109,24 @@ end
 
 function Swing:Refresh()
     local cfg = ns.db.swing
-    local bar = ns.modules.ResourceBars.primary
-    local inset = Style.Pixel(bar) * (ns.db.style.borderSize or 0)
-    local thickness = math.max(Style.Pixel(bar), Style.Snap(bar, cfg.thickness))
-    line:SetParent(bar)
-    line:SetFrameLevel(bar:GetFrameLevel() + 6)
+    local host
+    if OwnRow() then
+        row:SetSize(ns.db.hud.width, math.max(1, RowHeight()))
+        row:Show()
+        Style.ApplyPanel(row)
+        Style.ApplyShadow(row)
+        host = row
+    else
+        row:Hide()
+        host = ns.modules.ResourceBars.primary
+    end
+    local inset = Style.Pixel(host) * (ns.db.style.borderSize or 0)
+    local thickness = math.max(Style.Pixel(host), Style.Snap(host, cfg.thickness))
+    line:SetParent(host)
+    line:SetFrameLevel(host:GetFrameLevel() + 6)
     line:ClearAllPoints()
-    line:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", inset, inset)
-    line:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -inset, inset)
+    line:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", inset, inset)
+    line:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -inset, inset)
     line:SetHeight(thickness)
     line:SetStatusBarTexture(ns.Media.WHITE)
     back:SetVertexColor(0, 0, 0, cfg.backAlpha)
@@ -105,6 +141,7 @@ function Swing:Refresh()
 end
 
 function Swing:OnEnable()
+    ns.RegisterBlock("swing", row, RowHeight)
     ns.On("PLAYER_SWING", OnSwing)
     ns.On("ACTIONBAR_UPDATE_STATE", UpdateMaul)
     ns.On("CURRENT_SPELL_CAST_CHANGED", UpdateMaul)

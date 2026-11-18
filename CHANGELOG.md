@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The swing timer now has its own thin row at the bottom of the bars, so the main bar is less
+  crowded. You can put it back inside the main bar (Resource Bars page, Swing timer, "Where").
+- The second row shows a dark bar in a form that has nothing for it (for example Moonkin with
+  background energy off), like the combo point row, instead of an empty gap. A gap is an option.
+- The block order on the General page lists every row, including the health bar and the swing timer.
+
 ## 1.4.1
 
 - Shapeshift counter: choose which forms are counted and their order (the big cell is your current

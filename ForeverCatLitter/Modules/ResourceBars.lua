@@ -51,6 +51,13 @@ local secondary = CreateFrame("Frame", nil, ns.hud) -- the fixed-size row
 local mana = CreateBar("mana", secondary)
 local energy = CreateBar("energy", secondary)
 Bars.primary, Bars.secondary, Bars.mana, Bars.energy = primary, secondary, mana, energy
+-- A form with nothing for the second row (e.g. Moonkin with background energy off) shows a dark
+-- bar there, as the combo row does outside Cat Form, so the row reads as part of the HUD.
+local placeholder = CreateFrame("Frame", nil, secondary)
+placeholder:SetAllPoints(secondary)
+placeholder:Hide()
+Style.CreatePanel(placeholder)
+Bars.placeholder = placeholder
 
 -- Underlay: the background-energy fill drawn inside the main bar's panel, under its fill.
 local underlay = CreateFrame("StatusBar", nil, primary)
@@ -250,6 +257,13 @@ local function ArrangeSecondary()
     else
         mana:Hide()
         energy:Hide()
+    end
+    local empty = rowOn and not showMana and not showEnergy
+    if empty and db.secondary.empty ~= "gap" then
+        Style.ApplyPanel(placeholder)
+        placeholder:Show()
+    else
+        placeholder:Hide()
     end
     underlay:SetShown(wantEnergy and db.energy.mode == "underlay" and db.primary.enabled)
 end

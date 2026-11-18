@@ -811,7 +811,7 @@ local function section_health_travel_shift()
     -- An order saved before the health bar existed gets it in its default place.
     ns.db.hud.order = { "cdTop", "combo", "primary", "secondary", "cdBottom" }
     order = ns.modules.Layout.Order()
-    check(order[5] == "health" and order[6] == "cdBottom", "health: added after the second row to an old order")
+    check(order[5] == "health" and order[6] == "swing" and order[7] == "cdBottom", "health, swing: added after the second row to an old order")
     ns.db.health.enabled, ns.db.health.text = false, "none"
     ns.RefreshAll()
     clean("health bar")
@@ -990,6 +990,52 @@ local function section_shifting_power()
     clean("shifting power")
 end
 section_shifting_power()
+
+local function section_bar_group()
+    -- Every optional row on: nothing in the bar group moves or resizes in any form.
+    local Swing = ns.modules.Swing
+    ns.db.health.enabled = true
+    ns.db.swing.position = "bottom"
+    ns.db.energy.showIn.moonkin = false
+    ns.RefreshAll()
+    local function blocks()
+        local parts = {}
+        for _, frame in ipairs({ bars.primary, bars.secondary, combo.frame, ns.modules.HealthBar.frame, Swing.row,
+            shift.shiftBadge, shift.otherBadges[1] }) do
+            parts[#parts + 1] = anchor(frame) .. (frame:IsShown() and "+" or "-")
+        end
+        return table.concat(parts, " / ") .. " " .. tostring(ns.modules.Layout.barBottom)
+    end
+    setForm(nil)
+    local reference = blocks()
+    for _, form in ipairs({ 1, 8, 31, 3, false }) do
+        setForm(form or nil)
+        check(blocks() == reference, "bar group: nothing moves in form " .. tostring(form))
+    end
+    local order = ns.modules.Layout.Order()
+    local at = {}
+    for index, key in ipairs(order) do at[key] = index end
+    check(at.secondary < at.health and at.health < at.swing and at.swing < at.cdBottom, "bar group: second row, health, swing, then the bottom icons")
+    -- Moonkin with background energy off: the second row shows its dark bar; the swing row stays, empty.
+    setForm(31)
+    check(bars.placeholder:IsShown() and not bars.mana:IsShown() and not bars.energy:IsShown(), "bar group: empty second row filled by a dark bar")
+    check(Swing.row:IsShown() and not Swing.line:IsShown(), "bar group: the swing row stays, empty, where there is no swing")
+    ns.db.secondary.empty = "gap"
+    ns.RefreshAll()
+    check(not bars.placeholder:IsShown(), "bar group: or a gap, when chosen")
+    ns.db.secondary.empty = "bar"
+    setForm(1)
+    check(Swing.line:IsShown() and Swing.line:GetParent() == Swing.row, "swing: in its own row as a cat")
+    ns.db.swing.position = "inside"
+    ns.RefreshAll()
+    check(not Swing.row:IsShown() and Swing.line:GetParent() == bars.primary, "swing: back inside the main bar when chosen")
+    ns.db.swing.position = "bottom"
+    ns.db.health.enabled = false
+    ns.db.energy.showIn.moonkin = false
+    ns.RefreshAll()
+    clean("bar group")
+end
+section_bar_group()
 
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then

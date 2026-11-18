@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 - New: a cast bar under the HUD (or above it), only while you cast. Turning off EllesmereUI's
   Resource Bars also removed its cast bar; this one takes over. Its own switch, size, position and

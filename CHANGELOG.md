@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - New: a swing timer, a thin line inside the bottom of the main bar, in Cat and Bear Form. It
   turns orange while Maul is queued.

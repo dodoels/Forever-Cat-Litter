@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- First login: one simple prompt lists what Miao Litter replaces (the game's own cooldown
+  display, EllesmereUI's Cooldown Manager and Resource Bars) and turns them off, for this
+  character only. Your other characters keep their setup.
+- The EllesmereUI page, and the Miao Litter page inside EllesmereUI's options, can switch those
+  EllesmereUI parts on and off for this character.
+- The tracking reminder only asks for abilities the Cooldown Manager can actually track (no more
+  Ferocious Bite, Maul or Moonfire).
+- A note on the no-bleeds option: on Forever some undead, mechanical and elemental enemies still
+  take bleeds.
+- A tribute to Kuron under the author's name in the settings window.
+
 ## 1.3.1
 
 - The global cooldown line is thinner, glows, and takes a highlight colour that contrasts with the

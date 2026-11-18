@@ -275,6 +275,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
 
 
     page:Header(L["NO BLEEDS"])
+    page:Note(L["On Forever some undead, mechanical and elemental enemies still take bleeds: judge case by case."])
     page:Toggle(L["X on bleeds (Rip, Rake, Lacerate) when the target takes none"], "hints.showImmune", L["Elementals, undead and mechanicals are immune to bleeds."])
     page:Toggle(L["  counts: Elemental"], "hints.immuneElemental")
     page:Toggle(L["  counts: Undead"], "hints.immuneUndead")
@@ -451,15 +452,14 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
         page:Note(string.format(L["Not tracked yet, so no icon and no hint: %s."], table.concat(missing, ", ")))
     end
     page:Toggle(L["Remind me at login when abilities are not tracked"], "native.setupReminder")
-    page:Toggle(L["Show the game's own cooldown display"], { get = function()
-        return ns.modules.NativeCDM.DisplayEnabled() == true
+    page:Toggle(L["Hide the game's own cooldown display (this character)"], { get = function()
+        return ns.db.native.hide
     end, set = function(value)
-        if not ns.SetNativeDisplay(value) then
+        if not ns.SetNativeHidden(value) then
             ns.Print(L["Could not change it now (not in combat). Try again, or use the game's options (Gameplay)."])
         end
-        ns.db.native.choice = value and "both" or "ours"
         UI.SyncCurrent()
-    end }, L["Off avoids seeing every cooldown twice. Your tracked list stays: Miao Litter keeps reading it."])
+    end }, L["Avoids seeing every cooldown twice. Only this character changes, and the game's setting is put back when you log out. Your tracked list stays: Miao Litter keeps reading it."])
     page:Header(L["BOTH ROWS"])
     page:Note(L["Shape, border and overlay of the icons are on the Appearance page."])
     page:Toggle(L["Countdown numbers"], "icons.showNumbers")
@@ -620,14 +620,18 @@ UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, funct
         end
         page:Note(string.format(L["Detected: Cooldown Manager %s, Resource Bars %s (its power bar showing: %s)."],
             yes(status.cooldownManager), yes(status.resourceBars), yes(status.resourceBarShown)))
-        if status.cooldownManager then
-            page:Note(L["EllesmereUI's Cooldown Manager is running, so cooldowns may show twice. Choose which display you want."])
-            page:Button(L["Cooldown display"], L["Choose again"], function()
-                ns.ShowCooldownConflict()
-            end, L["Miao Litter's rows, EllesmereUI's bars, or both."])
-        end
-        if status.resourceBarShown then
-            page:Note(L["EllesmereUI's power bar is showing as well. Turn one of the two off to avoid a duplicate."])
+        page:Note(L["Miao Litter does the same job as these two EllesmereUI parts. Switch them off here for this character only; your other characters keep them. Takes effect after a reload."])
+        for _, part in ipairs(ns.Ellesmere.PARTS) do
+            if ns.AddonOnHere(part.addon) ~= nil then
+                page:Toggle(part.label(), { get = function()
+                    return ns.AddonOnHere(part.addon) == true
+                end, set = function(value)
+                    if not ns.SetAddonHere(part.addon, value) then
+                        ns.Print(L["Could not change it from here. Use the addon list (this character)."])
+                    end
+                    UI.SyncCurrent()
+                end }, L["This character only. Reload to apply."])
+            end
         end
     end
     page:Toggle(L["Follow EllesmereUI's accent colour"], "ellesmere.accent", L["For this window and the mover. Reload to recolour an open window."])

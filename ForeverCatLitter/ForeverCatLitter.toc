@@ -55,6 +55,6 @@ Modules\EllesmereUI.lua
 Options\Widgets.lua
 Options\Window.lua
 Options\Pages.lua
-Options\Conflict.lua
+Options\Onboarding.lua
 Options\GamePanel.lua
 Options\Commands.lua

@@ -76,6 +76,17 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
       Cooldown Manager" opens its settings; "Don't remind me" sticks.
 
+## Open: onboarding (next version)
+
+- [ ] Druid with the game's display and EllesmereUI's CDM and Resource Bars on: one prompt lists
+      all three; "Turn them off" reloads; afterwards none shows on this druid.
+- [ ] Log into another character: EllesmereUI's parts and the game's display are as they were.
+- [ ] Back on the druid: the game's display is off again; `/reload` and logout put it back
+      in between (check on another character).
+- [ ] The tracking reminder no longer names Ferocious Bite, Maul or Moonfire.
+- [ ] Our EllesmereUI page and the Miao Litter page inside EllesmereUI's options switch its parts
+      per character.
+
 ## Open: swing timer and GCD
 
 - [ ] Cat and Bear: the swing line fills over each swing and restarts on the next; orange while

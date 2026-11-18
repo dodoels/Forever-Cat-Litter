@@ -15,7 +15,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 6 | Themes, layouts, deep customisation | `Themes.lua`, `Options/` | built |
 | 7 | Chinese and English | `Locale.lua`, `Locales/` | built |
 | 8 | Modern options UI in EllesmereUI's style, also reachable from the game's AddOns settings | `Options/` | built |
-| 9 | Works alongside EllesmereUI; prompts on a cooldown-display conflict | `Modules/EllesmereUI.lua`, `Options/Conflict.lua` | built |
+| 9 | Works alongside EllesmereUI; turns its overlapping parts off on request, for this character only | `Modules/EllesmereUI.lua`, `Options/Onboarding.lua` | built |
 | 10 | Replaces the native Cooldown Manager display (the player switches the game's own display off) | `NativeCDM.lua` | verified 2026-11-17 that addon-side hiding does not work; now read-only |
 | 11 | Cat rotation hints, not a scrolling queue and not a separate row: borders on cooldown icons and marks on the energy bar, by combo points and talents | `Hints.lua` | built |
 | 12 | Icon from the owner's cat photo, a tribute to Kuron | `tools/make_textures.py`, `README.md` | built |
@@ -171,28 +171,33 @@ Dialog, Ambience, Music) and a free-text note. A master switch turns them all of
 Druid only. On any other class the addon creates no frame, registers no event, defines no slash
 command and leaves its saved variables untouched.
 
-## Cooldown conflict with EllesmereUI
+## Onboarding (first login)
 
-When EllesmereUI's Cooldown Manager is loaded and at least one of our cooldown rows is on, a
-prompt appears a few seconds after login (never in combat) with three choices, remembered per
-profile in `ellesmere.cdmChoice`: use our rows (disables the `EllesmereUICooldownManager` addon
-and reloads), use its bars (turns our rows off), or keep both.
+Miao Litter does the job of the game's Cooldown Manager display and of EllesmereUI's Cooldown
+Manager and Resource Bars. A few seconds after login (never in combat), if any of those is on for
+this character, one prompt lists them with three choices (`onboarding`): turn them off, not now
+(asks next login), keep them and don't ask.
 
-## The game's own Cooldown Manager display
+**Everything is for this character only** (owner's rule, 2026-11-18: no support nightmares from
+changing other characters' setups):
+- EllesmereUI parts are disabled with this character's key in the addon list, saved, and read back
+  before the reload. Our EllesmereUI page and EllesmereUI's own options page (our plugin) have a
+  switch for each part, also per character.
+- The game's display (`native.hide`) is switched off at this druid's login and put back at logout
+  and reload; the Cooldowns page has the switch. Not while EllesmereUI's Cooldown Manager is
+  loaded (it needs the game's viewers).
 
-Without EllesmereUI's Cooldown Manager, if the game's own display (`cooldownViewerEnabled`) is on
-next to our rows, the same kind of prompt offers: use our rows (switches the game's display off,
-out of combat), use the game's display (turns our rows off), or keep both (`native.choice`). The
-Cooldowns page has a switch for the game's display. The tracked list stays readable with it off.
+"Done" asks again if one of them comes back; "never" never.
 
 ## Tracking reminder
 
-The rows and hints come from the game's Cooldown Manager. At login, after the prompts above, if
-abilities the hints sit on (Rip, Rake, Ferocious Bite, Shifting Power, Primal Bite, Maul,
-Lacerate, Moonfire, Insect Swarm, Starfire, Innervate) are known but tracked neither there nor
-in a row's own list, a reminder names them with a button to the Cooldown Manager settings.
-"Not now" asks again next login; "Don't remind me" turns it off (`native.setupReminder`, also a
-switch on the Cooldowns page, which lists the missing abilities too).
+The rows and hints come from the game's Cooldown Manager. After the onboarding prompt, abilities
+the hints sit on that the character knows **and the Cooldown Manager can track** (its Essential /
+Utility catalogue, as its own settings list them) but no row shows are named, with a button to
+the Cooldown Manager settings. Instant abilities without a cooldown (Ferocious Bite, Maul,
+Moonfire) are not in the catalogue and are never asked for. "Not now" asks next login; "Don't
+remind me" turns it off (`native.setupReminder`, also on the Cooldowns page, which lists the
+missing ones too).
 
 ## Settings entry points
 

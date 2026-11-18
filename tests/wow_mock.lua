@@ -65,6 +65,8 @@ Mock.state = {
     cdm = nil, -- { essential = { spellIDs }, utility = { spellIDs } }
     locale = "enUS",
     addons = {},
+    installed = {}, -- [addon] = true: in the addon list
+    cdmCatalogue = nil, -- { essential = {}, utility = {} } for GetCooldownViewerCategorySet(c, true)
 }
 local state = Mock.state
 
@@ -151,6 +153,7 @@ function Frame:SetAlpha(a) self.__alpha = a end
 function Frame:GetAlpha() return self.__alpha end
 function Frame:SetPoint(...) self.__points[#self.__points + 1] = { ... } end
 function Frame:ClearAllPoints() self.__points = {} end
+function Frame:GetNumPoints() return #self.__points end
 function Frame:SetAllPoints() self.__points = { { "ALL" } } end
 function Frame:GetCenter() return 500, 400 end
 function Frame:GetLeft() return 0 end
@@ -338,18 +341,27 @@ end
 C_AddOns = {
     GetAddOnMetadata = function() return "test" end,
     IsAddOnLoaded = function(name) return state.addons[name] or false end,
-    -- A per-character state wins over the plain ("0") one, as in the game's addon list.
+    -- Per character: the character key (name) maps to a state; "0" / nil is every character.
     DisableAddOn = function(name, character)
-        Mock.disabled = Mock.disabled or {}
-        Mock.disabledFor = Mock.disabledFor or {}
-        if character and character ~= "0" then Mock.disabledFor[name] = true else Mock.disabled[name] = true end
+        Mock.addonState = Mock.addonState or {}
+        Mock.addonState[name] = Mock.addonState[name] or {}
+        Mock.addonState[name][character or "0"] = false
+    end,
+    EnableAddOn = function(name, character)
+        Mock.addonState = Mock.addonState or {}
+        Mock.addonState[name] = Mock.addonState[name] or {}
+        Mock.addonState[name][character or "0"] = true
     end,
     SaveAddOns = function() Mock.addonsSaved = true end,
     GetAddOnEnableState = function(name, character)
-        if (Mock.disabledFor or {})[name] then return 0 end
-        if state.perCharacterOn and state.perCharacterOn[name] then return 2 end
-        return (Mock.disabled or {})[name] and 0 or 2
+        if not state.installed[name] then return 0 end
+        local per = (Mock.addonState or {})[name] or {}
+        local value = per[character or "0"]
+        if value == nil then value = per["0"] end
+        if value == nil then value = true end
+        return value and 2 or 0
     end,
+    DoesAddOnExist = function(name) return state.installed[name] or false end,
 }
 state.cvars = { cooldownViewerEnabled = false }
 C_CVar = {
@@ -425,7 +437,10 @@ end
 
 C_CooldownViewer = {}
 function C_CooldownViewer.IsCooldownViewerAvailable() return state.cdm ~= nil end
-function C_CooldownViewer.GetCooldownViewerCategorySet(category)
+function C_CooldownViewer.GetCooldownViewerCategorySet(category, allowUnlearned)
+    if allowUnlearned and state.cdmCatalogue then
+        return category == 0 and state.cdmCatalogue.essential or category == 1 and state.cdmCatalogue.utility or {}
+    end
     if not state.cdm then return {} end
     return category == 0 and state.cdm.essential or category == 1 and state.cdm.utility or {}
 end

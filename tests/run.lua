@@ -422,89 +422,100 @@ end
 section_13()
 
 local function section_14()
-    -- Cooldown conflict with EllesmereUI's Cooldown Manager.
-    check(ForeverCatLitterConflict == nil, "conflict: no prompt without EllesmereUI's Cooldown Manager")
-    state.addons.EllesmereUICooldownManager = true
-    ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
-    function prompt()
+    -- Onboarding: one prompt, everything for this character only.
+    local function prompt()
         Mock.Fire("PLAYER_ENTERING_WORLD")
         Mock.Advance(4)
-        return ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown()
+        return ForeverCatLitterOnboarding and ForeverCatLitterOnboarding:IsShown()
     end
-    function click(index)
-        local button = ({ ForeverCatLitterConflict:GetChildren() })[index]
+    local function click(index)
+        local button = ForeverCatLitterOnboarding.rows[index].button
         button:GetScript("OnClick")(button)
         Mock.Advance(0.1)
     end
+    check(not prompt(), "onboarding: nothing to turn off, no prompt")
+
+    -- The usual case: the game's display and EllesmereUI's Cooldown Manager and Resource Bars on.
+    state.installed.EllesmereUICooldownManager, state.installed.EllesmereUIResourceBars = true, true
+    state.addons.EllesmereUICooldownManager, state.addons.EllesmereUIResourceBars = true, true
+    state.cvars.cooldownViewerEnabled = true
+    ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
     setCombat(true)
-    check(not prompt(), "conflict: never prompts in combat")
+    check(not prompt(), "onboarding: never in combat")
     setCombat(false)
     Mock.Advance(0.1)
-    check(ForeverCatLitterConflict and ForeverCatLitterConflict:IsShown(), "conflict: prompts once combat ends")
-    click(3)
-    check(ns.db.ellesmere.cdmChoice == "both" and not ForeverCatLitterConflict:IsShown(), "conflict: keep both is remembered")
-    check(not prompt(), "conflict: does not ask again after keep both")
-    ns.db.ellesmere.cdmChoice = "ask"
-    check(prompt(), "conflict: asks when unanswered")
-    click(2)
-    check(ns.db.ellesmere.cdmChoice == "theirs" and not ns.db.cdTop.enabled and not ns.db.cdBottom.enabled,
-        "conflict: EllesmereUI's bars chosen, our rows hidden")
-    ns.db.cdTop.enabled, ns.db.ellesmere.cdmChoice = true, "ask"
-    check(prompt(), "conflict: asks again when reset")
-    click(1)
-    check(Mock.disabledFor and Mock.disabledFor.EllesmereUICooldownManager and Mock.addonsSaved and Mock.reloaded,
-        "conflict: our rows chosen, EllesmereUI's module disabled for this character, saved, reloaded")
-    click(3)
-    clean("cooldown conflict")
+    check(ForeverCatLitterOnboarding and ForeverCatLitterOnboarding:IsShown(), "onboarding: asks once combat ends")
+    local body = ForeverCatLitterOnboarding.body:GetText()
+    check(body:find("EllesmereUI Cooldown Manager", 1, true) and body:find("EllesmereUI Resource Bars", 1, true)
+        and body:find("game's own Cooldown Manager", 1, true), "onboarding: lists all three")
+    click(2) -- not now
+    check(not ForeverCatLitterOnboarding:IsShown() and ns.db.onboarding == "ask", "onboarding: not now closes and asks later")
+    click(1) -- confirm (the button works even with the dialog hidden)
+    local tester = Mock.addonState.EllesmereUICooldownManager
+    check(tester.Tester == false and tester["0"] == nil, "onboarding: EllesmereUI CDM off for this character only")
+    check(Mock.addonState.EllesmereUIResourceBars.Tester == false and Mock.addonsSaved and Mock.reloaded,
+        "onboarding: Resource Bars off too, list saved, interface reloaded")
+    check(ns.db.onboarding == "done" and ns.db.native.hide, "onboarding: remembered; the game's display will be hidden")
 
-    -- The game's own Cooldown Manager display (only asked without EllesmereUI's Cooldown Manager).
-    state.cvars.cooldownViewerEnabled = true
+    -- After the reload EllesmereUI's parts are gone: the game's display is switched off here and
+    -- put back at logout.
+    state.addons.EllesmereUICooldownManager, state.addons.EllesmereUIResourceBars = false, false
     Mock.Fire("PLAYER_ENTERING_WORLD")
     Mock.Advance(4)
-    check(ForeverCatLitterNativeConflict == nil, "native: not asked while EllesmereUI's Cooldown Manager is loaded")
-    state.addons.EllesmereUICooldownManager = false
+    check(state.cvars.cooldownViewerEnabled == false and ns.global.nativeRestore, "native: hidden on this druid, noted for restore")
+    check(not ForeverCatLitterOnboarding:IsShown(), "onboarding: nothing left to ask")
+    Mock.Fire("PLAYER_LOGOUT")
+    check(state.cvars.cooldownViewerEnabled == true and ns.global.nativeRestore == nil, "native: put back at logout")
     Mock.Fire("PLAYER_ENTERING_WORLD")
     Mock.Advance(4)
-    check(ForeverCatLitterNativeConflict and ForeverCatLitterNativeConflict:IsShown(), "native: asks when the game's display is on")
-    local function nativeClick(index)
-        local button = ({ ForeverCatLitterNativeConflict:GetChildren() })[index]
-        button:GetScript("OnClick")(button)
-        Mock.Advance(0.1)
-    end
-    nativeClick(1)
-    check(ns.db.native.choice == "ours" and state.cvars.cooldownViewerEnabled == false and not ForeverCatLitterNativeConflict:IsShown(),
-        "native: our rows chosen, the game's display switched off")
-    Mock.Fire("PLAYER_ENTERING_WORLD")
-    Mock.Advance(4)
-    check(not ForeverCatLitterNativeConflict:IsShown(), "native: not asked again while it stays off")
-    state.cvars.cooldownViewerEnabled = true
-    Mock.Fire("PLAYER_ENTERING_WORLD")
-    Mock.Advance(4)
-    check(ForeverCatLitterNativeConflict:IsShown(), "native: asked again when the game's display came back")
-    nativeClick(3)
-    check(ns.db.native.choice == "both" and state.cvars.cooldownViewerEnabled, "native: keep both changes nothing")
+    check(state.cvars.cooldownViewerEnabled == false, "native: hidden again on the next login")
+    check(ns.SetNativeHidden(false) and state.cvars.cooldownViewerEnabled == true, "native: the Cooldowns page switch shows it again")
+    ns.SetNativeHidden(true)
     setCombat(true)
-    check(not ns.SetNativeDisplay(false) and state.cvars.cooldownViewerEnabled, "native: never switched in combat")
+    state.cvars.cooldownViewerEnabled = true
+    ns.ApplyNativeHide()
+    check(state.cvars.cooldownViewerEnabled == true, "native: never switched in combat")
     setCombat(false)
-    check(ns.SetNativeDisplay(false) and not state.cvars.cooldownViewerEnabled, "native: switched off out of combat")
-    clean("native display")
+    check(state.cvars.cooldownViewerEnabled == false, "native: switched once combat ends")
 
+    -- "Keep them, don't ask"
+    ns.db.onboarding, ns.db.native.hide = "ask", false
+    Mock.Fire("PLAYER_LOGOUT")
+    ForeverCatLitterOnboarding:Hide()
+    check(#ns.OverlappingDisplays() == 1, "onboarding: the game's display counts again once not hidden")
+    ns.ShowOnboarding()
+    click(3)
+    check(ns.db.onboarding == "never" and not ForeverCatLitterOnboarding:IsShown(), "onboarding: never is remembered")
+
+    -- EllesmereUI page switches: this character only.
+    state.addons.EllesmereUICooldownManager = true
+    check(ns.SetAddonHere("EllesmereUICooldownManager", true) and ns.AddonOnHere("EllesmereUICooldownManager"),
+        "parts: switched back on for this character")
+    check(ns.AddonOnHere("NotInstalled") == nil, "parts: an addon that isn't installed offers no switch")
+    ns.OpenOptions("integrations")
+    ns.UI.RebuildPage("integrations")
+    state.addons.EllesmereUICooldownManager = false
+    ns.db.onboarding = "never"
+    clean("onboarding")
     -- Setup reminder: known hint abilities missing from the Cooldown Manager.
     local saved = state.cdm
     state.cdm = { essential = { 1322605, 1079 }, utility = {} }
+    -- What the Cooldown Manager can track: Rip, Rake, Shifting Power; not Ferocious Bite (instant).
+    state.cdmCatalogue = { essential = { 1322605, 1079, 1822 }, utility = {} }
     Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
     Mock.Advance(0.5)
     local missing = ns.MissingTrackedSpells()
     local text = missing and table.concat(missing, ",") or "nil"
     check(missing and #missing > 0 and not text:find("Spell 1079", 1, true) and text:find("Spell 1822", 1, true) ~= nil,
         "setup: Rake known and untracked is listed, Rip tracked is not (" .. text .. ")")
+    check(not text:find("Spell 22568", 1, true), "setup: Ferocious Bite can't be tracked, so it is never asked for")
     Mock.Fire("PLAYER_ENTERING_WORLD")
     Mock.Advance(4)
     check(ForeverCatLitterSetup and ForeverCatLitterSetup:IsShown() and ForeverCatLitterSetup.body:GetText():find("Spell 1822", 1, true) ~= nil,
         "setup: reminder shown with the missing abilities")
     local first = ForeverCatLitterSetup.rows[1].button.__points[1]
     check(first and -first[5] > 60 + ForeverCatLitterSetup.body:GetStringHeight(), "setup: buttons sit below the text")
-    local button = ({ ForeverCatLitterSetup:GetChildren() })[3]
+    local button = ForeverCatLitterSetup.rows[3].button
     button:GetScript("OnClick")(button)
     check(ns.db.native.setupReminder == false and not ForeverCatLitterSetup:IsShown(), "setup: don't remind me is remembered")
     ns.db.native.setupReminder = true
@@ -755,12 +766,11 @@ local function section_position()
     ns.RefreshAll()
     local hud2 = ns.hud
     hud2.GetCenter = function() return 960 + 200, 540 - 100 end
-    hud2.GetNumPoints = function() return 1 end
     local uiCenter = UIParent.GetCenter
     UIParent.GetCenter = function() return 960, 540 end
     Mock.Fire("PLAYER_LOGOUT")
     check(ns.db.hud.x == 200 and ns.db.hud.y == -100, "position: logout stores where the HUD actually is")
-    hud2.GetCenter, hud2.GetNumPoints, UIParent.GetCenter = nil, nil, uiCenter
+    hud2.GetCenter, UIParent.GetCenter = nil, uiCenter
     ns.db.hud.scale, ns.db.hud.x, ns.db.hud.y = 1, 0, -170
     ns.RefreshAll()
     clean("position")

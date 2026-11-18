@@ -7,7 +7,7 @@ end
 
 local UI = ns.UI
 local WIDTH, HEIGHT = 880, 620
-local SIDEBAR, HEADER, STRIP = 190, 64, 44
+local SIDEBAR, HEADER, STRIP = 190, 76, 44
 local CONTENT_WIDTH = WIDTH - SIDEBAR
 
 local pages = {} -- ordered { key, title = fn, build = fn(page), page = built PageBuilder }
@@ -218,6 +218,9 @@ local function Build()
     local subtitle = UI.Text(header, 11, 0.5)
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
     subtitle:SetText(string.format(L["Druid HUD for WoW Forever  ·  v%s"], ns.version) .. "  ·  " .. ns.AuthorName())
+    local tribute = UI.Text(header, 10, 0.38)
+    tribute:SetPoint("TOPLEFT", subtitle, "BOTTOMLEFT", 0, -4)
+    tribute:SetText(L["A tribute to the great druid Kuron"])
     local close = UI.Button(header, "X", 26, 22, function()
         window:Hide()
     end)

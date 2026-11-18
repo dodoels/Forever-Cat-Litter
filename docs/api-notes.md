@@ -170,6 +170,15 @@ first version (inactive -> active only) fire only now and then in Cat Form.*
 `UnitHealthPercent("player", true, CurveConstants.ScaleTo100)` formatted with `string.format`.
 *source: EllesmereUI nameplates (`EUI_Nameplates_Health.lua`) read it that way.*
 
+## Changing things for this character only
+
+| Fact | Confidence |
+|---|---|
+| `C_AddOns.DisableAddOn(name, key)` / `EnableAddOn` with this character's key changes only this character; on Forever the key is `name .. " " .. second` when `UnitName` returns two parts | reported (EllesmereUI `EllesmereUISimpleLootCouncil/Edition.lua`, `CharacterKey`) |
+| `C_AddOns.SaveAddOns()` writes the list; `GetAddOnEnableState(name, key)` reads it back (0 = off) | source (generated docs, `AddOnEnableState`); EllesmereUI `EllesmereUI_Uninstall.lua` saves the same way |
+| `cooldownViewerEnabled` scope (account or character) | **unknown**: not in Blizzard's Lua source. Hence switched off at login and put back at `PLAYER_LOGOUT` |
+| The Cooldown Manager's catalogue is `GetCooldownViewerCategorySet(category, true)` per category | source (`CooldownViewerSettingsDataProvider.lua`, `ALLOW_ALL_COOLDOWNS_IN_SET`) |
+
 ## Turning an addon off from code
 
 `C_AddOns.DisableAddOn(name, character)`: `character` defaults to `"0"` (Blizzard's generated

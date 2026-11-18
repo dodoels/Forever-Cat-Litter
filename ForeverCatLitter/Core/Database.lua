@@ -253,11 +253,11 @@ ns.DEFAULTS = {
     cdBottom = Row(28, 8, "dim"),
     -- The game's own Cooldown Manager display next to our rows (Options/Conflict.lua).
     native = {
-        choice = "ask", -- ask | ours (switch the game's display off) | theirs | both
-        setupReminder = true, -- remind at login when hint abilities aren't tracked there
+        hide = false, -- switch the game's own display off on this character (Options/Onboarding.lua)
+        setupReminder = true, -- remind at login when trackable hint abilities aren't tracked there
     },
+    onboarding = "ask", -- ask | done | never: the first-login prompt (Options/Onboarding.lua)
     ellesmere = {
-        cdmChoice = "ask", -- ask | ours | theirs | both: see Options/Conflict.lua
         accent = true, -- use EllesmereUI's accent colour for the options window
         plugin = true, -- add a page to EllesmereUI's options
         unlock = true, -- register the HUD with EllesmereUI's unlock mode

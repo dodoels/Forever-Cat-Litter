@@ -17,6 +17,13 @@ local Integration = ns.NewModule("EllesmereUI")
 local E = {}
 ns.Ellesmere = E
 
+-- EllesmereUI parts that do what Miao Litter does; both pages offer to switch them off for this
+-- character (ns.SetAddonHere, Options/Onboarding.lua).
+E.PARTS = {
+    { addon = "EllesmereUICooldownManager", label = function() return ns.L["EllesmereUI Cooldown Manager (this character)"] end },
+    { addon = "EllesmereUIResourceBars", label = function() return ns.L["EllesmereUI Resource Bars (this character)"] end },
+}
+
 local function EUI()
     return rawget(_G, "EllesmereUI")
 end
@@ -150,6 +157,21 @@ local function RegisterPlugin()
                     y = Toggle(W, parent, y, L["Cat rotation hints"], function() return db.hints.enabled end, function(v) db.hints.enabled = v end)
                     y = Toggle(W, parent, y, L["Cooldowns above the bars"], function() return db.cdTop.enabled end, function(v) db.cdTop.enabled = v end)
                     y = Toggle(W, parent, y, L["Cooldowns below the bars"], function() return db.cdBottom.enabled end, function(v) db.cdBottom.enabled = v end)
+                    _, height = W:SectionHeader(parent, L["ELLESMEREUI PARTS (THIS CHARACTER)"], y)
+                    y = y - height
+                    for _, part in ipairs(E.PARTS) do
+                        if ns.AddonOnHere(part.addon) ~= nil then
+                            y = Toggle(W, parent, y, part.label(), function()
+                                return ns.AddonOnHere(part.addon) == true
+                            end, function(v)
+                                if not ns.SetAddonHere(part.addon, v) then
+                                    ns.Print(L["Could not change it from here. Use the addon list (this character)."])
+                                else
+                                    ns.Print(L["This character only. Reload to apply."])
+                                end
+                            end)
+                        end
+                    end
                     _, height = W:SectionHeader(parent, L["MORE"], y)
                     y = y - height
                     _, height = W:WideButton(parent, L["Open the full Miao Litter settings"], y, function()

@@ -40,7 +40,8 @@ ForeverCatLitter/
   Options/Pages.lua    eleven pages: General, Appearance (incl. Icons), Resource Bars (incl. combo
                        points), Shapeshift Counter, Clearcasting, Rotation Hints, Cooldowns,
                        Cast Sounds, EllesmereUI, Profiles, About
-  Options/Conflict.lua the EllesmereUI cooldown prompt (ns.ShowCooldownConflict)
+  Options/Onboarding.lua first-login prompt (turn overlapping displays off, this character only),
+                       the game's display hidden per character, tracking reminder
   Options/Commands.lua /miao
 tests/                 wow_mock.lua (mock client with secrets), run.lua
 tools/                 make_textures.py, gen_stances.py, locales.py, mockup.py, install.ps1

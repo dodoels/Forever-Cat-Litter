@@ -401,7 +401,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 3 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 4 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -411,7 +411,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 3 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 4 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
@@ -764,6 +764,63 @@ local function section_position()
     clean("position")
 end
 section_position()
+
+local function section_health_travel_shift()
+    -- Health bar: off by default; on, it is a fixed-height block that never moves with the form.
+    local HB = ns.modules.HealthBar
+    setForm(1)
+    check(not ns.db.health.enabled and not HB.frame:IsShown(), "health: off by default")
+    ns.db.health.enabled, ns.db.health.text = true, "both"
+    ns.RefreshAll()
+    Mock.Advance(0.05)
+    check(HB.frame:IsShown() and HB.frame:GetHeight() == ns.db.health.height, "health: shown when switched on")
+    local order = ns.modules.Layout.Order()
+    local at = {}
+    for index, key in ipairs(order) do at[key] = index end
+    check(at.health == at.secondary + 1, "health: sits under the second row by default")
+    local catPlace = anchor(HB.frame)
+    setForm(8)
+    check(anchor(HB.frame) == catPlace, "health: does not move on a shapeshift")
+    setCombat(true)
+    state.healthValue = 4000
+    Mock.Fire("UNIT_HEALTH", "player")
+    check(issecretvalue(HB.bar:GetValue()) and HB.text:GetText() ~= "", "health: secret health reaches the bar and the text")
+    setCombat(false)
+    state.healthValue = nil
+    -- An order saved before the health bar existed gets it in its default place.
+    ns.db.hud.order = { "cdTop", "combo", "primary", "secondary", "cdBottom" }
+    order = ns.modules.Layout.Order()
+    check(order[5] == "health" and order[6] == "cdBottom", "health: added after the second row to an old order")
+    ns.db.health.enabled, ns.db.health.text = false, "none"
+    ns.RefreshAll()
+    clean("health bar")
+
+    -- Background energy in Travel Form, by default.
+    check(ns.DEFAULTS.energy.showIn.travel == true, "travel: background energy on by default")
+    setForm(3)
+    check(ns.Forms.kind == "travel" and bars.energy:IsShown(), "travel: background energy shown")
+    setForm(1)
+
+    -- Shapeshift cost: a cheaper or free shift is picked up when the buff or gear changes it.
+    setForm(nil)
+    local shiftSpell = shift.shiftBadge.spell
+    state.power[0] = 5000
+    state.costs[shiftSpell] = { { type = MANA, cost = 500 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.05)
+    check(shownDigit(shift.shiftBadge) == 9, "shift: a cheaper shift (idol, talent) is counted (5000 / 500 = 10, shown as 9+)")
+    state.costs[shiftSpell] = { { type = MANA, cost = 0 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.05)
+    check(shownDigit(shift.shiftBadge) == 9, "shift: a free shift (Rune of Metamorphosis) shows the top count")
+    state.costs[shiftSpell] = { { type = MANA, cost = 700 } }
+    Mock.Fire("PLAYER_EQUIPMENT_CHANGED")
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.05)
+    check(shownDigit(shift.shiftBadge) == 7, "shift: back to the normal cost (5000 / 700 = 7)")
+    clean("shift costs")
+end
+section_health_travel_shift()
 
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then

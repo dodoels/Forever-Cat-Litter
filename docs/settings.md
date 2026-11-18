@@ -8,11 +8,12 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | top level | `enabled`, `locked`, `theme`, `layout`, `themeEdited`, `layoutEdited` |
 | `hud` | `point`, `x`, `y`, `scale`, `width`, `gap`, `strata`, `alphaCombat`, `alphaIdle`, `visibility` (always / combat / target / combat_or_target), `hideMounted`, `order` |
 | `style` | `barTexture`, `font`, `fontSize`, `fontOutline`, `borderSize`, `borderColor`, `backdropColor`, `iconZoom`, `shadow` |
-| `colors` | `mana`, `energy`, `rage`, `combo`, `comboLast`, `backgroundEnergy`, `text`, `accent` |
+| `colors` | `mana`, `energy`, `rage`, `combo`, `comboLast`, `backgroundEnergy`, `health`, `text`, `accent` |
 | `primary` | `enabled`, `height`, `text` (none / value / percent / both), `textAlign`, `spark`, `smooth` |
 | `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form) |
 | `mana` | `enabled` (kept true since 1.1.0; no form ticked = off), `text`, `showIn.cat`, `showIn.bear` |
 | `energy` | `enabled` (as `mana`), `text`, `mode` (bar / underlay), `showIn.bear`, `.caster`, `.moonkin`, `.travel` |
+| `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
 | `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |

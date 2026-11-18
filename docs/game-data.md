@@ -26,6 +26,21 @@ Feral talent. Cat Form only (`StanceMask 0x1`, caster aura 768). Cooldown 8 s, g
 1 s. Restores 40 energy. Costs 55% of base mana. Cannot be used at full energy (hotfix of
 2026-10-08, modelled in `sim/druid/shifting_power.go`). A tier bonus shortens the cooldown.
 
+## What lowers a shapeshift's mana cost
+
+From the db2 spell data (`sim/core/spelldata/spells_auto_gen.go`), every power-cost modifier
+(misc 14) whose class flags cover the shapeshift spells:
+
+| Source | db2 spell | Effect |
+|---|---|---|
+| Natural Shapeshifter (talent, 3 ranks) | 16833 (rank 1) | `A_ADD_PCT_MODIFIER` -10% per rank |
+| Idol of Shifting Tides (item 263411) | 1270470 "Clever Shapeshifter" | `A_ADD_FLAT_MODIFIER` -40 |
+| Rune of Metamorphosis (item 19340, on use, 20 s) | 23724 | `A_ADD_PCT_MODIFIER` -100% |
+| Power Shredder | 449925 | `A_ADD_PCT_MODIFIER` -30%, 1 charge, 10 s; no Forever item in wowsims grants it |
+
+The counter does not add these up itself: it reads the game's cost (`C_Spell.GetSpellPowerCost`),
+which already includes them (`docs/api-notes.md`).
+
 ## Furor and background energy
 
 From `sim/druid/forms.go`: leaving Cat Form stores its energy; while outside Bear and Dire Bear

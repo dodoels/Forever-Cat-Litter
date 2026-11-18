@@ -13,8 +13,8 @@ end
 
 local Layout = ns.NewModule("Layout")
 
-local BAR_BLOCKS = { combo = true, primary = true, secondary = true }
-local KNOWN = { "cdTop", "combo", "primary", "secondary", "cdBottom" }
+local BAR_BLOCKS = { combo = true, primary = true, secondary = true, health = true }
+local KNOWN = { "cdTop", "combo", "primary", "secondary", "health", "cdBottom" }
 
 -- The saved order, repaired: unknown keys dropped, missing ones appended in their default place.
 local function Order()
@@ -26,9 +26,25 @@ local function Order()
             order[#order + 1] = key
         end
     end
-    for _, key in ipairs(KNOWN) do
+    -- A block added in a later version goes right after the block it follows by default, so a
+    -- saved or preset order without it still gets it in a sensible place.
+    for index, key in ipairs(KNOWN) do
         if ns.blocks[key] and not seen[key] then
-            order[#order + 1] = key
+            local at = #order + 1
+            for back = index - 1, 1, -1 do
+                local previous = KNOWN[back]
+                for position, value in ipairs(order) do
+                    if value == previous then
+                        at = position + 1
+                        break
+                    end
+                end
+                if at <= #order then
+                    break
+                end
+            end
+            table.insert(order, at, key)
+            seen[key] = true
         end
     end
     return order

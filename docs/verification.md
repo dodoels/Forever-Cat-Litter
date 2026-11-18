@@ -76,6 +76,14 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
       Cooldown Manager" opens its settings; "Don't remind me" sticks.
 
+## Open: 1.2.0
+
+- [ ] Travel Form shows background energy in the second row.
+- [ ] Equip / unequip the Idol of Shifting Tides: the shapeshift count changes at once; with Rune
+      of Metamorphosis up it shows the top count, and drops back when the buff ends.
+- [ ] Health bar: off by default; switched on it sits under the second row, follows health in
+      combat, value / percent text.
+
 ## Open: assumptions still unverified
 
 - [ ] Curves work on energy in combat (Bite, Pool, Shifting Power hints and nothing else depend on it).

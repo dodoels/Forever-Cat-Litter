@@ -26,6 +26,9 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav / .mp3, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
 | 18 | Bear and moonkin hints from the wowsims APLs, the same way as the cat ones (borders on icons, marks on the bar) | `Hints.lua` (aura timers), `HintsForms.lua` | built |
 | 19 | Nicer cooldown icons: border, texture, and a round option | `Cooldowns.lua` (`StyleIcon`), `icons.*` | built |
+| 21 | Background energy (Furor) visible in Travel Form too | `ResourceBars.lua`, `energy.showIn.travel` (default on) | built |
+| 22 | Shapeshift costs follow everything that lowers them (talent, idol, on-use rune, sets) | `ShiftCounter.lua` | built |
+| 23 | An optional health bar, off by default | `HealthBar.lua` | built |
 | 20 | An X on Rip, Rake and Lacerate when the target is an elemental, undead or mechanical (no bleeds; one switch per type, on by default) | `Hints.lua` | built |
 
 ## Layout: nothing moves on a shapeshift

@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 3
+local DB_VERSION = 4
 local DEFAULT_PROFILE = "Default"
 
 local function Row(size, perRow, offForm)
@@ -53,7 +53,7 @@ ns.DEFAULTS = {
         alphaIdle = 1,
         visibility = "always", -- always | combat | target | combat_or_target
         hideMounted = false,
-        order = { "cdTop", "combo", "primary", "secondary", "cdBottom" },
+        order = { "cdTop", "combo", "primary", "secondary", "health", "cdBottom" },
     },
     style = {
         barTexture = "smooth",
@@ -73,6 +73,7 @@ ns.DEFAULTS = {
         combo = { 0.92, 0.12, 0.1, 1 },
         comboLast = { 1, 0.5, 0.08, 1 },
         backgroundEnergy = { 0.95, 0.55, 0.1, 1 },
+        health = { 0.24, 0.78, 0.3, 1 },
         text = { 1, 1, 1, 1 },
         accent = { 1, 0.49, 0.04, 1 },
     },
@@ -102,7 +103,14 @@ ns.DEFAULTS = {
         enabled = true,
         text = "none", -- none | value
         mode = "bar", -- bar (its own line) | underlay (behind the main bar)
-        showIn = { bear = true, caster = true, moonkin = false, travel = false },
+        showIn = { bear = true, caster = true, moonkin = false, travel = true },
+    },
+    -- Player health, off by default (Modules/HealthBar.lua).
+    health = {
+        enabled = false,
+        height = 8,
+        text = "none", -- none | value | percent | both
+        smooth = true,
     },
     combo = {
         enabled = true,
@@ -300,6 +308,14 @@ local function Migrate(root)
                         end
                     end
                 end
+            end
+        end
+    end
+    if from < 4 and type(root.profiles) == "table" then
+        -- 1.2.0: background energy (Furor) shows in Travel Form too.
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" and type(profile.energy) == "table" and type(profile.energy.showIn) == "table" then
+                profile.energy.showIn.travel = true
             end
         end
     end

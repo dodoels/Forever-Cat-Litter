@@ -517,4 +517,10 @@ ns.RegisterLocale("zhCN", {
     ["Open the Cooldown Manager from the game's options (Gameplay) or Edit Mode."] = "请从游戏选项（游戏功能）或编辑模式打开冷却管理器。",
     ["Not tracked yet, so no icon and no hint: %s."] = "还没追踪，所以没有图标和提示：%s。",
     ["Remind me at login when abilities are not tracked"] = "登录时提醒我还没追踪的技能",
+    -- 1.2.0: health bar
+    ["HEALTH"] = "血量",
+    ["Health"] = "血量",
+    ["Health bar"] = "血量条",
+    ["Show the health bar"] = "显示血量条",
+    ["Your health as a thin bar under the second row (move it on the General page, Block order). Off by default."] = "把你的血量显示成第二行下面的一条细条（可以在「常规」页的「模块顺序」里移动）。默认关闭。",
 })

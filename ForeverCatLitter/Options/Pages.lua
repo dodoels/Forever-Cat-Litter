@@ -71,9 +71,9 @@ UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
     page:Note(L["Top to bottom. The main bar is the anchor and never moves; the bars keep their size in every form, so shapeshifting moves nothing."])
     local names = {
         cdTop = "Cooldowns (top row)", combo = "Combo points", primary = "Main bar",
-        secondary = "Mana / background energy row", cdBottom = "Cooldowns (bottom row)",
+        secondary = "Mana / background energy row", health = "Health bar", cdBottom = "Cooldowns (bottom row)",
     }
-    for _, key in ipairs({ "cdTop", "combo", "primary", "secondary", "cdBottom" }) do
+    for _, key in ipairs({ "cdTop", "combo", "primary", "secondary", "health", "cdBottom" }) do
         page:Buttons(L[names[key]], {
             { L["Up"], function() ns.modules.Layout.Move(key, -1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
             { L["Down"], function() ns.modules.Layout.Move(key, 1); ns.Print(table.concat(ns.modules.Layout.Order(), " > ")) end },
@@ -128,6 +128,7 @@ UI.RegisterPage("appearance", function() return ns.L["Appearance"] end, function
     page:Color(L["Energy"], "colors.energy", true)
     page:Color(L["Rage"], "colors.rage", true)
     page:Color(L["Background energy"], "colors.backgroundEnergy", true)
+    page:Color(L["Health"], "colors.health", true)
     page:Color(L["Combo points"], "colors.combo", true)
     page:Color(L["Fifth combo point"], "colors.comboLast", true)
     page:Color(L["Text"], "colors.text", true)
@@ -159,6 +160,13 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Toggle(L["Background energy in Travel Form"], "energy.showIn.travel")
     page:Dropdown(L["Background energy style"], "energy.mode", Choices("bar", "In the second row", "underlay", "Behind the main bar"))
     page:Dropdown(L["Background energy text"], "energy.text", Choices("none", "None", "value", "Value"), L["Shown when the bar is at least 8 high."])
+
+    page:Header(L["HEALTH"])
+    page:Note(L["Your health as a thin bar under the second row (move it on the General page, Block order). Off by default."])
+    page:Toggle(L["Show the health bar"], "health.enabled")
+    page:Slider(L["Height"], "health.height", 2, 24, 1, "%d")
+    page:Dropdown(L["Text"], "health.text", Choices("none", "None", "value", "Value", "percent", "Percent", "both", "Value and percent"), L["Shown when the bar is at least 8 high."])
+    page:Toggle(L["Smooth fill"], "health.smooth")
 
     page:Header(L["COMBO POINTS"])
     page:Note(L["Five points spread across the bar's width. The row keeps its room in every form, so the HUD does not shift."])

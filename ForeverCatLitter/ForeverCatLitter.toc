@@ -9,7 +9,7 @@
 ## X-Website: https://miao.tips
 ## X-License: GPL-2.0-only
 ## X-Curse-Project-ID: 1810878
-## Version: 1.1.0
+## Version: 1.2.0
 ## SavedVariables: ForeverCatLitterDB
 ## OptionalDeps: EllesmereUI, LibSharedMedia-3.0
 ## IconTexture: Interface\AddOns\ForeverCatLitter\Media\Textures\logo
@@ -35,6 +35,7 @@ Core\Style.lua
 # Modules
 Modules\Hud.lua
 Modules\ResourceBars.lua
+Modules\HealthBar.lua
 Modules\ComboPoints.lua
 Modules\ShiftCounter.lua
 Modules\Clearcasting.lua

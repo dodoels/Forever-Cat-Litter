@@ -136,6 +136,20 @@ Also used for the bear and moonkin timers (same pattern, other spell IDs). Eclip
 `HELPFUL` group on `player` whose colour curve has a single point, so its border shows for as
 long as the buff is there: assumed to work like the debuff case, not yet seen in game.
 
+## Spell-mod auras in the reported cost
+
+`C_Spell.GetSpellPowerCost` reports the cost after `A_ADD_PCT_MODIFIER` power-cost auras:
+Clearcasting (16870, -100%) takes Shred from 60 to 0. *verified 2026-10-09 (Catnip,
+`OmenRing.lua`).* Natural Shapeshifter and Rune of Metamorphosis are the same aura kind.
+`A_ADD_FLAT_MODIFIER` (Idol of Shifting Tides, Shredding Attacks) is **assumed** to show the same
+way; not seen in game by any reference yet.
+
+## Health
+
+`UnitHealth` / `UnitHealthMax` go straight into the StatusBar; the percentage is
+`UnitHealthPercent("player", true, CurveConstants.ScaleTo100)` formatted with `string.format`.
+*source: EllesmereUI nameplates (`EUI_Nameplates_Health.lua`) read it that way.*
+
 ## Turning an addon off from code
 
 `C_AddOns.DisableAddOn(name, character)`: `character` defaults to `"0"` (Blizzard's generated

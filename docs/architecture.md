@@ -20,6 +20,7 @@ ForeverCatLitter/
                        (CreateIcon / ApplyIconLook: shape mask, plate, overlays, swipe), glow, shadow
   Modules/Hud.lua      root frame ForeverCatLitterHUD, position/scale/strata, show rules, blocks
   Modules/ResourceBars.lua   primary bar and the fixed second row (mana / background energy)
+  Modules/HealthBar.lua      optional health bar block ("health")
   Modules/ComboPoints.lua    five gated StatusBars
   Modules/ShiftCounter.lua   shift and Shifting Power badges, curve-driven digits
   Modules/Clearcasting.lua   proc detection through cost, glow/flash/timer/icon/sound

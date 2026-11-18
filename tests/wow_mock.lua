@@ -307,6 +307,8 @@ function UnitCreatureType(unit)
     return nil
 end
 C_CreatureInfo = { GetCreatureTypeInfo = function(id) return id == 4 and { name = "Elemental" } or nil end }
+function UnitHealth() return MaybeSecret(state.healthValue or 9000) end
+function UnitHealthMax() return MaybeSecret(state.healthMax or 10000) end
 function UnitHealthPercent(_, _, curve)
     local fraction = (state.health or 100) / 100
     if type(curve) == "table" and curve.Evaluate then

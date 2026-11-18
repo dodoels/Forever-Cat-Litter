@@ -11,6 +11,13 @@
 -- is between 3 and 4 costs' worth. Costs stay readable in combat (C_Spell.GetSpellPowerCost); max
 -- mana is cached while readable. See docs/api-notes.md, "Decisions from secret power".
 --
+-- The cost is the game's own (C_Spell.GetSpellPowerCost), so whatever lowers it is counted:
+-- Natural Shapeshifter, the Idol of Shifting Tides (Clever Shapeshifter, -40), Rune of
+-- Metamorphosis (free for 20 s), set bonuses. All are spell-mod auras on the cost (db2, misc 14);
+-- Catnip verified 2026-10-09 that such a modifier shows in the reported cost (Clearcasting, 0).
+-- Costs are re-read when gear, talents or the player's auras change. A free shift shows the top
+-- count ("9+").
+--
 -- The number of cells does not depend on the form (always "the forms you know, minus the one on
 -- the big badge"), so the badges keep their place when you shapeshift.
 local ADDON, ns = ...
@@ -206,7 +213,11 @@ local function UpdateBadge(badge)
         return
     end
     local cost = badge.cost
-    if not cost or cost <= 0 then
+    if cost == 0 then
+        ShowExact(badge, MaxCount()) -- free: as many as you like
+        return
+    end
+    if not cost or cost < 0 then
         ShowUnknown(badge)
         return
     end
@@ -397,10 +408,43 @@ local function Reread()
     end
 end
 
+-- Costs only (no layout change): the badges' spells stay, their prices may not. UNIT_AURA can
+-- come in bursts, so this runs once per frame.
+local costsQueued = false
+local function RunCostRefresh()
+    costsQueued = false
+    local changed = false
+    for _, badge in ipairs({ shiftBadge, powerBadge, otherBadges[1], otherBadges[2], otherBadges[3] }) do
+        if badge.spell then
+            local cost = S.Cost(badge.spell, MANA)
+            if cost ~= nil and cost ~= badge.cost then
+                badge.cost = cost
+                changed = true
+            end
+        end
+    end
+    if changed then
+        UpdateCounts()
+    end
+end
+local function QueueCostRefresh()
+    if not costsQueued then
+        costsQueued = true
+        C_Timer.After(0, RunCostRefresh)
+    end
+end
+Shift.RefreshCosts = RunCostRefresh
+
 function Shift:OnEnable()
     ns.OnUnit("UNIT_POWER_FREQUENT", OnPower)
     ns.OnUnit("UNIT_MAXPOWER", Reread)
     ns.On("SPELLS_CHANGED", Reread)
+    -- Gear (the idol, set pieces), talents (Natural Shapeshifter) and buffs (Rune of
+    -- Metamorphosis) change the price of a shift.
+    ns.On("PLAYER_EQUIPMENT_CHANGED", Reread)
+    ns.On("CHARACTER_POINTS_CHANGED", Reread)
+    ns.On("PLAYER_TALENT_UPDATE", Reread)
+    ns.OnUnit("UNIT_AURA", QueueCostRefresh)
     ns.On("PLAYER_ENTERING_WORLD", Reread)
     ns.On("PLAYER_REGEN_ENABLED", Reread)
     ns.On("PLAYER_REGEN_DISABLED", function()

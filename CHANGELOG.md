@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
+- New: a health bar (off by default; Resource Bars page). It sits under the second row and can be
+  moved like the other blocks.
+- Background energy now also shows in Travel Form.
+- The shapeshift counter follows everything that makes a shift cheaper (Natural Shapeshifter, the
+  Idol of Shifting Tides, Rune of Metamorphosis, set bonuses) as soon as it changes; a free shift
+  shows the top count.
 - Fixed: "Use Miao Litter's rows" in the EllesmereUI prompt could leave EllesmereUI's Cooldown
   Manager on (when your addon list has it on for that character); it is now switched off for
   the character and checked before the reload.

@@ -191,6 +191,8 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Header(L["COMBO POINTS"])
     page:Note(L["Five points spread across the bar's width. The row keeps its room in every form, so the HUD does not shift."])
     page:Toggle(L["Show combo points"], "combo.enabled")
+    page:Color(L["Combo points"], "colors.combo", true)
+    page:Color(L["Fifth combo point"], "colors.comboLast", true)
     page:Dropdown(L["Shape"], "combo.shape", ns.Media.ShapeOptions)
     page:Slider(L["Height"], "combo.height", 3, 40, 1, "%d", L["Shaped points (circle, diamond, paw) are as large as the row is tall."])
     page:Slider(L["Gap"], "combo.gap", 0, 12, 1, "%d")
@@ -211,6 +213,32 @@ UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, funct
     page:Toggle(L["Shifting Power count (Cat Form)"], "shift.showPower")
     page:Dropdown(L["Count shifts into"], "shift.target", Choices("auto", "Current form (powershift)", "cat", "Cat Form",
         "bear", "Bear Form", "moonkin", "Moonkin Form", "travel", "Travel Form"))
+    page:Header(L["FORMS"])
+    page:Note(L["Which forms are counted, and their order. The big cell is the form you are in (or the one picked above); in caster form it is the first one here. The small cells follow in this order."])
+    local formNames = { cat = "Cat Form", bear = "Bear Form", moonkin = "Moonkin Form", travel = "Travel Form" }
+    local function MoveForm(kind, step)
+        local order = ns.modules.ShiftCounter.FormOrder()
+        for index, value in ipairs(order) do
+            if value == kind then
+                local other = index + step
+                if other >= 1 and other <= #order then
+                    order[index], order[other] = order[other], order[index]
+                    ns.db.shift.formOrder = order
+                    ns.RefreshAll()
+                    UI.RebuildPage("shift")
+                end
+                return
+            end
+        end
+    end
+    for _, kind in ipairs(ns.modules.ShiftCounter.FormOrder()) do
+        page:Toggle(L[formNames[kind]], "shift.formShow." .. kind)
+        page:Buttons("", {
+            { L["Up"], function() MoveForm(kind, -1) end },
+            { L["Down"], function() MoveForm(kind, 1) end },
+        })
+    end
+
     page:Header(L["LOOK"])
     page:Dropdown(L["Side"], "shift.side", Choices("SPLIT", "One on each side", "RIGHT", "Right of the bars", "LEFT", "Left of the bars"))
     page:Slider(L["Size (0 = as tall as the bars)"], "shift.size", 0, 64, 1, "%d")

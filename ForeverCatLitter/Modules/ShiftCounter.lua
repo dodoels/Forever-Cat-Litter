@@ -91,13 +91,42 @@ local FORM_SPELLS = {
     { kind = "travel", spells = { S.TRAVEL_FORM } },
 }
 local SAMPLE_FORMS = { cat = S.CAT_FORM, bear = S.DIRE_BEAR_FORM, moonkin = S.MOONKIN_FORM, travel = S.TRAVEL_FORM }
+local FORM_BY_KIND = {}
+for _, form in ipairs(FORM_SPELLS) do
+    FORM_BY_KIND[form.kind] = form
+end
 
--- kind -> known spell ID, for the forms the player has. In preview every form counts as known.
+-- The player's order of the forms (shift.formOrder), repaired: unknown kinds dropped, missing
+-- ones appended in the default order, so a saved order from an older version still works.
+local function FormOrder()
+    local order, seen = {}, {}
+    for _, kind in ipairs(ns.db.shift.formOrder or {}) do
+        if FORM_BY_KIND[kind] and not seen[kind] then
+            seen[kind] = true
+            order[#order + 1] = kind
+        end
+    end
+    for _, form in ipairs(FORM_SPELLS) do
+        if not seen[form.kind] then
+            order[#order + 1] = form.kind
+        end
+    end
+    return order
+end
+Shift.FormOrder = FormOrder
+
+local function Counted(kind)
+    local show = ns.db.shift.formShow
+    return not (type(show) == "table" and show[kind] == false)
+end
+
+-- kind -> known spell ID, for the forms the player has and counts (shift.formShow). In preview
+-- every form counts as known.
 local function KnownForms()
     local known = {}
     for _, form in ipairs(FORM_SPELLS) do
-        local spell = S.FirstKnown(form.spells)
-        if not spell and ns.Forms.IsPreview() then
+        local spell = Counted(form.kind) and S.FirstKnown(form.spells) or nil
+        if not spell and ns.Forms.IsPreview() and Counted(form.kind) then
             spell = SAMPLE_FORMS[form.kind]
         end
         known[form.kind] = spell
@@ -106,7 +135,9 @@ local function KnownForms()
 end
 
 -- The form the big badge counts: the picked one, or with "auto" the current form (shifting again
--- into it is a powershift), or Cat Form from caster.
+-- into it is a powershift), otherwise the first counted form in the player's order. A form
+-- switched off is never on a badge. The small cells are the other counted forms in order, so
+-- their number is the same in every form and the HUD doesn't move.
 local function MainKind(known)
     local target = ns.db.shift.target
     if target ~= "auto" and known[target] then
@@ -116,9 +147,9 @@ local function MainKind(known)
     if known[kind] then
         return kind
     end
-    for _, form in ipairs(FORM_SPELLS) do
-        if known[form.kind] then
-            return form.kind
+    for _, orderKind in ipairs(FormOrder()) do
+        if known[orderKind] then
+            return orderKind
         end
     end
     return nil
@@ -130,11 +161,12 @@ local function ReadCosts()
     shiftBadge.spell = main and known[main] or nil
     shiftBadge.cost = shiftBadge.spell and S.Cost(shiftBadge.spell, MANA) or nil
     local index = 0
-    for _, form in ipairs(FORM_SPELLS) do
-        if form.kind ~= main and known[form.kind] and index < MAX_OTHERS then
+    for _, kind in ipairs(FormOrder()) do
+        if kind ~= main and known[kind] and index < MAX_OTHERS then
             index = index + 1
             local badge = otherBadges[index]
-            badge.spell = known[form.kind]
+            badge.spell = known[kind]
+            badge.kind = kind
             badge.cost = S.Cost(badge.spell, MANA)
         end
     end

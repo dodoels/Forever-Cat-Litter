@@ -17,7 +17,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `gcd` | `enabled`, `thickness` (default 1), `colorMode` (contrast / custom), `color` (custom), `head` |
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
-| `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
+| `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `formOrder` (list: cat / bear / moonkin / travel), `formShow.<form>`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
 | `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor`, `showImmune`, `immuneElemental`, `immuneUndead`, `immuneMechanical`, `immuneColor` |
 | `hints.bear` | `enabled`, `primalBite`, `maul`, `maulRage`, `enrage`, `lacerate`, `lacerateWindow`, `faerieFire`, `demoRoar`, `debuffWindow`, `defensives`, `barkskinHealth`, `frenziedHealth`, `ticks` |

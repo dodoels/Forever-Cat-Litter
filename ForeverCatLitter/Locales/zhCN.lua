@@ -537,4 +537,6 @@ ns.RegisterLocale("zhCN", {
     ["Keep them, don't ask"] = "保留，不再询问",
     ["You can turn them off later on the Cooldowns and EllesmereUI pages."] = "之后可以在「冷却」页和「EllesmereUI」页关闭。",
     ["You can change this later: /miao, Cooldowns and EllesmereUI pages."] = "之后可以在 /miao 的「冷却」和「EllesmereUI」页修改。",
+    ["FORMS"] = "形态",
+    ["Which forms are counted, and their order. The big cell is the form you are in (or the one picked above); in caster form it is the first one here. The small cells follow in this order."] = "选择哪些形态参与计数，以及它们的顺序。大格是你当前所在的形态（或上面选定的形态）；人形态下大格是这里排第一的形态。小格按这里的顺序排列。",
 })

@@ -924,6 +924,35 @@ local function section_swing_gcd()
 end
 section_swing_gcd()
 
+local function section_shift_forms()
+    -- Form order and switches for the shapeshift counter.
+    setForm(nil)
+    local layoutBefore = anchor(shift.otherBadges[1])
+    check(shift.otherBadges[1].kind == "bear" and shift.otherBadges[2].kind == "moonkin" and shift.otherBadges[3].kind == "travel", "forms: small cells in the default order")
+    ns.db.shift.formOrder = { "travel", "cat", "bear", "moonkin" }
+    ns.RefreshAll()
+    check(shift.shiftBadge.spell == 783 and shift.otherBadges[1].kind == "cat" and shift.otherBadges[2].kind == "bear" and shift.otherBadges[3].kind == "moonkin",
+        "forms: in caster form the first form of the order is the big one, the rest follow in order")
+    ns.db.shift.formShow.bear = false
+    ns.RefreshAll()
+    check(shift.otherBadges[1].kind == "cat" and shift.otherBadges[2].kind == "moonkin" and not shift.otherBadges[3]:IsShown(), "forms: a form switched off gets no cell")
+    setForm(8)
+    check(shift.shiftBadge.spell ~= 9634 and shift.shiftBadge.spell ~= 5487, "forms: in Bear Form with bear off, the big badge counts another form")
+    check(shift.otherBadges[1]:IsShown() and shift.otherBadges[2]:IsShown() and not shift.otherBadges[3]:IsShown(), "forms: same number of cells in every form")
+    ns.db.shift.formOrder = { "cat", "bear", "moonkin", "travel" }
+    ns.db.shift.formShow.bear = true
+    ns.db.shift.formOrder[#ns.db.shift.formOrder] = nil -- an old saved order missing a form
+    ns.RefreshAll()
+    check(#shift.FormOrder() == 4, "forms: a saved order missing a form is repaired")
+    ns.db.shift.formOrder = { "cat", "bear", "moonkin", "travel" }
+    setForm(nil)
+    check(anchor(shift.otherBadges[1]) == layoutBefore, "forms: back to the same place")
+    ns.OpenOptions("shift")
+    ns.UI.RebuildPage("shift")
+    clean("shift forms")
+end
+section_shift_forms()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

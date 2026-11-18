@@ -146,6 +146,8 @@ ns.DEFAULTS = {
         gap = 2,
         showShift = true,
         showOthers = true, -- small cells for the other forms you know
+        formOrder = { "cat", "bear", "moonkin", "travel" }, -- order of the small cells
+        formShow = { cat = true, bear = true, moonkin = true, travel = true }, -- forms counted at all
         showPower = true,
         target = "auto", -- auto | cat | bear | moonkin | travel
         icon = true, -- draw the spell icon behind the number

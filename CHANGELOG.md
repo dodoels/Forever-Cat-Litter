@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Shapeshift counter: choose which forms are counted and their order (the big cell is your current
+  form; in caster form, the first of your order). Shapeshift Counter page, "Forms".
+- Combo point colours can also be set right in the combo points section of the Resource Bars page.
+
 ## 1.4.0
 
 - First login: one simple prompt lists what Miao Litter replaces (the game's own cooldown

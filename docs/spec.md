@@ -64,6 +64,11 @@ Background energy only shows once Cat Form is known. It can instead be drawn beh
 
 ## Shapeshift counter
 
+Forms counted and their order: `shift.formShow` (each form on / off) and `shift.formOrder`. The big
+cell is the current form (or `shift.target`); in caster form, or when the current form is off, the
+first counted form of the order. The small cells are the other counted forms in order, so their
+number is the same in every form.
+
 `count = floor(mana / cost)`. The shift cost is that of the form being counted: the current form
 by default (shifting again into it is a powershift), Cat Form from caster, or a form the player
 picks. Shifting Power's own cost is read separately. Counts above the configured maximum show as

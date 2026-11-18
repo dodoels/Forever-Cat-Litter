@@ -170,6 +170,23 @@ first version (inactive -> active only) fire only now and then in Cat Form.*
 `UnitHealthPercent("player", true, CurveConstants.ScaleTo100)` formatted with `string.format`.
 *source: EllesmereUI nameplates (`EUI_Nameplates_Health.lua`) read it that way.*
 
+## Can a target's bleed immunity be read? (researched 2026-11-18)
+
+No API tells it. What was checked:
+
+| Path | Result | Source |
+|---|---|---|
+| Combat log (`COMBAT_LOG_EVENT_UNFILTERED`, an `IMMUNE` miss on Rip / Rake) | removed from the addon API | Catnip `docs/api-research.md`; Blizzard docs mark it `HasRestrictions` |
+| The debuff landing or not | aura state is secret in combat; an AuraContainer shows it but Lua never learns it | api-notes "AuraContainer", Catnip |
+| A failed cast (`UNIT_SPELLCAST_FAILED`, `UI_ERROR_MESSAGE`) | immunity doesn't fail the cast; the debuff is refused after it lands. **Assumed**, not seen in game | none: to check with a cast on an immune target |
+| Per-creature immunity | server-side creature data; no client API | db2 holds spells, not creatures; wowsims only has a manual "bleed immune" target option |
+| `UnitCreatureType(unit)` -> name, id | what we use; **secret when unit identity is restricted** (then read as "takes bleeds", no X) | Blizzard generated docs (`SecretWhenUnitIdentityRestricted`) |
+| `UnitGUID(unit)` | also secret when unit identity is restricted; would allow a per-NPC list (NPC ID from the GUID) where readable | Blizzard generated docs |
+
+So the X stays a rule of thumb by creature type, with the warning text; a per-NPC override list
+(mark the current target as "takes bleeds" / "immune", keyed by NPC ID) is possible where the GUID
+is readable, if the owner wants it.
+
 ## Changing things for this character only
 
 | Fact | Confidence |

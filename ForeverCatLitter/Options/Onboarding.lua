@@ -13,6 +13,8 @@
 --     stays off until this druid logs in and out again. Other classes are never touched (class
 --     gate): with an unknown scope, "restoring" there could overwrite their own choice.
 -- db.onboarding: ask | done | never. "done" asks again if something came back; "never" never.
+-- With nothing to turn off, a first login still gets a short welcome, once per account
+-- (global.welcomed). Both carry a tip about SharedMedia (more textures and fonts, Core/Media.lua).
 --
 -- Then a reminder (db.native.setupReminder): hint abilities the character knows that the
 -- Cooldown Manager *can* track (they are in its catalogue: GetCooldownViewerCategorySet(category,
@@ -322,6 +324,7 @@ end
 
 local function ChooseOnboarding(choice)
     onboardAsked = true
+    ns.global.welcomed = true
     Close("onboarding")
     if choice == "confirm" then
         if ns.TurnOffOverlaps() then
@@ -329,6 +332,14 @@ local function ChooseOnboarding(choice)
         end
     elseif choice == "never" then
         ns.db.onboarding = "never"
+    end
+end
+
+local function ChooseWelcome(choice)
+    ns.global.welcomed = true
+    Close("welcome")
+    if choice == "open" and ns.OpenOptions then
+        ns.OpenOptions("welcome")
     end
 end
 
@@ -403,17 +414,33 @@ local function Build(kind, spec)
 end
 
 local SPECS = {
+    welcome = function(L)
+        return {
+            name = "ForeverCatLitterWelcome",
+            title = L["Welcome to Miao Litter"],
+            body = function()
+                return L["Meow, welcome! Your druid HUD is ready: resource bars, combo points, cooldowns and a shapeshift counter, all in one tidy box. Almost everything can be changed: type /miao any time to open the settings."]
+                    .. "\n\n" .. L["Tip: install a SharedMedia addon for many more bar textures and fonts."]
+            end,
+            options = {
+                { "open", L["Open the settings"], L["The Welcome page shows where to start."] },
+                { "ok", L["Got it"], L["Enjoy the box!"] },
+            },
+            choose = ChooseWelcome,
+            footer = L["You can change everything later: /miao."],
+        }
+    end,
     onboarding = function(L)
         return {
             name = "ForeverCatLitterOnboarding",
-            title = L["Set up Miao Litter"],
+            title = L["Welcome to Miao Litter"],
             body = function()
                 local lines = {}
                 for _, item in ipairs(ns.OverlappingDisplays()) do
                     lines[#lines + 1] = "   •  " .. item.name
                 end
-                return string.format(L["Miao Litter shows your cooldowns and resource bars itself. So that you don't see everything twice, these should be off:\n\n%s\n\nOnly this druid changes: your other characters keep their setup."],
-                    table.concat(lines, "\n"))
+                return string.format(L["Meow, welcome! Miao Litter shows your cooldowns and resource bars itself. So that you don't see everything twice, these should be off:\n\n%s\n\nOnly this druid changes: your other characters keep their setup."],
+                    table.concat(lines, "\n")) .. "\n\n" .. L["Tip: install a SharedMedia addon for many more bar textures and fonts."]
             end,
             options = {
                 { "confirm", L["Turn them off"], L["For this character only. The interface reloads if an addon is turned off."] },
@@ -476,6 +503,8 @@ local function Check()
     local kind
     if ns.db.onboarding ~= "never" and not onboardAsked and #ns.OverlappingDisplays() > 0 then
         kind = "onboarding"
+    elseif not ns.global.welcomed then
+        kind = "welcome"
     elseif ns.db.native.setupReminder and not setupAsked
         and (ns.db.cdTop.enabled or ns.db.cdBottom.enabled) then
         local missing = ns.MissingTrackedSpells()

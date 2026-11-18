@@ -76,6 +76,13 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
       Cooldown Manager" opens its settings; "Don't remind me" sticks.
 
+## Open: welcome (next version)
+
+- [ ] A fresh account / cleared saved variables: the welcome appears once; "Open the settings"
+      lands on the Welcome page; it does not come back.
+- [ ] The Welcome page's buttons open General, unlock the HUD, open Cooldowns.
+- [ ] With SharedMedia installed, its textures and fonts are in the Appearance lists.
+
 ## Open: onboarding (next version)
 
 - [ ] Druid with the game's display and EllesmereUI's CDM and Resource Bars on: one prompt lists

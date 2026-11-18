@@ -39,6 +39,31 @@ local function Reload()
 end
 
 ---------------------------------------------------------------------------------------------------
+-- Welcome: what Miao Litter is and where to start, in its own voice (cosy, a little playful).
+UI.RegisterPage("welcome", function() return ns.L["Welcome"] end, function(page)
+    local L = ns.L
+    page:Header(L["WELCOME"])
+    page:Note(L["Meow, welcome to Miao Litter! It keeps everything a druid needs to see in one tidy box: resource bars for every form, combo points, your cooldowns, how many shapeshifts your mana still pays for, and gentle rotation hints from the simulator. Curl up and get comfy."])
+    page:Header(L["MAKE IT YOURS"])
+    page:Note(L["Miao Litter is made to be shaped by you. Almost everything can be switched on or off, moved, resized, recoloured and restyled: bars, points, icons, borders, fonts, colours, even which forms are counted. Pick a theme and a layout to start, then fiddle to your heart's content."])
+    page:Header(L["WHERE TO START"])
+    page:Button(L["Theme and layout"], L["Open"], function()
+        UI.ShowPageByKey("general")
+    end, L["A ready-made look and size, all of it editable afterwards."])
+    page:Button(L["Move the HUD"], L["Unlock"], function()
+        if ns.SetUnlocked then
+            ns.SetUnlocked(true)
+        end
+    end, L["Drag it where you like, then /miao lock."])
+    page:Button(L["Pick your cooldowns"], L["Open"], function()
+        UI.ShowPageByKey("cooldowns")
+    end, L["The icons come from the game's Cooldown Manager: choose there what to track."])
+    page:Header(L["MORE TEXTURES AND FONTS"])
+    page:Note(L["Want more bar textures and fonts? Install a SharedMedia addon (it uses LibSharedMedia): its textures and fonts show up in the Appearance page's lists, ready to pick."])
+    page:Note(L["Type /miao any time to come back here. Made for the author's own play: feedback is welcome, no promises."])
+end)
+
+---------------------------------------------------------------------------------------------------
 UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
     local L = ns.L
     page:Header(L["HUD"])

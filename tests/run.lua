@@ -344,7 +344,7 @@ local function section_10()
     clean("preview")
     ns.SetPreview(nil)
     ns.OpenOptions()
-    for _, key in ipairs({ "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
+    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
         ns.UI.ShowPageByKey(key)
         clean("options page " .. key)
     end
@@ -422,6 +422,21 @@ end
 section_13()
 
 local function section_14()
+    -- Welcome (first login, nothing to turn off): once per account.
+    ns.global.welcomed = nil
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(ForeverCatLitterWelcome and ForeverCatLitterWelcome:IsShown(), "welcome: shown on the first login")
+    check(ForeverCatLitterWelcome.body:GetText():find("SharedMedia", 1, true) ~= nil, "welcome: carries the SharedMedia tip")
+    local openButton = ForeverCatLitterWelcome.rows[1].button
+    openButton:GetScript("OnClick")(openButton)
+    check(ns.global.welcomed and not ForeverCatLitterWelcome:IsShown() and ForeverCatLitterOptions and ForeverCatLitterOptions:IsShown(),
+        "welcome: opens the settings and is remembered")
+    ForeverCatLitterOptions:Hide()
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    Mock.Advance(4)
+    check(not ForeverCatLitterWelcome:IsShown(), "welcome: not shown again")
+
     -- Onboarding: one prompt, everything for this character only.
     local function prompt()
         Mock.Fire("PLAYER_ENTERING_WORLD")

@@ -37,7 +37,7 @@ ForeverCatLitter/
   Modules/EllesmereUI.lua    accent colour, plugin page, unlock element, status
   Options/Widgets.lua  ns.UI: button, toggle, slider, dropdown, swatch, input, PageBuilder
   Options/Window.lua   the window, sidebar, preview strip, scrolling
-  Options/Pages.lua    eleven pages: General, Appearance (incl. Icons), Resource Bars (incl. combo
+  Options/Pages.lua    twelve pages: Welcome, General, Appearance (incl. Icons), Resource Bars (incl. combo
                        points), Shapeshift Counter, Clearcasting, Rotation Hints, Cooldowns,
                        Cast Sounds, EllesmereUI, Profiles, About
   Options/Onboarding.lua first-login prompt (turn overlapping displays off, this character only),

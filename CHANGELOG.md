@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New Welcome page at the top of the settings: what Miao Litter is, how much you can change, and
+  where to start.
+- The first-login prompt now says hello, and a first login with nothing to turn off gets a short
+  welcome too (once). Both suggest a SharedMedia addon for more bar textures and fonts.
 - The swing timer now has its own thin row at the bottom of the bars, so the main bar is less
   crowded. You can put it back inside the main bar (Resource Bars page, Swing timer, "Where").
 - The second row shows a dark bar in a form that has nothing for it (for example Moonkin with

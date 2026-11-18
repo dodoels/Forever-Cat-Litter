@@ -177,6 +177,13 @@ Dialog, Ambience, Music) and a free-text note. A master switch turns them all of
 Druid only. On any other class the addon creates no frame, registers no event, defines no slash
 command and leaves its saved variables untouched.
 
+## Welcome
+
+A "Welcome" page opens first in the settings: what Miao Litter is, that nearly everything can be
+changed, buttons to the theme / layout, the mover and the cooldown setup, and a tip to install a
+SharedMedia addon (LibSharedMedia textures and fonts appear in the Appearance lists). The voice is
+the addon's own: cosy and a little playful (owner, 2026-11-18).
+
 ## Onboarding (first login)
 
 Miao Litter does the job of the game's Cooldown Manager display and of EllesmereUI's Cooldown
@@ -193,7 +200,9 @@ changing other characters' setups):
   and reload; the Cooldowns page has the switch. Not while EllesmereUI's Cooldown Manager is
   loaded (it needs the game's viewers).
 
-"Done" asks again if one of them comes back; "never" never.
+"Done" asks again if one of them comes back; "never" never. The prompt opens with a welcome and
+ends with the SharedMedia tip. With nothing to turn off, a first login gets a short welcome
+instead, once per account (`global.welcomed`), with buttons to open the settings or close.
 
 ## Tracking reminder
 

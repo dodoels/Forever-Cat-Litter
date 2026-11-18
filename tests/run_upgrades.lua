@@ -225,7 +225,7 @@ end
 everyForm("every form")
 
 ns.OpenOptions()
-for _, key in ipairs({ "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
+for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
     ns.OpenOptions(key)
     ns.UI.RebuildPage(key)
 end

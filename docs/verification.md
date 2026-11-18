@@ -76,6 +76,11 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Untrack Rake in the Cooldown Manager: the reminder names it at next login; "Open the
       Cooldown Manager" opens its settings; "Don't remind me" sticks.
 
+## Cast bar
+
+- [x] 2026-11-18 (owner): "replace" shows only Miao Litter's cast bar after a /reload (once the
+      take was repeated on entering the world and at cast start).
+
 ## Open: cast bar (next version)
 
 - [ ] Wrath / Healing Touch: the bar fills over the cast with the name and "elapsed / total";

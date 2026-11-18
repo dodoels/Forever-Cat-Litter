@@ -181,8 +181,13 @@ game's, as EllesmereUI does: "replace" (default) unregisters the game's bar's ca
 (EllesmereUI's `BLIZZ_CAST_EVENTS`, the oUF way its unit frames use: `Capture` / `Restore` in
 `EllesmereUI_SharedHelpers.lua`), gives back exactly the ones it took, leaves a bar another addon
 silenced alone, and lasts for the session. EllesmereUI's Resource Bars go further (re-parenting the
-bar under a hidden frame, with Edit Mode and combat workarounds); that is not copied. Unverified in
-game: that the game's bar stays away with its events gone.
+bar under a hidden frame, with Edit Mode and combat workarounds); that is not copied.
+
+**Verified 2026-11-18 (owner):** taking the events at login alone was not enough, the game's bar
+still showed after a /reload; with the take repeated on `PLAYER_ENTERING_WORLD` and at each cast
+start, only ours shows. So something gives the game's bar its events back after login. Blizzard's
+`CastingBarMixin:SetUnit` re-registers only on a unit change (`CastingBarFrame.lua`), and which
+call it was is **not known**; the repeated take covers it. `/miao status` prints the state.
 
 The game's own cast bar is never touched (EllesmereUI's handling of it needs re-parenting around
 Edit Mode, which is exactly the taint risk this addon avoids).

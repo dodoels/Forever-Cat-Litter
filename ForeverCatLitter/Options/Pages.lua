@@ -170,6 +170,7 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Slider(L["Thickness"], "swing.thickness", 1, 8, 1, "%d")
     page:Color(L["Colour"], "swing.color", true)
     page:Color(L["Colour while Maul is queued"], "swing.maulColor", true)
+    page:Slider(L["Background opacity"], "swing.backAlpha", 0, 1, 0.05, "%.2f", L["The dark strip under the line, so it reads over any bar colour."])
 
     page:Header(L["GLOBAL COOLDOWN"])
     page:Note(L["A line runs once around the main bar's border while the global cooldown lasts."])

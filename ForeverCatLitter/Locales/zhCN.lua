@@ -539,4 +539,6 @@ ns.RegisterLocale("zhCN", {
     ["Highlight against the main bar"] = "与主资源条反差的高亮色",
     ["My own colour"] = "自定义颜色",
     ["The highlight takes the opposite hue of what the main bar shows (energy, rage or mana), so it always stands out."] = "高亮色取主资源条（能量、怒气或法力）颜色的反色，所以总是很显眼。",
+    ["Background opacity"] = "衬底透明度",
+    ["The dark strip under the line, so it reads over any bar colour."] = "线下面的暗色衬底，让线在任何颜色的资源条上都看得清。",
 })

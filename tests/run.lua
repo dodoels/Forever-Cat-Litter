@@ -953,6 +953,44 @@ local function section_shift_forms()
 end
 section_shift_forms()
 
+local function section_shifting_power()
+    -- The Shifting Power cell: only with the talent, the setting on, in Cat Form.
+    setForm(1)
+    check(shift.powerBadge:IsShown(), "power: shown as a cat with the talent")
+    state.known[1322605] = nil
+    Mock.Fire("SPELLS_CHANGED")
+    Mock.Advance(0.1)
+    check(not shift.powerBadge:IsShown(), "power: hidden without the talent")
+    state.known[1322605] = true
+    Mock.Fire("SPELLS_CHANGED")
+    Mock.Advance(0.1)
+    check(shift.powerBadge:IsShown(), "power: back once the talent is learned")
+    ns.db.shift.showPower = false
+    ns.RefreshAll()
+    check(not shift.powerBadge:IsShown(), "power: hidden when switched off")
+    ns.db.shift.showPower = true
+    ns.RefreshAll()
+    setForm(8)
+    check(not shift.powerBadge:IsShown(), "power: not in Bear Form")
+    -- Its cost follows the same modifiers as the shifts (db2: they cover Shifting Power too).
+    setForm(1)
+    state.power[0] = 5000
+    state.costs[1322605] = { { type = MANA, cost = 1000 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.05)
+    check(shownDigit(shift.powerBadge) == 5, "power: 5000 mana / 1000 = 5")
+    state.costs[1322605] = { { type = MANA, cost = 600 } } -- e.g. Natural Shapeshifter, the idol
+    Mock.Fire("PLAYER_EQUIPMENT_CHANGED")
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.05)
+    check(shownDigit(shift.powerBadge) == 8, "power: a cheaper Shifting Power is counted (5000 / 600 = 8)")
+    state.costs[1322605] = { { type = MANA, cost = 700 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.05)
+    clean("shifting power")
+end
+section_shifting_power()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

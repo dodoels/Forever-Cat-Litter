@@ -41,6 +41,10 @@ From the db2 spell data (`sim/core/spelldata/spells_auto_gen.go`), every power-c
 The counter does not add these up itself: it reads the game's cost (`C_Spell.GetSpellPowerCost`),
 which already includes them (`docs/api-notes.md`).
 
+Their class flags also cover Shifting Power (1322605: mask 0x20000000 / 0x80000000, inside the
+shapeshift mask), so its mana cost drops with them too; the Shifting Power cell reads the game's
+cost the same way. Checked 2026-11-18 against wowsims forever (db2).
+
 ## Furor and background energy
 
 From `sim/druid/forms.go`: leaving Cat Form stores its energy; while outside Bear and Dire Bear

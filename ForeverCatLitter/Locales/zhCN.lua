@@ -570,7 +570,7 @@ ns.RegisterLocale("zhCN", {
     ["Meow, welcome! Miao Litter shows your cooldowns and resource bars itself. So that you don't see everything twice, these should be off:\n\n%s\n\nOnly this druid changes: your other characters keep their setup."] = "喵～欢迎使用猫砂！猫砂会自己显示冷却和资源条。为了不重复显示，下面这些需要关闭：\n\n%s\n\n只改这个德鲁伊角色，你的其他角色保持原样。",
     -- 1.5.0: cast bar
     ["CAST BAR"] = "施法条",
-    ["Your cast or channel, under (or above) the whole HUD, only while casting; it takes no room, so nothing moves. It never touches the game's own cast bar."] = "你的施法或引导进度，显示在整个 HUD 下方（或上方），只在施法时出现；它不占布局位置，所以什么都不会移动。不会去动游戏自带的施法条。",
+    ["Your cast or channel, under (or above) the whole HUD, only while casting; it takes no room, so nothing moves. Switch it off to go back to the game's own cast bar."] = "你的施法或引导进度，显示在整个 HUD 下方（或上方），只在施法时出现；它不占布局位置，所以什么都不会移动。关掉它就回到游戏自带的施法条。",
     ["Show the cast bar"] = "显示施法条",
     ["Under the HUD"] = "HUD 下方",
     ["Above the HUD"] = "HUD 上方",

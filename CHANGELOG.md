@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The cast bar's description in the settings now says how to go back to the game's own cast bar.
+
 ## 1.5.3
 
 - Lacerate (and every other aura timer whose aura stacks) shows its stacks next to the time left.

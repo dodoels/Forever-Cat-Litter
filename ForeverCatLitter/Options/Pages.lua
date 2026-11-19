@@ -212,7 +212,7 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Color(L["My own colour"], "gcd.color", true)
 
     page:Header(L["CAST BAR"])
-    page:Note(L["Your cast or channel, under (or above) the whole HUD, only while casting; it takes no room, so nothing moves. It never touches the game's own cast bar."])
+    page:Note(L["Your cast or channel, under (or above) the whole HUD, only while casting; it takes no room, so nothing moves. Switch it off to go back to the game's own cast bar."])
     page:Toggle(L["Show the cast bar"], "castbar.enabled")
     page:Dropdown(L["The game's own cast bar"], "castbar.mode", Choices("replace", "Replace it with Miao Litter's", "auto", "Keep it; show Miao Litter's only when it is hidden", "always", "Show both"),
         L["Replace: the game's cast bar stops receiving cast events while Miao Litter's is on (as EllesmereUI's unit frames do it); nothing of it is moved or hidden, and switching back gives it its events again. A reload resets it too."])

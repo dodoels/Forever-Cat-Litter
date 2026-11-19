@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.3
 
 - Lacerate (and every other aura timer whose aura stacks) shows its stacks next to the time left.
   Its own switch on the Rotation Hints page.

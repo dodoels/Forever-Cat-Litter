@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Rotation hints follow the latest wowsims rotation: Ferocious Bite at 5 combo points from 60
+  energy (45 with Clearcasting); the Hybrid / Claw build uses Bite from 5 combo points only, so
+  its 4-point ring and mark are gone; Shifting Power up to 53 energy; Enrage lights when rage is
+  short of Lacerate.
+- The cast bar is now off by default (and switched off once on update); turn it on under
+  Resource Bars, Cast Bar. With it off you have the game's own cast bar.
 - The cast bar's description in the settings now says how to go back to the game's own cast bar.
 
 ## 1.5.3

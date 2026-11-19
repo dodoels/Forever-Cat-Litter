@@ -428,7 +428,7 @@ ns.RegisterLocale("zhCN", {
     ["Maul: gold border at the rage threshold"] = "槌击：怒气达到门槛时金色边框",
     ["While Primal Bite is ready, Maul waits until there is rage for both."] = "原始撕咬就绪时，要等怒气够两个技能才亮槌击。",
     ["Maul rage threshold"] = "槌击怒气门槛",
-    ["Enrage: gold border when rage is short for the next attack"] = "激怒：怒气不够下一个技能时金色边框",
+    ["Enrage: gold border when rage is short for Lacerate"] = "激怒：怒气不够割伤时金色边框",
     ["Lacerate: time left, red border when about to expire"] = "割伤：剩余时间，快到期时红色边框",
     ["Lacerate warning (seconds left)"] = "割伤提醒（剩余秒数）",
     ["Demoralizing Roar: time left on the target"] = "挫志咆哮：目标身上的剩余时间",
@@ -600,4 +600,6 @@ ns.RegisterLocale("zhCN", {
     ["AURA TIMERS"] = "光环计时",
     ["Show stacks with the time left"] = "剩余时间旁显示层数",
     ["On every aura timer whose aura stacks, such as Lacerate. Shown from 2 stacks. Takes effect after a /reload."] = "所有会叠层的光环计时都显示，比如割伤。2 层起显示。/reload 后生效。",
+    ["Bite from (combo points)"] = "撕咬起始星数",
+    ["4 with Blood Frenzy, 5 without. At 5 there is no 4-point ring or mark."] = "点了血性狂乱为 4，没点为 5。设为 5 时不显示 4 星的圈和刻度。",
 })

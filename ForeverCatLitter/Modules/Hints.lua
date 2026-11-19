@@ -94,6 +94,14 @@ local function Numbers()
 end
 Hints.Numbers = Numbers
 
+-- Fewest combo points Bite is used at: 4 with Blood Frenzy (Cat / Shred), 5 without (Hybrid /
+-- Claw), from the APL since wowsims 513fc9b9dd. At 5 the 4-point ring, tick and pooling go away.
+local function BiteMinPoints()
+    local points = Numbers().biteMinPoints
+    return (points == 5) and 5 or 4
+end
+Hints.BiteMinPoints = BiteMinPoints
+
 local function BiteNumbers()
     local n = Numbers()
     if ns.Clearcast.active then
@@ -305,7 +313,7 @@ local function PlaceTicks()
             tick.texture:SetVertexColor(color[1], color[2], color[3], 1)
         end
     end
-    Put(ticks.bite4, at4, cfg.tickColor, cfg.showBite)
+    Put(ticks.bite4, at4, cfg.tickColor, cfg.showBite and BiteMinPoints() == 4)
     Put(ticks.bite5, at5, cfg.tick5Color, cfg.showBite)
     Put(ticks.power, n.power, cfg.poolColor, cfg.showPower and S.Known(S.SHIFTING_POWER) ~= nil or ns.Forms.IsPreview())
 end
@@ -375,10 +383,15 @@ local function UpdateEnergy()
         return
     end
     local at4, at5 = BiteNumbers()
-    SetAlphaFromEnergy(bite.at4, cfg.showBite and EnergyBand(at4, nil))
+    local minPoints = BiteMinPoints()
+    if bite.pool.from ~= minPoints then
+        bite.pool.bar:SetMinMaxValues(minPoints - 1, minPoints)
+        bite.pool.from = minPoints
+    end
+    SetAlphaFromEnergy(bite.at4, cfg.showBite and minPoints == 4 and EnergyBand(at4, nil))
     SetAlphaFromEnergy(bite.at5, cfg.showBite and EnergyBand(at5, nil))
-    -- Pool below the lower of the two requirements, so it never lights together with Bite.
-    local low = math.min(at4, at5)
+    -- Pool below the lower of the requirements in play, so it never lights together with Bite.
+    local low = minPoints == 4 and math.min(at4, at5) or at5
     SetAlphaFromEnergy(bite.pool, cfg.showPool and low > 0 and EnergyBand(0, low))
     -- Shifting Power: "at or below" the ceiling, hence the +1 on an integer power.
     SetAlphaFromEnergy(power.lit, cfg.showPower and EnergyBand(0, Numbers().power + 1))

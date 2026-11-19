@@ -7,8 +7,8 @@
 --     Primal Bite   ready and rage at its cost
 --     Maul          rage at the Maul threshold (20); while Primal Bite is ready, enough for both
 --                   ("Maul leaves rage for a nearby Primal Bite")
---     Enrage        ready and too little rage for the next attack (Primal Bite if ready, else
---                   Lacerate)
+--     Enrage        ready and too little rage for Lacerate (wowsims 513fc9b9dd dropped the
+--                   Primal Bite branch)
 --     Barkskin      ready and health at or below 60%
 --     Frenzied Reg. ready and health below 25%
 --     marks         Maul threshold and Primal Bite's cost on the rage bar
@@ -92,9 +92,6 @@ end
 HF.MaulRage = MaulRage
 
 local function NextAttackCost()
-    if Ready(PRIMAL_BITE) then
-        return Cost(PRIMAL_BITE, RAGE)
-    end
     return Cost(LACERATE, RAGE)
 end
 

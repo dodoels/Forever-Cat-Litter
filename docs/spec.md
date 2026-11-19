@@ -27,7 +27,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 18 | Bear and moonkin hints from the wowsims APLs, the same way as the cat ones (borders on icons, marks on the bar) | `Hints.lua` (aura timers), `HintsForms.lua` | built |
 | 19 | Nicer cooldown icons: border, texture, and a round option | `Cooldowns.lua` (`StyleIcon`), `icons.*` | built |
 | 24 | Swing timer for Cat, Bear and caster form, on by default; its own row at the bottom of the bars (or inside the main bar) | `Swing.lua` | built |
-| 28 | A cast bar (EllesmereUI's went away with its Resource Bars) under or above the HUD, only while casting, taking no room; replaces the game's by default; shows even while the HUD hides itself | `CastBar.lua` | built; replace verified in game 2026-11-18 |
+| 28 | A cast bar (EllesmereUI's went away with its Resource Bars) under or above the HUD, only while casting, taking no room; off by default (DB v8); when on, replaces the game's by default; shows even while the HUD hides itself | `CastBar.lua` | built; replace verified in game 2026-11-18 |
 | 27 | Fixed rows in the bar group: placeholders where a form has nothing, a slot for the health bar, nothing moves on a shapeshift | `Layout.lua`, `ResourceBars.lua`, `Swing.lua`; design.md | built |
 | 25 | GCD as a line running once around the main bar's border | `GcdBorder.lua` | built |
 | 26 | Everything the addon draws can be switched off | every module has `enabled` (and per-form switches where it matters) | built |
@@ -125,7 +125,7 @@ Each has a switch; each form has a master switch (`hints.bear.enabled`, `hints.m
 |---|---|---|---|
 | Bear | Primal Bite | gold border | off cooldown and rage ≥ its cost |
 | Bear | Maul | gold border | rage ≥ `maulRage` (20, "Maul minimum rage"); while Primal Bite is ready, rage ≥ Maul + Primal Bite ("Maul leaves rage for a nearby Primal Bite") |
-| Bear | Enrage | gold border | off cooldown and rage below the next attack's cost (Primal Bite if ready, else Lacerate) |
+| Bear | Enrage | gold border | off cooldown, Lacerate known and rage below Lacerate's cost |
 | Bear | Lacerate | time left, red border | ≤ `lacerateWindow` (3 s, "Lacerate refresh window") |
 | Bear | Faerie Fire, Demoralizing Roar | time left (anyone's), red border | ≤ `debuffWindow` |
 | Every form | Faerie Fire (`hints.faerieFireIn`, Bear: `bear.faerieFire`) | time left (anyone's), red border | ≤ `bear.debuffWindow` |

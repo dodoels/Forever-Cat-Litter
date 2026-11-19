@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 7
+local DB_VERSION = 8
 local DEFAULT_PROFILE = "Default"
 
 local function Row(size, perRow, offForm)
@@ -126,7 +126,7 @@ ns.DEFAULTS = {
     },
     -- Cast bar under (or above) the whole HUD, while casting (Modules/CastBar.lua).
     castbar = {
-        enabled = true,
+        enabled = false, -- off by default since 1.6.0 (owner, 2026-11-19)
         mode = "replace", -- replace (the game's own stops showing) | auto (only while the game's isn't showing) | always
         position = "below", -- below | above the whole HUD
         x = 0,
@@ -209,6 +209,7 @@ ns.DEFAULTS = {
         bite4cc = GD.cat.shred.bite4cc, -- ... with Clearcasting
         bite5 = GD.cat.shred.bite5,
         bite5cc = GD.cat.shred.bite5cc,
+        biteMinPoints = GD.cat.shred.biteMinPoints, -- Bite from this many combo points (4 or 5)
         power = GD.cat.shred.power, -- Shifting Power at or below this energy
         ripWindow = GD.cat.shred.ripWindow, -- seconds left on Rip that count as "about to expire"
         rakeWindow = 2,
@@ -228,7 +229,7 @@ ns.DEFAULTS = {
             maulRage = GD.bear.maulRage,
             enrage = true, -- gold: ready and too little rage for the next attack
             lacerate = true, -- timer, red border when about to expire
-            lacerateWindow = GD.bear.lacerateWindow,
+            lacerateWindow = 3, -- the addon's own: the APL no longer refreshes Lacerate on a window
             faerieFire = true, -- timer on the target (anyone's), red border when about to expire
             demoRoar = true, -- the same for Demoralizing Roar
             debuffWindow = 3,
@@ -380,6 +381,15 @@ local function Migrate(root)
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" and type(profile.castbar) == "table" and profile.castbar.mode == "auto" then
                 profile.castbar.mode = "replace"
+            end
+        end
+    end
+    if from < 8 and type(root.profiles) == "table" then
+        -- 1.6.0: the cast bar is off by default (owner, 2026-11-19). It was on only as the default
+        -- of 1.5.0 - 1.5.3 (four days); switching it off gives the game's own cast bar back.
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" and type(profile.castbar) == "table" and profile.castbar.enabled == true then
+                profile.castbar.enabled = false
             end
         end
     end

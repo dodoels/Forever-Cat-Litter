@@ -108,6 +108,7 @@ local MOVED = {
     ["swing.showIn"] = true, -- v5: caster form on
     ["gcd.thickness"] = true, -- v6: the old default 2 becomes 1
     ["castbar.mode"] = true, -- v7: an unreleased default "auto" becomes "replace"
+    ["castbar.enabled"] = true, -- v8: the cast bar is off by default
 }
 local changed = {}
 local function compare(old, new, prefix)
@@ -148,6 +149,9 @@ if fromVersion < 3 and type(old.mana) == "table" and old.mana.enabled == false t
 end
 if fromVersion < 4 then
     check(p.energy.showIn.travel == true, "v4: background energy in Travel Form")
+end
+if fromVersion < 8 then
+    check(p.castbar.enabled == false, "v8: cast bar off")
 end
 if fromVersion < 5 and type(old.swing) == "table" then
     check(p.swing.showIn.caster == true, "v5: swing timer in caster form")

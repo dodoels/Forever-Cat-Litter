@@ -293,13 +293,17 @@ local function section_8()
     -- Hybrid build: Shred at its base cost.
     state.costs[5221] = { { type = ENERGY, cost = 60 } }
     Mock.Fire("UNIT_AURA", "player")
+    Mock.Fire("SPELLS_CHANGED") -- a talent change
     Mock.Advance(0.01)
-    check(hints.DetectBuild() == "claw" and hints.Numbers().bite4 == 90, "hints: Shred at 60 energy means Hybrid / Claw")
+    check(hints.DetectBuild() == "claw" and hints.BiteMinPoints() == 5 and not hints.ticks.bite4:IsShown(), "hints: Shred at 60 energy means Hybrid / Claw (Bite from 5 points)")
     ns.db.hints.preset = "custom"
     ns.db.hints.bite4 = 33
     check(hints.Numbers().bite4 == 33, "hints: own numbers with the custom preset")
     ns.db.hints.preset = "auto"
     state.costs[5221] = { { type = ENERGY, cost = 42 } }
+    Mock.Fire("SPELLS_CHANGED")
+    Mock.Advance(0.01)
+    check(hints.BiteMinPoints() == 4 and hints.Numbers().bite5 == ns.GameData.cat.shred.bite5, "hints: back to Cat / Shred (Bite from 4 points)")
     clean("hints and Clearcasting")
 end
 section_8()
@@ -401,7 +405,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 7 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 8 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -411,7 +415,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 7 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 8 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
@@ -627,6 +631,8 @@ local function section_bear_moonkin()
     for _, id in ipairs({ 1328617, 1235827 }) do state.names[id] = "Lacerate" end
     state.known[22842] = true
     state.costs[407995] = { { type = RAGE, cost = 15 } }
+    state.known[1235827] = true -- Lacerate: Enrage is for when rage is short of it
+    state.costs[1235827] = { { type = RAGE, cost = 15 } }
     state.cdm = { essential = { 1322605, 1079, 1822, 22568, 407995, 2912, 22812 }, utility = { 1850, 5229, 29166, 6807, 22842 } }
     ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
     Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
@@ -780,7 +786,7 @@ section_bear_moonkin()
 local function section_game_data()
     -- Core/GameData.lua (generated from wowsims) feeds the presets, defaults and spell lookups.
     local GD = ns.GameData
-    check(type(GD) == "table" and GD.source:find("wowsims/forever", 1, true) ~= nil, "game data: generated file loaded")
+    check(type(GD) == "table" and GD.source:find("forever", 1, true) ~= nil, "game data: generated file loaded")
     check(ns.HINT_PRESETS == GD.cat and GD.cat.shred.bite4 > 0 and GD.cat.claw.power > 0, "game data: cat presets come from the APL")
     check(ns.DEFAULTS.hints.bear.maulRage == GD.bear.maulRage and ns.DEFAULTS.hints.moonkin.innervateMana == GD.moonkin.innervateMana,
         "game data: bear and moonkin defaults come from the APL")
@@ -1098,6 +1104,9 @@ section_bar_group()
 
 local function section_cast_bar()
     local CB = ns.modules.CastBar
+    check(ns.DEFAULTS.castbar.enabled == false, "cast bar: off by default")
+    ns.db.castbar.enabled = true
+    ns.RefreshAll()
     setForm(nil)
     check(not CB.frame:IsShown(), "cast bar: hidden while not casting")
     local before = anchor(bars.primary)

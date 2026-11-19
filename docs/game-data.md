@@ -76,11 +76,14 @@ from `sim/druid/spell_data_auto_gen.go`).
 
 ## Bear and balance rotations (hint defaults)
 
-Bear (`feralbear/apls/adaptive.apl.json`, single target): Faerie Fire when it needs refreshing;
-Lacerate when five stacks are within 3 s of expiring; Demoralizing Roar unless the attack-power
-reduction is covered; Primal Bite; Lacerate; Maul when rage ≥ 20 and, with Primal Bite ready
-within 1.5 s, rage ≥ Maul + Primal Bite. Off the GCD: Barkskin at ≤ 60% health, Frenzied
-Regeneration below 25%, Enrage when the next attack is short of rage.
+Bear (wowsimscn-forever `feralbear/apls/adaptive.apl.json`, since "Simplify single-target Cat
+and Bear APLs", 513fc9b9dd, 2026-11-17; one list, no target-count groups): Faerie Fire when it is
+not on the target; Demoralizing Roar unless the attack-power reduction is covered; Primal Bite;
+Lacerate (no refresh window any more); Maul when rage ≥ 20 and, with Primal Bite ready within
+1.5 s, rage ≥ Maul + Primal Bite. Off the GCD: Barkskin at ≤ 60% health, Frenzied Regeneration
+below 25% (a literal in its condition, read by the sync tool), Enrage when Lacerate is known and
+rage is short of Lacerate's cost (the Primal Bite branch was dropped). The Lacerate warning (3 s)
+is now the addon's own default.
 
 Balance (`balance/apls/default.apl.json`): Innervate below 40% mana (or 70% with more than 380 s
 left); Moonfire and Insect Swarm when not on the target; Hurricane at 4+ targets; Starfire while
@@ -96,31 +99,40 @@ every form.
 
 ## Feral cat rotation (hint defaults)
 
-Summary published by the sim's author in the Druid Discord (#forever-feral-dps, 2026-11-03),
-"top to bottom: use the first eligible action":
+From wowsimscn-forever `feralcat/apls/adaptive.apl.json` since "Simplify single-target Cat and
+Bear APLs" (513fc9b9dd, 2026-11-17; synced 2026-11-19 at 4d9e2c1b57). The same thresholds are on
+miao.tips' rotation page. Top to bottom:
 
-1. Bite: 4+ combo points, Rip window and energy pool met.
-2. Shifting Power: when ready, at or below the energy ceiling.
-3. Clearcast Shred: unless pooling for Bite.
-4. Rip: refresh after expiry; prefer 5 points, 4 if the next builder then Rip is not funded.
-5. Rake: refresh after expiry.
-6. Shred (with Shredding Attacks) or Claw (without): build points, spend spare energy; hold while pooling.
+1. Bite on the last global of the fight (2+ points).
+2. Bite: enough combo points, Rip window and energy met.
+3. Shifting Power: ready and at or below the energy ceiling.
+4. Bite when Rip can't finish before the target dies (5 points).
+5. Clearcast Shred.
+6. Rip: 4 points (5 when it is free to wait), not on the target, 8+ s of fight left.
+7. Rake: not on the target, 6+ s of fight left.
+8. Shred (with Shredding Attacks) or Claw (without): build points; hold while pooling for Bite.
 
-| Rule | Cat / Shred | Hybrid / Claw |
-|---|---|---|
-| 4-point Bite energy (normal / Clearcasting) | 75 / 45 | 90 / 90 |
-| 5-point Bite energy (normal / Clearcasting) | 70 / 40 | 70 / 35 |
-| Shifting Power energy ceiling | at most 55 | at most 53 |
-| Rip window (time left on Rip to allow Bite) | at least 3 s | at least 4 s (3 s in fights up to 60 s) |
+The APL now branches on Blood Frenzy (16958), which the addon can't read (passive talent). The
+presets stay keyed on Shredding Attacks: Cat / Shred is read as "with Blood Frenzy", Hybrid / Claw
+as "without", as before.
 
-While pooling: pause paid builders; keep bleeds and Shifting Power going.
+| Rule | Cat / Shred | Hybrid / Claw | APL variable |
+|---|---|---|---|
+| Bite from | 4 points | 5 points | `Bite minimum CP with / without Blood Frenzy` |
+| 4-point Bite energy (normal / Clearcasting) | 75 / 45 | none | `Bite energy target`, `... with Clearcasting` |
+| 5-point Bite energy (normal / Clearcasting) | 60 / 45 | 60 / 45 | `Reduced Bite energy target`, `... with Clearcasting` |
+| Shifting Power energy ceiling | at most 53 | at most 53 | `Shifting Power energy ceiling` |
+| Rip window (time left on Rip to allow Bite) | at least 3 s | at least 4 s (2 s in fights up to 60 s) | `Bite minimum Rip remaining with / without Blood Frenzy` |
+
+Not modelled: the 60-energy Bite at 4 points with two Blood Frenzy points and no Shredding
+Attacks, the short-fight Claw window, pooling by combo points, fight-length conditions.
 
 Which set applies is decided from talents: Shredding Attacks (16966, 3 ranks) lowers Shred's
 energy cost by 6 per rank (and Lacerate's rage cost), so a Shred cost below its base 60 means the
 Cat / Shred build; otherwise Hybrid / Claw.
 
 These are `ns.HINT_PRESETS` in `Modules/Hints.lua`. The APL itself
-(`ui/specs/druid/feralcat/apls/adaptive.apl.json`, 238 variables) branches on talents, gear and
+(`ui/specs/druid/feralcat/apls/adaptive.apl.json`) branches on talents, gear and
 fight length; the addon does not reproduce that. Two differences to know:
 
 - The addon's `ripWindow` is "warn when Rip has this little left"; the table's Rip window is "Bite

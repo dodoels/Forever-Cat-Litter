@@ -692,6 +692,26 @@ local function section_bear_moonkin()
     check(hints.immune.lacerate:IsShown() and not hints.immune.rip:IsShown(), "bear: elemental target: X on Lacerate")
     check(hints.debuffs.lacerate.anchoredTo == cooldowns.FindIcon("Lacerate"), "bear: Lacerate timer on its icon")
     state.creatureType = nil
+    -- Faerie Fire: its time left on the target in Bear and in Cat Form (player report 2026-11-18).
+    setCombat(false)
+    state.cdm.utility[#state.cdm.utility + 1] = 770
+    state.known[770] = true
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    local ffIcon = hints.FindIcon(ns.GameData.ranks.FaerieFire)
+    check(ffIcon ~= nil and hints.debuffs.faerieFire.anchoredTo == ffIcon and hints.debuffs.faerieFire.holder:IsShown(),
+        "bear: Faerie Fire timer on its icon")
+    setForm(1)
+    Mock.Advance(0.3)
+    check(hints.debuffs.faerieFire.anchoredTo == hints.FindIcon(ns.GameData.ranks.FaerieFire)
+        and hints.debuffs.faerieFire.holder:IsShown(), "cat: Faerie Fire timer on its icon too")
+    ns.db.hints.showFaerieFire = false
+    ns.RefreshAll()
+    Mock.Advance(0.1)
+    check(not hints.debuffs.faerieFire.holder:IsShown(), "cat: Faerie Fire timer has its own switch")
+    ns.db.hints.showFaerieFire = true
+    ns.RefreshAll()
+    setCombat(true)
     setForm(1)
     clean("bleed immunity")
 

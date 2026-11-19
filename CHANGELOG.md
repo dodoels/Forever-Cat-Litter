@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Faerie Fire in Cat Form now shows its time left on the target, as in Bear Form, instead of only
+  its cooldown. Its own switch on the Rotation Hints page.
+
 ## 1.5.1
 
 - The cast bar replaces the game's own by default, so there is only one: while Miao Litter's is

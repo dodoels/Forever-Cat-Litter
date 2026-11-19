@@ -329,6 +329,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
     page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
     page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
+    page:Toggle(L["Faerie Fire: time left on the target"], "hints.showFaerieFire", L["Anyone's Faerie Fire counts. Its warning time is the one under Bear."])
     page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")

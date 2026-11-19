@@ -195,6 +195,7 @@ ns.DEFAULTS = {
         preset = "auto", -- auto (from the cost of Shred) | shred | claw | custom (the numbers below)
         showRip = true,
         showRake = true,
+        showFaerieFire = true, -- Faerie Fire's time left on the target (anyone's) in Cat Form
         showBite = true,
         showPower = true,
         showPool = true,

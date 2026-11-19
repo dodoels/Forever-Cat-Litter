@@ -594,4 +594,5 @@ ns.RegisterLocale("zhCN", {
     ["game's cast bar found:"] = "找到游戏施法条：",
     ["it still hears casts:"] = "它还在收施法事件：",
     ["events taken:"] = "拿走的事件数：",
+    ["Anyone's Faerie Fire counts. Its warning time is the one under Bear."] = "谁上的精灵火都算。快结束的提醒秒数用熊形态那里的设置。",
 })

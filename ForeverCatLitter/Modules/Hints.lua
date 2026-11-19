@@ -16,8 +16,8 @@
 --   immune a red X over the bleeds (Rip, Rake; Lacerate in Bear Form) when the target is an
 --          elemental, undead or mechanical
 --
--- Aura timers (AuraContainer, one per aura, on its icon): Rip, Rake (cat); Lacerate, Faerie Fire,
--- Demoralizing Roar (bear); Moonfire, Insect Swarm (moonkin): time left and a red border near the
+-- Aura timers (AuraContainer, one per aura, on its icon): Rip, Rake, Faerie Fire (cat); Lacerate,
+-- Faerie Fire, Demoralizing Roar (bear); Moonfire, Insect Swarm (moonkin): time left and a red border near the
 -- end. Eclipse (moonkin) is a gold border on Starfire for as long as its charges are up.
 --
 -- A hint only shows if its ability is in one of the cooldown rows (track Rip, Rake, Ferocious Bite
@@ -434,8 +434,9 @@ Hints.UpdateAll = UpdateAll
 local HAS_CONTAINER = C_XMLUtil and C_XMLUtil.GetTemplateInfo
     and C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") and true or false
 
--- form: where it shows; icons: spells whose cooldown icon it sits on (first found); filter: whose
--- auras count; present: a border for as long as the aura is up instead of near its end.
+-- form: where it shows (forms: several); icons: spells whose cooldown icon it sits on (first
+-- found); filter: whose auras count; present: a border for as long as the aura is up instead of
+-- near its end; on(kind): its switch in that form.
 local function H()
     return ns.db.hints
 end
@@ -447,8 +448,16 @@ local debuffs = {
     lacerate = { form = "bear", ranks = RANKS.Lacerate, icons = RANKS.Lacerate, filter = "HARMFUL|PLAYER",
         on = function() return H().bear.lacerate end, window = function() return H().bear.lacerateWindow end },
     -- Anyone's Faerie Fire or Demoralizing Roar counts (the rotation skips it when it is covered).
-    faerieFire = { form = "bear", ranks = RANKS.FaerieFire, icons = RANKS.FaerieFire, filter = "HARMFUL",
-        on = function() return H().bear.faerieFire end, window = function() return H().bear.debuffWindow end },
+    -- Cat and Bear: Faerie Fire is one spell in every form on Forever, with a cooldown in the
+    -- feral forms, so without its timer the icon shows only that cooldown (player report,
+    -- 2026-11-18: cat showed the cooldown, bear the time left).
+    faerieFire = { forms = { cat = true, bear = true }, ranks = RANKS.FaerieFire, icons = RANKS.FaerieFire, filter = "HARMFUL",
+        on = function(kind)
+            if kind == "cat" then
+                return H().showFaerieFire
+            end
+            return H().bear.faerieFire
+        end, window = function() return H().bear.debuffWindow end },
     demoRoar = { form = "bear", ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
         on = function() return H().bear.demoRoar end, window = function() return H().bear.debuffWindow end },
     moonfire = { form = "moonkin", ranks = RANKS.Moonfire, icons = RANKS.Moonfire, filter = "HARMFUL|PLAYER",
@@ -623,7 +632,8 @@ Hints.FindIcon = FindIcon
 local function AnchorDebuffs()
     local kind = ns.Forms.kind
     for key, debuff in pairs(debuffs) do
-        local icon = debuff.form == kind and FormOn(kind) and debuff.on() and FindIcon(debuff.icons) or nil
+        local here = debuff.form == kind or (debuff.forms and debuff.forms[kind])
+        local icon = here and FormOn(kind) and debuff.on(kind) and FindIcon(debuff.icons) or nil
         debuff.icon = icon
         if not icon then
             debuff.holder:Hide()

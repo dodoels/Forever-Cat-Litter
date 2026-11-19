@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 - Rotation hints follow the latest wowsims rotation: Ferocious Bite at 5 combo points from 60
   energy (45 with Clearcasting); the Hybrid / Claw build uses Bite from 5 combo points only, so

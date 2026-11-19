@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.2
 
 - Faerie Fire now shows its time left on the target in every form (Cat, Moonkin, caster, Travel),
   as it did in Bear Form, instead of only its cooldown. Each form has its own switch in the new

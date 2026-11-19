@@ -431,7 +431,6 @@ ns.RegisterLocale("zhCN", {
     ["Enrage: gold border when rage is short for the next attack"] = "激怒：怒气不够下一个技能时金色边框",
     ["Lacerate: time left, red border when about to expire"] = "割伤：剩余时间，快到期时红色边框",
     ["Lacerate warning (seconds left)"] = "割伤提醒（剩余秒数）",
-    ["Faerie Fire: time left on the target"] = "精灵之火：目标身上的剩余时间",
     ["Demoralizing Roar: time left on the target"] = "挫志咆哮：目标身上的剩余时间",
     ["Faerie Fire / Demoralizing Roar warning (seconds left)"] = "精灵之火 / 挫志咆哮提醒（剩余秒数）",
     ["Barkskin and Frenzied Regeneration when health is low"] = "血量低时提示树皮术和狂暴回复",
@@ -594,5 +593,8 @@ ns.RegisterLocale("zhCN", {
     ["game's cast bar found:"] = "找到游戏施法条：",
     ["it still hears casts:"] = "它还在收施法事件：",
     ["events taken:"] = "拿走的事件数：",
-    ["Anyone's Faerie Fire counts. Its warning time is the one under Bear."] = "谁上的精灵火都算。快结束的提醒秒数用熊形态那里的设置。",
+    ["FAERIE FIRE"] = "精灵火",
+    ["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's Faerie Fire counts. The warning time is the one under Bear."] = "在精灵火图标上显示目标身上的剩余时间，快结束时出红框。谁上的精灵火都算。提醒秒数用熊形态那里的设置。",
+    ["In Moonkin Form"] = "枭兽形态",
+    ["In Travel Form"] = "旅行形态",
 })

@@ -705,11 +705,30 @@ local function section_bear_moonkin()
     Mock.Advance(0.3)
     check(hints.debuffs.faerieFire.anchoredTo == hints.FindIcon(ns.GameData.ranks.FaerieFire)
         and hints.debuffs.faerieFire.holder:IsShown(), "cat: Faerie Fire timer on its icon too")
-    ns.db.hints.showFaerieFire = false
+    ns.db.hints.faerieFireIn.cat = false
     ns.RefreshAll()
     Mock.Advance(0.1)
     check(not hints.debuffs.faerieFire.holder:IsShown(), "cat: Faerie Fire timer has its own switch")
-    ns.db.hints.showFaerieFire = true
+    ns.db.hints.faerieFireIn.cat = true
+    ns.RefreshAll()
+    -- Caster and Travel Form have no hints of their own, Faerie Fire's timer still shows there.
+    for _, form in ipairs({ false, 3, 31 }) do
+        setForm(form or nil)
+        Mock.Advance(0.3)
+        check(hints.debuffs.faerieFire.holder:IsVisible() and hints.debuffs.faerieFire.anchoredTo == hints.FindIcon(ns.GameData.ranks.FaerieFire),
+            "Faerie Fire timer in form " .. tostring(form))
+    end
+    ns.db.hints.faerieFireIn.caster = false
+    setForm(nil)
+    ns.RefreshAll()
+    Mock.Advance(0.1)
+    check(not hints.debuffs.faerieFire.holder:IsShown(), "caster: Faerie Fire timer has its own switch")
+    ns.db.hints.faerieFireIn.caster = true
+    ns.db.hints.bear.enabled = false
+    setForm(8)
+    Mock.Advance(0.3)
+    check(not hints.debuffs.faerieFire.holder:IsShown(), "bear: hints off also hides the Faerie Fire timer")
+    ns.db.hints.bear.enabled = true
     ns.RefreshAll()
     setCombat(true)
     setForm(1)

@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Faerie Fire in Cat Form now shows its time left on the target, as in Bear Form, instead of only
-  its cooldown. Its own switch on the Rotation Hints page.
+- Faerie Fire now shows its time left on the target in every form (Cat, Moonkin, caster, Travel),
+  as it did in Bear Form, instead of only its cooldown. Each form has its own switch in the new
+  Faerie Fire section of the Rotation Hints page.
 
 ## 1.5.1
 

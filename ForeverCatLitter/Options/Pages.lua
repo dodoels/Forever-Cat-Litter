@@ -329,7 +329,6 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
     page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
     page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
-    page:Toggle(L["Faerie Fire: time left on the target"], "hints.showFaerieFire", L["Anyone's Faerie Fire counts. Its warning time is the one under Bear."])
     page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
@@ -349,6 +348,14 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
 
 
+    page:Header(L["FAERIE FIRE"])
+    page:Note(L["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's Faerie Fire counts. The warning time is the one under Bear."])
+    page:Toggle(L["In Cat Form"], "hints.faerieFireIn.cat")
+    page:Toggle(L["In Bear Form"], "hints.bear.faerieFire")
+    page:Toggle(L["In Moonkin Form"], "hints.faerieFireIn.moonkin")
+    page:Toggle(L["In caster form"], "hints.faerieFireIn.caster")
+    page:Toggle(L["In Travel Form"], "hints.faerieFireIn.travel")
+
     page:Header(L["NO BLEEDS"])
     page:Note(L["On Forever some undead, mechanical and elemental enemies still take bleeds: judge case by case."])
     page:Toggle(L["X on bleeds (Rip, Rake, Lacerate) when the target takes none"], "hints.showImmune", L["Elementals, undead and mechanicals are immune to bleeds."])
@@ -365,7 +372,6 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enrage: gold border when rage is short for the next attack"], "hints.bear.enrage")
     page:Toggle(L["Lacerate: time left, red border when about to expire"], "hints.bear.lacerate")
     page:Slider(L["Lacerate warning (seconds left)"], "hints.bear.lacerateWindow", 1, 8, 0.5, "%.1f")
-    page:Toggle(L["Faerie Fire: time left on the target"], "hints.bear.faerieFire")
     page:Toggle(L["Demoralizing Roar: time left on the target"], "hints.bear.demoRoar")
     page:Slider(L["Faerie Fire / Demoralizing Roar warning (seconds left)"], "hints.bear.debuffWindow", 1, 8, 0.5, "%.1f")
     page:Toggle(L["Barkskin and Frenzied Regeneration when health is low"], "hints.bear.defensives")

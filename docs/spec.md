@@ -128,7 +128,7 @@ Each has a switch; each form has a master switch (`hints.bear.enabled`, `hints.m
 | Bear | Enrage | gold border | off cooldown and rage below the next attack's cost (Primal Bite if ready, else Lacerate) |
 | Bear | Lacerate | time left, red border | ≤ `lacerateWindow` (3 s, "Lacerate refresh window") |
 | Bear | Faerie Fire, Demoralizing Roar | time left (anyone's), red border | ≤ `debuffWindow` |
-| Cat | Faerie Fire (`hints.showFaerieFire`) | time left (anyone's), red border | ≤ `bear.debuffWindow` |
+| Every form | Faerie Fire (`hints.faerieFireIn`, Bear: `bear.faerieFire`) | time left (anyone's), red border | ≤ `bear.debuffWindow` |
 | Bear | Barkskin / Frenzied Regeneration | gold border | off cooldown and health ≤ 60% / < 25% |
 | Bear | rage bar marks | Maul threshold, Primal Bite cost | |
 | Moonkin | Moonfire, Insect Swarm | time left, red border | ≤ `dotWindow` (APL recasts when gone) |

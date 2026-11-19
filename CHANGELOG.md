@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Lacerate (and every other aura timer whose aura stacks) shows its stacks next to the time left.
+  Its own switch on the Rotation Hints page.
+
 ## 1.5.2
 
 - Faerie Fire now shows its time left on the target in every form (Cat, Moonkin, caster, Travel),

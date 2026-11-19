@@ -136,6 +136,12 @@ Also used for the bear and moonkin timers (same pattern, other spell IDs). Eclip
 `HELPFUL` group on `player` whose colour curve has a single point, so its border shows for as
 long as the buff is there: assumed to work like the debuff case, not yet seen in game.
 
+Stacks: `button:SetApplicationCount(fontString, opts)` makes the engine write the aura's
+application count into an addon FontString, secret or not (ForeverAuras `AuraOverlay.lua`,
+EllesmereUI `EllesmereUI_AuraKit.lua` and `EllesmereUI_WarriorCharges.lua`, which notes that
+without a formatter the engine shows counts above 1 only). Used on every timer button
+(`hints.showStacks`, 2026-11-18); not yet seen by us in game.
+
 ## Spell-mod auras in the reported cost
 
 `C_Spell.GetSpellPowerCost` reports the cost after `A_ADD_PCT_MODIFIER` power-cost auras:

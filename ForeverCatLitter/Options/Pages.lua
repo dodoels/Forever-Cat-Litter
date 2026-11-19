@@ -356,6 +356,9 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["In caster form"], "hints.faerieFireIn.caster")
     page:Toggle(L["In Travel Form"], "hints.faerieFireIn.travel")
 
+    page:Header(L["AURA TIMERS"])
+    page:Toggle(L["Show stacks with the time left"], "hints.showStacks", L["On every aura timer whose aura stacks, such as Lacerate. Shown from 2 stacks. Takes effect after a /reload."])
+
     page:Header(L["NO BLEEDS"])
     page:Note(L["On Forever some undead, mechanical and elemental enemies still take bleeds: judge case by case."])
     page:Toggle(L["X on bleeds (Rip, Rake, Lacerate) when the target takes none"], "hints.showImmune", L["Elementals, undead and mechanicals are immune to bleeds."])

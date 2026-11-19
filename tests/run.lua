@@ -691,6 +691,11 @@ local function section_bear_moonkin()
     Mock.Fire("PLAYER_TARGET_CHANGED")
     check(hints.immune.lacerate:IsShown() and not hints.immune.rip:IsShown(), "bear: elemental target: X on Lacerate")
     check(hints.debuffs.lacerate.anchoredTo == cooldowns.FindIcon("Lacerate"), "bear: Lacerate timer on its icon")
+    check(hints.debuffs.lacerate.container.__button.__stacks ~= nil, "bear: Lacerate timer shows its stacks too")
+    check(hints.debuffs.rip.container.__button.__stacks ~= nil, "every aura timer gets a stack count")
+    ns.db.hints.showStacks = false
+    check(hints.NeedsReload(), "stacks switch asks for a reload (buttons are fixed after setup)")
+    ns.db.hints.showStacks = true
     state.creatureType = nil
     -- Faerie Fire: its time left on the target in Bear and in Cat Form (player report 2026-11-18).
     setCombat(false)

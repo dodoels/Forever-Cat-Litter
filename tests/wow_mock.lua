@@ -221,6 +221,10 @@ function Frame:AddAuraGroup(key, filter, options)
     if options and options.initializeFrame then
         local button = NewObject("AuraButton", self)
         button.SetDurationCooldown = function() end
+        button.SetApplicationCount = function(_, fontString, opts)
+            assert(fontString and fontString.SetText, "bad application count target")
+            button.__stacks = fontString
+        end
         button.SetDurationText = function(_, fontString, opts)
             assert(opts.textFormat and opts.textColor and opts.textColor.curve, "bad duration text options")
         end

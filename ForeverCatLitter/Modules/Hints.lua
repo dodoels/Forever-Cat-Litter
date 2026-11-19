@@ -499,7 +499,29 @@ local function RingMarkup(size, color, path)
     return ("|T%s:%d:%d:0:0:64:64:0:64:0:64:%d:%d:%d|t"):format(path, size, size, r, g, b)
 end
 
-local function InitButton(button, key, size, window, color, path, present)
+-- Stacks (Lacerate and any other aura with applications): the engine writes the count into our
+-- FontString (SetApplicationCount, as ForeverAuras' AuraOverlay and EllesmereUI's AuraKit do), so
+-- a secret count in combat still shows. Without a formatter the engine shows counts above 1 only,
+-- which is the usual stack display.
+local function AddStacks(button, size)
+    if not button.SetApplicationCount then
+        return
+    end
+    local holder = CreateFrame("Frame", nil, button)
+    holder:SetAllPoints(button)
+    holder:SetFrameLevel(button:GetFrameLevel() + 5)
+    local text = holder:CreateFontString(nil, "OVERLAY")
+    Style.SetFont(text, math.max(9, math.floor(size * 0.42 + 0.5)))
+    text:SetTextColor(1, 1, 1, 1)
+    text:SetShadowOffset(1, -1)
+    text:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 2)
+    local ok, err = pcall(button.SetApplicationCount, button, text, {})
+    if not ok then
+        ns.Debug("hints: stack count refused:", tostring(err))
+    end
+end
+
+local function InitButton(button, key, size, window, color, path, present, stacks)
     button:SetSize(size, size)
     button:EnableMouse(false)
     for _, region in ipairs({ button:GetRegions() }) do
@@ -521,6 +543,9 @@ local function InitButton(button, key, size, window, color, path, present)
     end
     if button.SetDurationCooldown then
         pcall(button.SetDurationCooldown, button, cooldown)
+    end
+    if stacks then
+        AddStacks(button, size)
     end
 
     -- The "about to expire" border: a FontString whose text is a texture, coloured by time left.
@@ -550,6 +575,7 @@ local function EnsureContainer(key, size)
     local window = debuff.window()
     local color = debuff.present and ns.db.hints.glowColor or ns.db.hints.warnColor
     local path = RingPath()
+    local stacks = ns.db.hints.showStacks and true or false
     local ok, err = pcall(function()
         local container = CreateFrame("AuraContainer", nil, debuff.holder, "CustomAuraContainerTemplate")
         container:SetSize(size, size)
@@ -557,7 +583,7 @@ local function EnsureContainer(key, size)
         container:SetFrameLevel(debuff.holder:GetFrameLevel() + 2)
         container:AddAuraGroup("main", debuff.present and "HELPFUL" or "HARMFUL", {
             initializeFrame = function(button)
-                local okInit, errInit = pcall(InitButton, button, key, size, window, color, path, debuff.present)
+                local okInit, errInit = pcall(InitButton, button, key, size, window, color, path, debuff.present, stacks)
                 if not okInit then
                     ns.Debug("hints:", key, "button setup failed:", tostring(errInit))
                 end
@@ -568,6 +594,7 @@ local function EnsureContainer(key, size)
         container:SetFlowLayoutAnchorPoint("LEFT")
         container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down)
         debuff.container, debuff.size, debuff.builtWindow, debuff.builtShape = container, size, window, path
+        debuff.builtStacks = stacks
     end)
     if not ok then
         ns.Debug("hints:", key, "container failed:", tostring(err))
@@ -610,6 +637,7 @@ function Hints.NeedsReload()
     for _, debuff in pairs(debuffs) do
         if debuff.container and debuff.icon then
             if debuff.builtWindow ~= debuff.window() or debuff.builtShape ~= RingPath()
+                or debuff.builtStacks ~= (ns.db.hints.showStacks and true or false)
                 or math.abs(debuff.size - debuff.icon:GetWidth()) > 0.5 then
                 return true
             end

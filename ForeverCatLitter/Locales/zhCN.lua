@@ -597,4 +597,7 @@ ns.RegisterLocale("zhCN", {
     ["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's Faerie Fire counts. The warning time is the one under Bear."] = "在精灵火图标上显示目标身上的剩余时间，快结束时出红框。谁上的精灵火都算。提醒秒数用熊形态那里的设置。",
     ["In Moonkin Form"] = "枭兽形态",
     ["In Travel Form"] = "旅行形态",
+    ["AURA TIMERS"] = "光环计时",
+    ["Show stacks with the time left"] = "剩余时间旁显示层数",
+    ["On every aura timer whose aura stacks, such as Lacerate. Shown from 2 stacks. Takes effect after a /reload."] = "所有会叠层的光环计时都显示，比如割伤。2 层起显示。/reload 后生效。",
 })

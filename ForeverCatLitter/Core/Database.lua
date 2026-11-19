@@ -197,6 +197,7 @@ ns.DEFAULTS = {
         showRake = true,
         -- Faerie Fire's time left on the target (anyone's), per form; Bear Form is bear.faerieFire.
         faerieFireIn = { cat = true, moonkin = true, caster = true, travel = true },
+        showStacks = true, -- stack count on every aura timer that has stacks (Lacerate, ...)
         showBite = true,
         showPower = true,
         showPool = true,

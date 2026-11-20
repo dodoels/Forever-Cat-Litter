@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.1
 
 - Prowl and Pounce now appear in the top cooldown row in Cat Form (the game's Cooldown Manager
   doesn't offer them). Already placed or removed them yourself? Then nothing changes.

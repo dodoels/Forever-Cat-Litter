@@ -21,6 +21,23 @@ local function Status()
     local mode, gameBar, listening, taken = ns.modules.CastBar.Diagnose()
     ns.Print(L["Cast bar:"], tostring(mode), "·", L["game's cast bar found:"], tostring(gameBar),
         "·", L["it still hears casts:"], tostring(listening), "·", L["events taken:"], tostring(taken))
+    -- Aura timers: built, on an icon, shown; and any setup problem (for bug reports).
+    local Hints = ns.modules.Hints
+    local keys = {}
+    for key in pairs(Hints.debuffs) do
+        keys[#keys + 1] = key
+    end
+    table.sort(keys)
+    local parts = {}
+    for _, key in ipairs(keys) do
+        local d = Hints.debuffs[key]
+        parts[#parts + 1] = string.format("%s %s%s%s", key, d.container and "B" or "-", d.icon and "I" or "-",
+            d.holder:IsVisible() and "V" or "-")
+    end
+    ns.Print(L["Aura timers (B built, I on an icon, V visible):"], table.concat(parts, ", "))
+    for _, problem in ipairs(Hints.problems) do
+        ns.Print("  ", problem)
+    end
     if ns.lastError then
         ns.Print("|cffff4040" .. L["last error:"] .. "|r", ns.lastError)
     end

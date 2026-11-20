@@ -602,4 +602,5 @@ ns.RegisterLocale("zhCN", {
     ["On every aura timer whose aura stacks, such as Lacerate. Shown from 2 stacks. Takes effect after a /reload."] = "所有会叠层的光环计时都显示，比如割伤。2 层起显示。/reload 后生效。",
     ["Bite from (combo points)"] = "撕咬起始星数",
     ["4 with Blood Frenzy, 5 without. At 5 there is no 4-point ring or mark."] = "点了血性狂乱为 4，没点为 5。设为 5 时不显示 4 星的圈和刻度。",
+    ["Aura timers (B built, I on an icon, V visible):"] = "光环计时（B 已建好，I 在图标上，V 可见）：",
 })

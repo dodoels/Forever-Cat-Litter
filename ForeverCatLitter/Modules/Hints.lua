@@ -37,6 +37,18 @@ if not ns.isDruid then
 end
 
 local Hints = ns.NewModule("Hints")
+-- Setup problems of the aura timers, kept for /miao status (ns.Debug only prints with debug on).
+Hints.problems = {}
+local function Problem(...)
+    ns.Debug(...)
+    if #Hints.problems < 10 then
+        local parts = {}
+        for i = 1, select("#", ...) do
+            parts[#parts + 1] = tostring((select(i, ...)))
+        end
+        Hints.problems[#Hints.problems + 1] = table.concat(parts, " ")
+    end
+end
 local Style = ns.Style
 local S = ns.Spells
 local ENERGY, MANA = Enum.PowerType.Energy, Enum.PowerType.Mana
@@ -530,7 +542,7 @@ local function AddStacks(button, size)
     text:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 2)
     local ok, err = pcall(button.SetApplicationCount, button, text, {})
     if not ok then
-        ns.Debug("hints: stack count refused:", tostring(err))
+        Problem("hints: stack count refused:", tostring(err))
     end
 end
 
@@ -575,7 +587,7 @@ local function InitButton(button, key, size, window, color, path, present, stack
             textColor = { curve = curve, property = Enum.DurationTextBindingProperty.RemainingDuration },
         })
         if not ok then
-            ns.Debug("hints:", key, "expiry border refused:", tostring(err))
+            Problem("hints:", key, "expiry border refused:", tostring(err))
         end
     end
 end
@@ -598,7 +610,7 @@ local function EnsureContainer(key, size)
             initializeFrame = function(button)
                 local okInit, errInit = pcall(InitButton, button, key, size, window, color, path, debuff.present, stacks)
                 if not okInit then
-                    ns.Debug("hints:", key, "button setup failed:", tostring(errInit))
+                    Problem("hints:", key, "button setup failed:", tostring(errInit))
                 end
             end,
             sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
@@ -610,7 +622,7 @@ local function EnsureContainer(key, size)
         debuff.builtStacks = stacks
     end)
     if not ok then
-        ns.Debug("hints:", key, "container failed:", tostring(err))
+        Problem("hints:", key, "container failed:", tostring(err))
     end
 end
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.2
 
 - Powershifting (for example `/cast !Dire Bear Form`) no longer leaves the HUD showing caster form.
 

@@ -102,8 +102,9 @@ polled every 0.2 s while visible.
 While Clearcasting is up, an ability it makes free reports cost 0, on the player `UNIT_AURA` of
 the proc and back on the one that consumes it. *reported (Catnip, 2026-10-09, with Shred).* Claw,
 Rake, Maul, Swipe, Wrath, Moonfire and Healing Touch are **assumed** to behave the same. Limits: a
-refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` returns nil in combat
-(used only out of combat as a cross-check).
+refresh while already up is invisible; `C_UnitAuras.GetPlayerAuraBySpellID` returns nil in combat.
+Since 1.6.1 the aura wins out of combat, and in combat every known ability of the form is watched
+(any one at 0 counts): a caster-form player got no alert, and Wrath's cost was the only signal.
 
 ## Native Cooldown Manager
 

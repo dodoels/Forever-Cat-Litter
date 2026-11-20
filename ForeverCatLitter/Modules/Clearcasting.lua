@@ -2,8 +2,10 @@
 --
 -- The buff itself can't be read in combat, but its effect can: while it is up, an ability it makes
 -- free reports a cost of 0, and C_Spell.GetSpellPowerCost stays readable in combat (verified by
--- Catnip with Shred, 2026-10-09). So the watched ability's cost turning 0 is the proc. Out of
--- combat the aura is read directly as a cross-check. A refresh while it is already up can't be
+-- Catnip with Shred, 2026-10-09). So a watched ability's cost turning 0 is the proc. Out of
+-- combat the aura is read directly and wins (1.6.1: a caster-form player got no alert; a cost
+-- above 0 used to rule it out before the aura was looked at). In combat every known ability of
+-- the form is watched and any one reading 0 counts. A refresh while it is already up can't be
 -- seen (the cost stays 0), so the timer shows the time since the first proc.
 --
 -- Shows: a pulsing glow around the bars, a large icon with a timer, a thin timer line on the main
@@ -20,7 +22,7 @@ local DURATION = S.CLEARCASTING_DURATION
 
 ns.Clearcast = { active = false, since = 0 }
 
-local watched -- the ability whose cost we watch
+local watched = {} -- the known abilities of the current form whose cost we watch
 local normalCost = {} -- [spellID] = its cost without Clearcasting, once seen
 
 -- An ability's cost without Clearcasting, if it has been seen (Hints.lua detects the build from
@@ -176,20 +178,21 @@ end
 
 -- true / false, or nil when it can't be told right now.
 local function ReadFromCost()
-    if not watched then
-        return nil
+    local paid = false
+    for _, spell in ipairs(watched) do
+        local cost = S.Cost(spell)
+        if cost ~= nil then
+            if cost > 0 then
+                normalCost[spell] = cost
+                paid = true
+            elseif normalCost[spell] then
+                -- A cost of 0 only means Clearcasting if the ability normally costs something.
+                return true
+            end
+        end
     end
-    local cost = S.Cost(watched)
-    if cost == nil then
-        return nil
-    end
-    if cost > 0 then
-        normalCost[watched] = cost
+    if paid then
         return false
-    end
-    -- A cost of 0 only means Clearcasting if the ability normally costs something.
-    if normalCost[watched] then
-        return true
     end
     return nil
 end
@@ -209,9 +212,12 @@ local function Check(isEvent)
     if ns.Forms.IsPreview() then
         return
     end
-    local active = ReadFromCost()
+    -- The aura when it can be read (out of combat), else the costs. The costs are read either way,
+    -- so their normal values are known before combat.
+    local fromCost = ReadFromCost()
+    local active = ReadFromAura()
     if active == nil then
-        active = ReadFromAura()
+        active = fromCost
     end
     if active == nil then
         return
@@ -221,8 +227,13 @@ end
 
 local function PickWatched()
     local list = S.CLEARCAST_WATCH[ns.Forms.real] or S.CLEARCAST_WATCH.caster
-    local spell = S.FirstKnown(list)
-    watched = spell
+    watched = {}
+    for _, id in ipairs(list) do
+        local known = S.Known(id)
+        if known then
+            watched[#watched + 1] = known
+        end
+    end
     -- Learn every candidate's normal cost while Clearcasting isn't up, so a form change in
     -- combat still has a baseline to compare against.
     for _, candidates in pairs(S.CLEARCAST_WATCH) do

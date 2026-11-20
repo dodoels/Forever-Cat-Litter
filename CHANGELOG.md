@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1
+
+- The Clearcasting alert shows in caster form again: out of combat it now goes by the buff itself,
+  and in combat any spell Clearcasting makes free can show it.
+- `/miao status` lists the state of each aura timer, to help with reports.
+
 ## 1.6.0
 
 - Rotation hints follow the latest wowsims rotation: Ferocious Bite at 5 combo points from 60

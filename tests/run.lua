@@ -1240,6 +1240,44 @@ local function section_cast_bar()
 end
 section_cast_bar()
 
+local function section_caster_clearcasting()
+    -- 1.6.1: a caster-form player got no Clearcasting alert.
+    state.auras[16870] = nil
+    state.known[8921] = true -- Moonfire
+    state.costs[8921] = { { type = MANA, cost = 120 } }
+    state.costs[5176] = { { type = MANA, cost = 180 } }
+    Mock.Fire("SPELLS_CHANGED") -- Moonfire learned
+    setForm(nil)
+    setCombat(false)
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.01)
+    check(not ns.Clearcast.active, "caster: no Clearcasting to begin with")
+
+    -- Out of combat the aura wins even when the watched costs don't read 0.
+    state.auras[16870] = true
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.01)
+    check(ns.Clearcast.active, "caster: Clearcasting from the aura out of combat although Wrath still costs mana")
+    state.auras[16870] = nil
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.01)
+    check(not ns.Clearcast.active, "caster: ends with the aura out of combat")
+
+    -- In combat any watched ability reading 0 counts, not only the first one.
+    setCombat(true)
+    state.costs[8921] = { { type = MANA, cost = 0 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.01)
+    check(ns.Clearcast.active, "caster: Clearcasting in combat through Moonfire's cost while Wrath still costs mana")
+    state.costs[8921] = { { type = MANA, cost = 120 } }
+    Mock.Fire("UNIT_AURA", "player")
+    Mock.Advance(0.01)
+    check(not ns.Clearcast.active, "caster: ends in combat when the costs return")
+    setCombat(false)
+    clean("caster Clearcasting")
+end
+section_caster_clearcasting()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

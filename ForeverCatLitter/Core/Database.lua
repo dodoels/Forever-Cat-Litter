@@ -13,8 +13,10 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 8
+local DB_VERSION = 9
 local DEFAULT_PROFILE = "Default"
+
+local TOP_EXTRA = { 5215, 9005 } -- Prowl, Pounce
 
 local function Row(size, perRow, offForm)
     return {
@@ -288,6 +290,9 @@ ns.DEFAULTS = {
         unlock = true, -- register the HUD with EllesmereUI's unlock mode
     },
 }
+-- Prowl and Pounce after the game's list in the top row (owner, 2026-11-20): the game's Cooldown
+-- Manager doesn't offer them, and Pounce's bleed timer sits on Pounce's icon.
+ns.DEFAULTS.cdTop.extra = { TOP_EXTRA[1], TOP_EXTRA[2] }
 
 ---------------------------------------------------------------------------------------------------
 -- Init and profile selection
@@ -392,6 +397,35 @@ local function Migrate(root)
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" and type(profile.castbar) == "table" and profile.castbar.enabled == true then
                 profile.castbar.enabled = false
+            end
+        end
+    end
+    if from < 9 and type(root.profiles) == "table" then
+        -- 1.7.1: Prowl and Pounce in the top row (owner, 2026-11-20), unless the player already
+        -- placed or removed them somewhere.
+        for _, profile in pairs(root.profiles) do
+            local top, bottom = type(profile) == "table" and profile.cdTop, type(profile) == "table" and profile.cdBottom
+            if type(top) == "table" and type(top.extra) == "table" then
+                local function Placed(id)
+                    for _, row in ipairs({ top, type(bottom) == "table" and bottom or {} }) do
+                        for _, field in ipairs({ "extra", "list" }) do
+                            for _, entry in ipairs(type(row[field]) == "table" and row[field] or {}) do
+                                if entry == id then
+                                    return true
+                                end
+                            end
+                        end
+                        if type(row.hidden) == "table" and (row.hidden[id] or row.hidden[tostring(id)]) then
+                            return true
+                        end
+                    end
+                    return false
+                end
+                for _, id in ipairs(TOP_EXTRA) do
+                    if not Placed(id) then
+                        top.extra[#top.extra + 1] = id
+                    end
+                end
             end
         end
     end

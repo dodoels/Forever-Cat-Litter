@@ -329,7 +329,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
     page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
     page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
-    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Track Pounce in a cooldown row."])
+    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Pounce is in the top row by default."])
     page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")

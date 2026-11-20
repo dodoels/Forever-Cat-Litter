@@ -213,7 +213,7 @@ local function section_4()
         end
         return table.concat(list, ",")
     end
-    check(ids(top) == "1322605,1079,1822,22568", "cooldowns: cat shows only what a cat can cast (" .. ids(top) .. ")")
+    check(ids(top) == "1322605,1079,1822,22568,5215,9005", "cooldowns: cat shows only what a cat can cast, then Prowl and Pounce (" .. ids(top) .. ")")
     check(top.lines == 1, "cooldowns: top row is one line")
     catGeometry = geometry()
     setForm(8)
@@ -405,7 +405,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 8 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 9 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -415,7 +415,17 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 8 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 9 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        -- 1.7.1: Prowl and Pounce join the top row unless the player placed or removed them.
+        old = { version = 8, profiles = {
+            A = { cdTop = { extra = {} } },
+            B = { cdTop = { extra = {}, hidden = { [5215] = true } }, cdBottom = { extra = { 9005 } } },
+        } }
+        ForeverCatLitterDB = old
+        ns.InitDatabase()
+        local a, b = old.profiles.A.cdTop.extra, old.profiles.B.cdTop.extra
+        check(a[1] == 5215 and a[2] == 9005 and #a == 2, "migration: Prowl and Pounce added to the top row")
+        check(#b == 0, "migration: a hidden Prowl and a Pounce already in the bottom row are left alone")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
         ForeverCatLitterDB = saved
         ns.InitDatabase()

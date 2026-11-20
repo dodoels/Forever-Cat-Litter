@@ -609,6 +609,6 @@ ns.RegisterLocale("zhCN", {
     ["IMMUNE after our bleed (s):"] = "流血后多久出现免疫（秒）：",
     ["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed the target is immune to turns it into a red X; a Rip that lands clears it (Rake and Lacerate can't tell). Remembered per kind of enemy until you log out."] = "对元素、亡灵和机械目标：先显示黄色 ?，等你的流血来判断。目标免疫流血就变成红色 X；撕扯挂上了就消失（斜掠和割伤判断不了）。同一种敌人记到下线为止。",
     ["Pounce: time left on its bleed"] = "突袭：流血剩余时间",
-    ["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Track Pounce in a cooldown row."] = "游戏自带的冷却管理器显示不了（流血和突袭是两个不同的法术）。把突袭放进冷却行里。",
+    ["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Pounce is in the top row by default."] = "游戏自带的冷却管理器显示不了（流血和突袭是两个不同的法术）。突袭默认在上排。",
     ["last Rip:"] = "上一次撕扯：",
 })

@@ -90,7 +90,8 @@ local function BuildEntries(rowKey)
             end
         end
         for _, entry in ipairs(cfg.extra) do
-            raw[#raw + 1] = entry
+            -- Added from the druid list as rank 1: show the rank the player knows.
+            raw[#raw + 1] = type(entry) == "number" and S.Known(entry) or entry
         end
         if #raw == 0 and preview then
             raw = CatalogueList(ROWS[rowKey].catalogue, true)

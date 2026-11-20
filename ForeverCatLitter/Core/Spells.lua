@@ -57,9 +57,9 @@ S.COOLDOWNS = {
     { id = 1322605, row = "top", forms = "cat" }, -- Shifting Power
     { id = 417141, row = "top", forms = "cat" }, -- Berserk
     { id = 407995, row = "top", forms = "cat" }, -- Primal Bite
+    { id = 5215, row = "top", forms = "cat" }, -- Prowl
+    { id = 9005, row = "top", forms = "cat" }, -- Pounce (its bleed timer sits on this icon)
     { id = 1850, row = "bottom", forms = "cat" }, -- Dash
-    { id = 5215, row = "bottom", forms = "cat" }, -- Prowl
-    { id = 9005, row = "bottom", forms = "cat" }, -- Pounce (its bleed timer sits on this icon)
     { id = 8998, row = "bottom", forms = "cat" }, -- Cower
     -- Bear
     { id = 5229, row = "top", forms = "bear" }, -- Enrage

@@ -35,6 +35,10 @@ local function Status()
             d.holder:IsVisible() and "V" or "-")
     end
     ns.Print(L["Aura timers (B built, I on an icon, V visible):"], table.concat(parts, ", "))
+    local bt = Hints.bleedTarget
+    ns.Print(L["Bleeds on this target:"], tostring(bt.verdict or "?"), "·", L["misses:"], tostring(bt.misses),
+        "·", "NPC", tostring(bt.npc), "·", L["timer readable:"], tostring(Hints.BleedShowing() ~= nil),
+        "·", L["last combat text:"], tostring(bt.lastCombat))
     for _, problem in ipairs(Hints.problems) do
         ns.Print("  ", problem)
     end

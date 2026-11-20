@@ -239,8 +239,10 @@ local function ArrangeSecondary()
         frame:ClearAllPoints()
         frame:SetSize(width, barHeight)
         frame:SetPoint("TOP", secondary, "TOP", 0, -top)
-        frame.textMode = barHeight >= 8 and textMode or "none"
-        ApplyBarLook(frame, color, size, false)
+        -- A low bar still shows its text, in a smaller font (owner, 2026-11-20: the mana row is
+        -- 6 high by default, and below 8 the text used to be dropped, so it looked broken).
+        frame.textMode = barHeight >= 5 and textMode or "none"
+        ApplyBarLook(frame, color, barHeight >= 8 and size or math.min(size, barHeight + 3), false)
         frame:Show()
     end
     if showMana and showEnergy then

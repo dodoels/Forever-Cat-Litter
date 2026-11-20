@@ -13,8 +13,15 @@
 --          its ceiling
 --   ticks  marks on the energy bar at the Bite requirement for 4 and 5 points (each appears once
 --          you have that many points) and at Shifting Power's ceiling
---   immune a red X over the bleeds (Rip, Rake; Lacerate in Bear Form) when the target is an
---          elemental, undead or mechanical
+--   immune on an elemental, undead or mechanical target (some take bleeds on Forever, some
+--          don't): a yellow ? in the corner of the bleeds (Rip, Rake; Lacerate in Bear Form) until
+--          our own bleeds tell. A bleed timer showing on the target clears it ("takes bleeds"); two
+--          bleed casts in a row whose timer never shows turn it into a red X ("immune"; two, so a
+--          parry or dodge alone doesn't). First, though: UNIT_COMBAT on the target reporting
+--          "IMMUNE" within a second of our bleed cast turns it into the X at once (its `event` is
+--          not a secret value in Blizzard's generated docs; whether a refused bleed reports it is
+--          to be seen in game, hence the fallback). Remembered per NPC ID (from the GUID, when
+--          readable) until logout, else until the target changes. Owner, 2026-11-20.
 --
 -- Aura timers (AuraContainer, one per aura, on its icon): Rip, Rake (cat); Lacerate, Demoralizing
 -- Roar (bear); Faerie Fire in every form (each form its own switch); Moonfire, Insect Swarm (moonkin): time left and a red border near the
@@ -242,10 +249,62 @@ for key in pairs(BLEEDS) do
     frame:SetFrameLevel(layer:GetFrameLevel() + 8)
     frame.texture = frame:CreateTexture(nil, "OVERLAY", nil, 7)
     frame.texture:SetAllPoints(frame)
+    -- "Not known yet": a small ? in the top right corner.
+    frame.question = frame:CreateFontString(nil, "OVERLAY")
+    frame.question:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 1, 1)
+    frame.question:SetText("?")
     frame:Hide()
     immune[key] = frame
 end
 Hints.immune = immune
+
+-- What our own bleeds said about the current target: nil (not known), "takes" or "immune".
+local BLEED_CASTS = {}
+for _, bleed in pairs(BLEEDS) do
+    for _, id in ipairs(bleed.spells) do
+        BLEED_CASTS[id] = true
+    end
+end
+local verdicts = {} -- [npcID] = "takes" | "immune", until logout
+local bleedTarget = { npc = nil, verdict = nil, misses = 0, castAt = nil, lastCombat = nil }
+Hints.bleedTarget = bleedTarget
+
+-- The NPC ID from the target's GUID ("Creature-0-x-x-x-<npcID>-<spawn>"); nil when unreadable.
+local function TargetNpc()
+    if not UnitGUID then
+        return nil
+    end
+    local ok, guid = pcall(UnitGUID, "target")
+    if not ok or guid == nil or ns.IsSecret(guid) or type(guid) ~= "string" then
+        return nil
+    end
+    local kind, _, _, _, _, npc = strsplit("-", guid)
+    if kind == "Creature" or kind == "Vehicle" then
+        return tonumber(npc)
+    end
+    return nil
+end
+
+local function ResetBleedTarget()
+    bleedTarget.npc = TargetNpc()
+    bleedTarget.verdict = bleedTarget.npc and verdicts[bleedTarget.npc] or nil
+    bleedTarget.misses = 0
+    bleedTarget.castAt = nil
+end
+
+local function SetVerdict(verdict)
+    if bleedTarget.verdict == verdict then
+        return
+    end
+    bleedTarget.verdict = verdict
+    if bleedTarget.npc then
+        verdicts[bleedTarget.npc] = verdict
+    end
+    if Hints.UpdateImmune then
+        Hints.UpdateImmune()
+    end
+end
+Hints.SetBleedVerdict = SetVerdict
 
 local bite = {
     at4 = CreateRing(layer, 4),
@@ -601,6 +660,8 @@ local function EnsureContainer(key, size)
     local color = debuff.present and ns.db.hints.glowColor or ns.db.hints.warnColor
     local path = RingPath()
     local stacks = ns.db.hints.showStacks and true or false
+    local bleed = BLEEDS[key] ~= nil
+    debuff.buttons = debuff.buttons or {}
     local ok, err = pcall(function()
         local container = CreateFrame("AuraContainer", nil, debuff.holder, "CustomAuraContainerTemplate")
         container:SetSize(size, size)
@@ -611,6 +672,13 @@ local function EnsureContainer(key, size)
                 local okInit, errInit = pcall(InitButton, button, key, size, window, color, path, debuff.present, stacks)
                 if not okInit then
                     Problem("hints:", key, "button setup failed:", tostring(errInit))
+                end
+                if bleed then
+                    -- One of our bleeds showing on the target: it takes bleeds.
+                    debuff.buttons[#debuff.buttons + 1] = button
+                    pcall(button.HookScript, button, "OnShow", function()
+                        SetVerdict("takes")
+                    end)
                 end
             end,
             sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
@@ -726,7 +794,8 @@ end
 local function UpdateImmune()
     local cfg = ns.db.hints
     local kind = ns.Forms.kind
-    local on = cfg.showImmune and layer:IsShown() and Hints.TargetTakesNoBleeds()
+    local verdict = bleedTarget.verdict
+    local on = cfg.showImmune and layer:IsShown() and verdict ~= "takes" and Hints.TargetTakesNoBleeds()
     for key, frame in pairs(immune) do
         local bleed = BLEEDS[key]
         local icon = on and bleed.form == kind and FindIcon(bleed.spells) or nil
@@ -735,11 +804,74 @@ local function UpdateImmune()
             frame:SetAllPoints(icon)
             frame.texture:SetTexture(ns.Media.TEXTURES .. "icon_cross")
             frame.texture:SetVertexColor(Style.Color(cfg.immuneColor))
+            frame.texture:SetShown(verdict == "immune")
+            Style.SetFont(frame.question, math.max(10, math.floor((icon:GetHeight() or 30) * 0.5 + 0.5)))
+            frame.question:SetTextColor(Style.Color(cfg.unknownColor or { 1, 0.82, 0.1, 1 }))
+            frame.question:SetShown(verdict ~= "immune")
         end
         frame:SetShown(icon ~= nil)
     end
 end
 Hints.UpdateImmune = UpdateImmune
+
+-- Is any of our bleed timers showing on the target? nil when it can't be told.
+local function BleedShowing()
+    local seen = false
+    for key in pairs(BLEEDS) do
+        for _, button in ipairs(debuffs[key].buttons or {}) do
+            local ok, shown = pcall(button.IsShown, button)
+            if not ok or ns.IsSecret(shown) then
+                return nil
+            end
+            if shown then
+                return true
+            end
+            seen = true
+        end
+    end
+    if seen then
+        return false
+    end
+    return nil
+end
+Hints.BleedShowing = BleedShowing
+
+-- A bleed cast on a target of a doubtful type: look once the debuff has had time to land.
+local function OnBleedCast(_, unit, _, spellID)
+    if unit ~= "player" or ns.IsSecret(spellID) or not BLEED_CASTS[spellID] then
+        return
+    end
+    if bleedTarget.verdict or not ns.db.hints.showImmune or not Hints.TargetTakesNoBleeds() then
+        return
+    end
+    bleedTarget.castAt = GetTime()
+    C_Timer.After(0.6, function()
+        if bleedTarget.verdict then
+            return
+        end
+        local showing = BleedShowing()
+        if showing then
+            SetVerdict("takes")
+        elseif showing == false then
+            bleedTarget.misses = bleedTarget.misses + 1
+            if bleedTarget.misses >= 2 then
+                SetVerdict("immune")
+            end
+        end
+    end)
+end
+
+-- The target's combat feedback (the text on its portrait): "IMMUNE" right after our bleed.
+local function OnUnitCombat(_, unit, event)
+    if unit ~= "target" or ns.IsSecret(event) or type(event) ~= "string" then
+        return
+    end
+    bleedTarget.lastCombat = event
+    if event == "IMMUNE" and bleedTarget.castAt and GetTime() - bleedTarget.castAt <= 1
+        and not bleedTarget.verdict and Hints.TargetTakesNoBleeds() then
+        SetVerdict("immune")
+    end
+end
 
 local function Attachments()
     local cfg = ns.db.hints
@@ -793,7 +925,10 @@ end
 function Hints:OnEnable()
     ns.OnUnit("UNIT_POWER_FREQUENT", OnPower)
     ns.OnUnit("UNIT_COMBO_POINTS", UpdatePoints)
+    ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", OnBleedCast)
+    ns.OnUnit("UNIT_COMBAT", OnUnitCombat, true)
     ns.On("PLAYER_TARGET_CHANGED", function()
+        ResetBleedTarget()
         for key in pairs(debuffs) do
             ApplyContainer(key)
         end

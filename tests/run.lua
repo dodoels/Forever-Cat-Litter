@@ -671,7 +671,7 @@ local function section_bear_moonkin()
     state.target = true
     state.creatureType = { "Elemental", 4 }
     Mock.Fire("PLAYER_TARGET_CHANGED")
-    check(hints.immune.rip:IsShown() and hints.immune.rake:IsShown(), "cat: elemental target: X on Rip and Rake")
+    check(hints.immune.rip:IsShown() and hints.immune.rake:IsShown() and hints.immune.rip.question:IsShown(), "cat: elemental target: a ? on Rip and Rake")
     state.creatureType = { "Elemental" } -- no type ID: compared by name
     Mock.Fire("PLAYER_TARGET_CHANGED")
     check(hints.immune.rip:IsShown(), "cat: elemental recognised by its name")
@@ -1294,6 +1294,108 @@ local function section_powershift()
     clean("powershift")
 end
 section_powershift()
+
+local function section_bleed_verdict()
+    -- Owner, 2026-11-20: a ? on doubtful types until our bleeds tell; X only once they don't land.
+    local hints = ns.modules.Hints
+    local RAKE = ns.GameData.ranks.Rake[1]
+    local rakeButton = hints.debuffs.rake.container and hints.debuffs.rake.container.__button
+    local ripButton = hints.debuffs.rip.container and hints.debuffs.rip.container.__button
+    check(rakeButton ~= nil and ripButton ~= nil, "bleed: Rip and Rake timers built")
+    rakeButton:Hide()
+    ripButton:Hide()
+    if hints.debuffs.lacerate.container then
+        hints.debuffs.lacerate.container.__button:Hide()
+    end
+    local function target(guid, creature)
+        state.target = true
+        state.targetGUID = guid
+        state.creatureType = creature
+        Mock.Fire("PLAYER_TARGET_CHANGED")
+        Mock.Advance(0.05)
+    end
+    local function castRake()
+        Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", RAKE)
+    end
+    setForm(1)
+    setCombat(true)
+
+    target("Creature-0-1-2-3-1001-0000000001", { "Undead", 6 })
+    local x = hints.immune.rake
+    check(x:IsShown() and x.question:IsShown() and not x.texture:IsShown(), "bleed: undead target starts with a ?, not an X")
+
+    -- The bleed lands: the ? goes, and this kind of enemy is remembered.
+    castRake()
+    rakeButton:Show()
+    Mock.Advance(0.7)
+    check(hints.bleedTarget.verdict == "takes" and not x:IsShown(), "bleed: our Rake showing on it clears the ?")
+    rakeButton:Hide()
+    target("Creature-0-1-2-3-1002-0000000002", { "Undead", 6 })
+    check(x:IsShown() and x.question:IsShown(), "bleed: another kind of undead starts with a ? again")
+    target("Creature-0-1-2-3-1001-0000000003", { "Undead", 6 })
+    check(not x:IsShown(), "bleed: the same kind of enemy is remembered (NPC ID)")
+
+    -- Two bleeds that never show: X. One alone (a parry) is not enough.
+    target("Creature-0-1-2-3-1003-0000000004", { "Elemental", 4 })
+    castRake()
+    Mock.Advance(0.7)
+    check(x:IsShown() and x.question:IsShown() and not x.texture:IsShown(), "bleed: one bleed that didn't land keeps the ?")
+    castRake()
+    Mock.Advance(0.7)
+    check(hints.bleedTarget.verdict == "immune" and x.texture:IsShown() and not x.question:IsShown(), "bleed: two that didn't land turn it into the X")
+
+    -- The portrait's combat text says IMMUNE right after our bleed: X at once.
+    target("Creature-0-1-2-3-1004-0000000005", { "Mechanical", 9 })
+    Mock.Fire("UNIT_COMBAT", "target", "IMMUNE", "", 0, 1)
+    check(not x.texture:IsShown(), "bleed: an IMMUNE without our bleed cast means nothing")
+    castRake()
+    Mock.Advance(0.1)
+    Mock.Fire("UNIT_COMBAT", "target", "IMMUNE", "", 0, 1)
+    check(hints.bleedTarget.verdict == "immune" and x.texture:IsShown(), "bleed: IMMUNE after our Rake: X at once")
+
+    -- No readable GUID: decided for this target only.
+    target(nil, { "Undead", 6 })
+    check(x.question:IsShown(), "bleed: unreadable GUID: a ? to begin with")
+    castRake()
+    ripButton:Show()
+    Mock.Advance(0.7)
+    check(not x:IsShown(), "bleed: any of our bleeds showing counts")
+    ripButton:Hide()
+    target(nil, { "Undead", 6 })
+    check(x.question:IsShown(), "bleed: unreadable GUID: not remembered past the target")
+
+    -- A beast never gets a mark.
+    target("Creature-0-1-2-3-1005-0000000006", { "Beast", 1 })
+    check(not x:IsShown(), "bleed: beast target: no mark")
+    setCombat(false)
+    state.creatureType = nil
+    state.targetGUID = nil
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    clean("bleed verdict")
+end
+section_bleed_verdict()
+
+local function section_mana_text()
+    -- Owner, 2026-11-20 (CurseForge report): mana text shows on the default 6-high row.
+    local bars = ns.modules.ResourceBars
+    ns.db.mana.text = "value"
+    ns.db.secondary.height = 6
+    ns.db.energy.showIn.caster = false
+    setForm(1)
+    ns.RefreshAll()
+    check(bars.mana.textMode == "value", "mana text: shown on a 6-high row")
+    local _, fontSize = bars.mana.text:GetFont()
+    check(fontSize and fontSize <= 9, "mana text: smaller font on a low row")
+    ns.db.secondary.height = 4
+    ns.RefreshAll()
+    check(bars.mana.textMode == "none", "mana text: dropped below a height of 5")
+    ns.db.secondary.height = 6
+    ns.db.mana.text = "none"
+    ns.db.energy.showIn.caster = true
+    ns.RefreshAll()
+    clean("mana text")
+end
+section_mana_text()
 
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then

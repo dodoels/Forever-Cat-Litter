@@ -218,9 +218,16 @@ No API tells it. What was checked:
 | `UnitCreatureType(unit)` -> name, id | what we use; **secret when unit identity is restricted** (then read as "takes bleeds", no X) | Blizzard generated docs (`SecretWhenUnitIdentityRestricted`) |
 | `UnitGUID(unit)` | also secret when unit identity is restricted; would allow a per-NPC list (NPC ID from the GUID) where readable | Blizzard generated docs |
 
-So the X stays a rule of thumb by creature type, with the warning text; a per-NPC override list
-(mark the current target as "takes bleeds" / "immune", keyed by NPC ID) is possible where the GUID
-is readable, if the owner wants it.
+Since 2026-11-20 (owner): a yellow ? on those creature types, decided by our own bleeds:
+
+| Signal | Use | Confidence |
+|---|---|---|
+| `UNIT_COMBAT` (target): `event` is a plain `cstring`, only `amount` is `SecretValue` | `"IMMUNE"` within 1 s of our bleed cast: X at once | source (Blizzard generated docs, `UnitDocumentation.lua`, wow-ui-source 2026-11-17); **whether a refused bleed reports IMMUNE there is not yet seen in game** |
+| Our bleed timer (AuraContainer button) `IsShown` / `OnShow` | showing: takes bleeds; two bleed casts whose timer never shows: X | **assumed** readable (a secret read keeps the ?) |
+| `UnitGUID("target")` NPC ID | remembers the verdict per kind of enemy until logout | source; secret when unit identity is restricted (then this target only) |
+
+`/miao status` prints the verdict, the misses, whether the timer reads, and the target's last
+combat text, to confirm these in game.
 
 ## Changing things for this character only
 

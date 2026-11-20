@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Bleed immunity: elementals, undead and mechanicals now get a yellow ? on Rip, Rake and Lacerate
+  instead of a red X, since some of them take bleeds. Your first bleeds decide: one that lands
+  clears the ?, and the red X shows only when they don't land. Remembered per kind of enemy until
+  you log out.
+- Mana text now shows on the default mana row (in a smaller font); before, it needed the row to
+  be at least 8 high.
+
 ## 1.6.2
 
 - Powershifting (for example `/cast !Dire Bear Form`) no longer leaves the HUD showing caster form.

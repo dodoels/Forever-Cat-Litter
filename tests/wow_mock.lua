@@ -276,7 +276,14 @@ SOUNDKIT = { MAP_PING = 3175 }
 function GetTime() return Mock.time end
 function GetLocale() return state.locale end
 function UnitClass() return "Druid", state.class end
-function UnitGUID() return "Player-1-00000001" end
+function strsplit(sep, text)
+    local out = {}
+    for piece in (text .. sep):gmatch("(.-)" .. sep:gsub("%p", "%%%0")) do
+        out[#out + 1] = piece
+    end
+    return unpack(out)
+end
+function UnitGUID(unit) if unit == "target" then return state.targetGUID end return "Player-1-00000001" end
 function UnitName() return "Tester" end
 function UnitExists(unit) return unit == "player" or (unit == "target" and state.target) end
 function UnitCanAttack() return state.target end

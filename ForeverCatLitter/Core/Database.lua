@@ -221,6 +221,7 @@ ns.DEFAULTS = {
         immuneUndead = true,
         immuneMechanical = true,
         immuneColor = { 1, 0.22, 0.18, 1 },
+        unknownColor = { 1, 0.82, 0.1, 1 }, -- the ? while our bleeds haven't told yet
         -- Bear Form, from the wowsims Forever bear rotation (docs/game-data.md).
         bear = {
             enabled = true,

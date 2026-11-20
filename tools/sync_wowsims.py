@@ -37,7 +37,7 @@ QUOTES = [  # files that quote the interface number, with the pattern around it
 SPELLS = [
     "Rip", "Rake", "FerociousBite", "Shred", "Lacerate", "FaerieFire", "DemoralizingRoar",
     "Maul", "PrimalBite", "Enrage", "Barkskin", "FrenziedRegeneration", "Moonfire",
-    "InsectSwarm", "Starfire", "Innervate", "EclipseTriggered",
+    "InsectSwarm", "Starfire", "Innervate", "EclipseTriggered", "Pounce", "PounceBleed",
 ]
 
 # Rotation numbers: (APL file, variable name in the APL) per addon setting. Seconds and percent

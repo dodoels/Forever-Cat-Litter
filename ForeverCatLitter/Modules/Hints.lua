@@ -242,6 +242,9 @@ local BLEEDS = {
     rip = { form = "cat", spells = RANKS.Rip },
     rake = { form = "cat", spells = RANKS.Rake },
     lacerate = { form = "bear", spells = RANKS.Lacerate },
+    -- Pounce's bleed is its own aura; the mark goes on the Pounce icon. Its IMMUNE doesn't decide:
+    -- it can be the stun's (owner, 2026-11-20: Pounce is a bleed too).
+    pounce = { form = "cat", spells = RANKS.Pounce, notDeciding = true },
 }
 local immune = {}
 for key in pairs(BLEEDS) do
@@ -261,8 +264,10 @@ Hints.immune = immune
 -- What our own bleeds said about the current target: nil (not known), "takes" or "immune".
 local BLEED_CASTS = {}
 for _, bleed in pairs(BLEEDS) do
-    for _, id in ipairs(bleed.spells) do
-        BLEED_CASTS[id] = true
+    if not bleed.notDeciding then
+        for _, id in ipairs(bleed.spells) do
+            BLEED_CASTS[id] = true
+        end
     end
 end
 local RIP_CASTS = {}
@@ -551,6 +556,10 @@ local debuffs = {
         on = function() return H().showRip end, window = function() return Numbers().ripWindow end },
     rake = { form = "cat", ranks = RANKS.Rake, icons = RANKS.Rake, filter = "HARMFUL|PLAYER",
         on = function() return H().showRake end, window = function() return H().rakeWindow end },
+    -- Pounce's bleed is another spell than Pounce, so the game's Cooldown Manager can't show its time
+    -- (owner, 2026-11-20); on the Pounce icon. It can't be refreshed: Rake's warning time.
+    pounce = { form = "cat", ranks = RANKS.PounceBleed, icons = RANKS.Pounce, filter = "HARMFUL|PLAYER",
+        on = function() return H().showPounce end, window = function() return H().rakeWindow end },
     lacerate = { form = "bear", ranks = RANKS.Lacerate, icons = RANKS.Lacerate, filter = "HARMFUL|PLAYER",
         on = function() return H().bear.lacerate end, window = function() return H().bear.lacerateWindow end },
     -- Anyone's Faerie Fire or Demoralizing Roar counts (the rotation skips it when it is covered).

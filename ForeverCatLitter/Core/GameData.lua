@@ -26,6 +26,8 @@ ns.GameData = {
         Starfire = { 2912, 8949, 8950, 8951, 9875, 9876, 25298 },
         Innervate = { 29166 },
         EclipseTriggered = { 408255 },
+        Pounce = { 9005, 9823, 9827 },
+        PounceBleed = { 9007, 9824, 9826 },
     },
     bear = {
         barkskinHealth = 60,

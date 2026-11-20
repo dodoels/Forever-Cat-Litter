@@ -195,6 +195,7 @@ ns.DEFAULTS = {
         preset = "auto", -- auto (from the cost of Shred) | shred | claw | custom (the numbers below)
         showRip = true,
         showRake = true,
+        showPounce = true, -- time left on Pounce's bleed
         -- Faerie Fire's time left on the target (anyone's), per form; Bear Form is bear.faerieFire.
         faerieFireIn = { cat = true, moonkin = true, caster = true, travel = true },
         showStacks = true, -- stack count on every aura timer that has stacks (Lacerate, ...)

@@ -1430,6 +1430,45 @@ local function section_hint_off_alpha()
 end
 section_hint_off_alpha()
 
+local function section_pounce()
+    -- Owner, 2026-11-20: Pounce is a bleed; its bleed is another spell, so the game's Cooldown
+    -- Manager can't show its time.
+    local hints = ns.modules.Hints
+    local cooldowns = ns.modules.Cooldowns
+    local POUNCE, BLEED = 9005, 9007
+    state.cdm.utility[#state.cdm.utility + 1] = POUNCE
+    state.known[POUNCE] = true
+    setForm(1)
+    setCombat(false)
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    ns.RefreshAll()
+    Mock.Advance(0.5)
+    local icon = cooldowns.FindIcon("Spell " .. POUNCE)
+    check(icon ~= nil and hints.debuffs.pounce.container ~= nil and hints.debuffs.pounce.anchoredTo == icon, "pounce: bleed timer built on the Pounce icon")
+    local wanted = hints.debuffs.pounce.ranks
+    check(wanted[1] == BLEED, "pounce: the timer follows the bleed's spell, not Pounce's")
+    state.target = true
+    state.targetGUID = "Creature-0-1-2-3-3001-0000000001"
+    state.creatureType = { "Undead", 6 }
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    Mock.Advance(0.05)
+    check(hints.immune.pounce:IsShown() and hints.immune.pounce.question:IsShown(), "pounce: a ? on Pounce too")
+    -- Its IMMUNE may be the stun's: no verdict from Pounce.
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", POUNCE)
+    Mock.Fire("UNIT_COMBAT", "target", "IMMUNE", "", 0, 1)
+    Mock.Advance(1.5)
+    check(hints.bleedTarget.verdict == nil, "pounce: an IMMUNE after Pounce decides nothing")
+    state.creatureType = nil
+    state.targetGUID = nil
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    table.remove(state.cdm.utility)
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    clean("pounce")
+end
+section_pounce()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

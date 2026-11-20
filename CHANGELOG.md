@@ -2,9 +2,11 @@
 
 ## Unreleased
 
+- Pounce: time left on its bleed, on the Pounce icon (the game's Cooldown Manager can't show it).
+  Pounce also gets the bleed immunity mark.
 - Bleed immunity: elementals, undead and mechanicals now get a yellow ? on Rip, Rake and Lacerate
-  instead of a red X, since some of them take bleeds. Your first bleeds decide: one that lands
-  clears the ?, and the red X shows only when they don't land. Remembered per kind of enemy until
+  instead of a red X, since some of them take bleeds. Your bleeds decide: the red X once the
+  target is immune to one, and a Rip that lands clears the ?. Remembered per kind of enemy until
   you log out.
 - Mana text now shows on the default mana row (in a smaller font); before, it needed the row to
   be at least 8 high.

@@ -329,6 +329,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
     page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
     page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
+    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Track Pounce in a cooldown row."])
     page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
@@ -362,7 +363,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
 
     page:Header(L["NO BLEEDS"])
     page:Note(L["On Forever some undead, mechanical and elemental enemies still take bleeds: judge case by case."])
-    page:Toggle(L["Bleed immunity mark on Rip, Rake, Lacerate"], "hints.showImmune", L["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed the target is immune to turns it into a red X; a Rip that lands clears it (Rake and Lacerate can't tell). Remembered per kind of enemy until you log out."])
+    page:Toggle(L["Bleed immunity mark on Rip, Rake, Pounce, Lacerate"], "hints.showImmune", L["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed the target is immune to turns it into a red X; a Rip that lands clears it (Rake and Lacerate can't tell). Remembered per kind of enemy until you log out."])
     page:Toggle(L["  counts: Elemental"], "hints.immuneElemental")
     page:Toggle(L["  counts: Undead"], "hints.immuneUndead")
     page:Toggle(L["  counts: Mechanical"], "hints.immuneMechanical")

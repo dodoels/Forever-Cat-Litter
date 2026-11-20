@@ -59,6 +59,7 @@ S.COOLDOWNS = {
     { id = 407995, row = "top", forms = "cat" }, -- Primal Bite
     { id = 1850, row = "bottom", forms = "cat" }, -- Dash
     { id = 5215, row = "bottom", forms = "cat" }, -- Prowl
+    { id = 9005, row = "bottom", forms = "cat" }, -- Pounce (its bleed timer sits on this icon)
     { id = 8998, row = "bottom", forms = "cat" }, -- Cower
     -- Bear
     { id = 5229, row = "top", forms = "bear" }, -- Enrage

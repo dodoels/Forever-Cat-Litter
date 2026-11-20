@@ -608,4 +608,7 @@ ns.RegisterLocale("zhCN", {
     ["misses:"] = "没挂上：",
     ["timer readable:"] = "计时可读：",
     ["last combat text:"] = "最近的战斗浮字：",
+    ["bleed casts:"] = "流血施放：",
+    ["timer buttons:"] = "计时按钮：",
+    ["IMMUNE after our bleed (s):"] = "流血后多久出现免疫（秒）：",
 })

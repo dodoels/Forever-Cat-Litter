@@ -149,7 +149,13 @@ function Frame:IsVisible()
     end
     return true
 end
-function Frame:SetAlpha(a) self.__alpha = a end
+function Frame:SetAlpha(a)
+    -- The client: "bad argument #1 to 'SetAlpha'" for anything but a number.
+    if type(a) ~= "number" and not issecretvalue(a) then
+        error("bad argument #1 to 'SetAlpha' (Usage: self:SetAlpha(alpha))")
+    end
+    self.__alpha = a
+end
 function Frame:GetAlpha() return self.__alpha end
 function Frame:SetPoint(...) self.__points[#self.__points + 1] = { ... } end
 function Frame:ClearAllPoints() self.__points = {} end

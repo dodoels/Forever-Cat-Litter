@@ -1397,6 +1397,32 @@ local function section_mana_text()
 end
 section_mana_text()
 
+local function section_hint_off_alpha()
+    -- Seen in game 2026-11-20: a hint turned off gave SetAlpha(false), the error stopped the target
+    -- change, and the ? on the bleeds never showed.
+    local hints = ns.modules.Hints
+    ns.db.hints.showPool = false
+    ns.db.hints.showBite = false
+    setForm(1)
+    setCombat(true)
+    ns.RefreshAll()
+    state.target = true
+    state.targetGUID = "Creature-0-1-2-3-2001-0000000001"
+    state.creatureType = { "Undead", 6 }
+    local ok, err = pcall(Mock.Fire, "PLAYER_TARGET_CHANGED")
+    check(ok, "hint off: target change runs without an error " .. tostring(err))
+    check(hints.immune.rake:IsShown() and hints.immune.rake.question:IsShown(), "hint off: the ? still shows")
+    ns.db.hints.showPool = true
+    ns.db.hints.showBite = true
+    setCombat(false)
+    state.creatureType = nil
+    state.targetGUID = nil
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    ns.RefreshAll()
+    clean("hint off alpha")
+end
+section_hint_off_alpha()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

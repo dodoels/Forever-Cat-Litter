@@ -290,6 +290,8 @@ local function ResetBleedTarget()
     bleedTarget.verdict = bleedTarget.npc and verdicts[bleedTarget.npc] or nil
     bleedTarget.misses = 0
     bleedTarget.castAt = nil
+    bleedTarget.immuneAfter = nil
+    bleedTarget.casts = 0
 end
 
 local function SetVerdict(verdict)
@@ -423,7 +425,12 @@ local function ManaAffordCurve(cost)
 end
 
 local function SetAlphaFromEnergy(frame, curve)
-    local value = curve and ns.EvalPowerCurve(ENERGY, curve)
+    -- `curve` is false when the hint is off: no value then (SetAlpha(false) is an error that stopped
+    -- the whole update, the ? on the bleeds included; seen in game 2026-11-20).
+    local value = nil
+    if curve then
+        value = ns.EvalPowerCurve(ENERGY, curve)
+    end
     if value ~= nil then
         frame:SetAlpha(value)
     else
@@ -473,7 +480,10 @@ local function UpdateMana()
         return
     end
     local curve = ManaAffordCurve(powerCost)
-    local value = curve and ns.EvalPowerCurve(MANA, curve)
+    local value = nil
+    if curve then
+        value = ns.EvalPowerCurve(MANA, curve)
+    end
     if value ~= nil then
         power.afford:SetAlpha(value)
     else
@@ -837,6 +847,19 @@ local function BleedShowing()
 end
 Hints.BleedShowing = BleedShowing
 
+-- For /miao status: how many bleed timer buttons exist and what IsShown gives on them.
+function Hints.BleedButtonsReport()
+    local count, reads = 0, {}
+    for key in pairs(BLEEDS) do
+        for _, button in ipairs(debuffs[key].buttons or {}) do
+            count = count + 1
+            local ok, shown = pcall(button.IsShown, button)
+            reads[#reads + 1] = key .. "=" .. (not ok and "error" or ns.IsSecret(shown) and "secret" or tostring(shown))
+        end
+    end
+    return count, table.concat(reads, " ")
+end
+
 -- A bleed cast on a target of a doubtful type: look once the debuff has had time to land.
 local function OnBleedCast(_, unit, _, spellID)
     if unit ~= "player" or ns.IsSecret(spellID) or not BLEED_CASTS[spellID] then
@@ -846,6 +869,7 @@ local function OnBleedCast(_, unit, _, spellID)
         return
     end
     bleedTarget.castAt = GetTime()
+    bleedTarget.casts = (bleedTarget.casts or 0) + 1
     C_Timer.After(0.6, function()
         if bleedTarget.verdict then
             return
@@ -868,6 +892,9 @@ local function OnUnitCombat(_, unit, event)
         return
     end
     bleedTarget.lastCombat = event
+    if event == "IMMUNE" then
+        bleedTarget.immuneAfter = bleedTarget.castAt and (GetTime() - bleedTarget.castAt) or -1
+    end
     if event == "IMMUNE" and bleedTarget.castAt and GetTime() - bleedTarget.castAt <= 1
         and not bleedTarget.verdict and Hints.TargetTakesNoBleeds() then
         SetVerdict("immune")
@@ -930,6 +957,7 @@ function Hints:OnEnable()
     ns.OnUnit("UNIT_COMBAT", OnUnitCombat, true)
     ns.On("PLAYER_TARGET_CHANGED", function()
         ResetBleedTarget()
+        UpdateImmune()
         for key in pairs(debuffs) do
             ApplyContainer(key)
         end

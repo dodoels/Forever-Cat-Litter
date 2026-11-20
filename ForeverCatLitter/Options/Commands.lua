@@ -39,6 +39,9 @@ local function Status()
     ns.Print(L["Bleeds on this target:"], tostring(bt.verdict or "?"), "·", L["misses:"], tostring(bt.misses),
         "·", "NPC", tostring(bt.npc), "·", L["timer readable:"], tostring(Hints.BleedShowing() ~= nil),
         "·", L["last combat text:"], tostring(bt.lastCombat))
+    local buttons, reads = Hints.BleedButtonsReport()
+    ns.Print("  ", L["bleed casts:"], tostring(bt.casts or 0), "·", L["timer buttons:"], tostring(buttons), reads,
+        "·", L["IMMUNE after our bleed (s):"], bt.immuneAfter and string.format("%.1f", bt.immuneAfter) or "-")
     for _, problem in ipairs(Hints.problems) do
         ns.Print("  ", problem)
     end

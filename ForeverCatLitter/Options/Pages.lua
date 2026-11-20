@@ -362,7 +362,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
 
     page:Header(L["NO BLEEDS"])
     page:Note(L["On Forever some undead, mechanical and elemental enemies still take bleeds: judge case by case."])
-    page:Toggle(L["Bleed immunity mark on Rip, Rake, Lacerate"], "hints.showImmune", L["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed that lands clears it; two in a row that don't land turn it into a red X. Remembered per kind of enemy until you log out."])
+    page:Toggle(L["Bleed immunity mark on Rip, Rake, Lacerate"], "hints.showImmune", L["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed the target is immune to turns it into a red X; a Rip that lands clears it (Rake and Lacerate can't tell). Remembered per kind of enemy until you log out."])
     page:Toggle(L["  counts: Elemental"], "hints.immuneElemental")
     page:Toggle(L["  counts: Undead"], "hints.immuneUndead")
     page:Toggle(L["  counts: Mechanical"], "hints.immuneMechanical")

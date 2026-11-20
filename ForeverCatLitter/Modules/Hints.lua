@@ -15,13 +15,13 @@
 --          you have that many points) and at Shifting Power's ceiling
 --   immune on an elemental, undead or mechanical target (some take bleeds on Forever, some
 --          don't): a yellow ? in the corner of the bleeds (Rip, Rake; Lacerate in Bear Form) until
---          our own bleeds tell. A bleed timer showing on the target clears it ("takes bleeds"); two
---          bleed casts in a row whose timer never shows turn it into a red X ("immune"; two, so a
---          parry or dodge alone doesn't). First, though: UNIT_COMBAT on the target reporting
---          "IMMUNE" within a second of our bleed cast turns it into the X at once (its `event` is
---          not a secret value in Blizzard's generated docs; whether a refused bleed reports it is
---          to be seen in game, hence the fallback). Remembered per NPC ID (from the GUID, when
---          readable) until logout, else until the target changes. Owner, 2026-11-20.
+--          our own bleeds tell, through the target's combat feedback (UNIT_COMBAT, whose `event`
+--          is plain): "IMMUNE" right after any of our bleeds turns it into a red X; a Rip with no
+--          IMMUNE and no miss / dodge / parry after it clears the ? ("takes bleeds"). Only Rip
+--          can clear it: Rake and Lacerate hit first, so the hit lands and the bleed is refused
+--          silently (seen in game). Our bleed timers can't tell: their buttons error on IsShown.
+--          Remembered per NPC ID (from the GUID, when readable) until logout, else until the
+--          target changes. Owner, 2026-11-20.
 --
 -- Aura timers (AuraContainer, one per aura, on its icon): Rip, Rake (cat); Lacerate, Demoralizing
 -- Roar (bear); Faerie Fire in every form (each form its own switch); Moonfire, Insect Swarm (moonkin): time left and a red border near the
@@ -265,8 +265,15 @@ for _, bleed in pairs(BLEEDS) do
         BLEED_CASTS[id] = true
     end
 end
+local RIP_CASTS = {}
+for _, id in ipairs(BLEEDS.rip.spells) do
+    RIP_CASTS[id] = true
+end
+-- Combat feedback that means our Rip didn't reach the target: no verdict from that Rip.
+local AVOIDED = { MISS = true, DODGE = true, PARRY = true, EVADE = true, RESIST = true, DEFLECT = true, REFLECT = true }
+local WINDOW = 1.2 -- seconds after our cast for its feedback (a little before counts too)
 local verdicts = {} -- [npcID] = "takes" | "immune", until logout
-local bleedTarget = { npc = nil, verdict = nil, misses = 0, castAt = nil, lastCombat = nil }
+local bleedTarget = { npc = nil, verdict = nil, castAt = nil, lastCombat = nil }
 Hints.bleedTarget = bleedTarget
 
 -- The NPC ID from the target's GUID ("Creature-0-x-x-x-<npcID>-<spawn>"); nil when unreadable.
@@ -288,8 +295,9 @@ end
 local function ResetBleedTarget()
     bleedTarget.npc = TargetNpc()
     bleedTarget.verdict = bleedTarget.npc and verdicts[bleedTarget.npc] or nil
-    bleedTarget.misses = 0
     bleedTarget.castAt = nil
+    bleedTarget.immuneAt = nil
+    bleedTarget.avoidAt = nil
     bleedTarget.immuneAfter = nil
     bleedTarget.casts = 0
 end
@@ -670,8 +678,6 @@ local function EnsureContainer(key, size)
     local color = debuff.present and ns.db.hints.glowColor or ns.db.hints.warnColor
     local path = RingPath()
     local stacks = ns.db.hints.showStacks and true or false
-    local bleed = BLEEDS[key] ~= nil
-    debuff.buttons = debuff.buttons or {}
     local ok, err = pcall(function()
         local container = CreateFrame("AuraContainer", nil, debuff.holder, "CustomAuraContainerTemplate")
         container:SetSize(size, size)
@@ -682,13 +688,6 @@ local function EnsureContainer(key, size)
                 local okInit, errInit = pcall(InitButton, button, key, size, window, color, path, debuff.present, stacks)
                 if not okInit then
                     Problem("hints:", key, "button setup failed:", tostring(errInit))
-                end
-                if bleed then
-                    -- One of our bleeds showing on the target: it takes bleeds.
-                    debuff.buttons[#debuff.buttons + 1] = button
-                    pcall(button.HookScript, button, "OnShow", function()
-                        SetVerdict("takes")
-                    end)
                 end
             end,
             sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
@@ -825,42 +824,11 @@ local function UpdateImmune()
 end
 Hints.UpdateImmune = UpdateImmune
 
--- Is any of our bleed timers showing on the target? nil when it can't be told.
-local function BleedShowing()
-    local seen = false
-    for key in pairs(BLEEDS) do
-        for _, button in ipairs(debuffs[key].buttons or {}) do
-            local ok, shown = pcall(button.IsShown, button)
-            if not ok or ns.IsSecret(shown) then
-                return nil
-            end
-            if shown then
-                return true
-            end
-            seen = true
-        end
-    end
-    if seen then
-        return false
-    end
-    return nil
-end
-Hints.BleedShowing = BleedShowing
-
--- For /miao status: how many bleed timer buttons exist and what IsShown gives on them.
-function Hints.BleedButtonsReport()
-    local count, reads = 0, {}
-    for key in pairs(BLEEDS) do
-        for _, button in ipairs(debuffs[key].buttons or {}) do
-            count = count + 1
-            local ok, shown = pcall(button.IsShown, button)
-            reads[#reads + 1] = key .. "=" .. (not ok and "error" or ns.IsSecret(shown) and "secret" or tostring(shown))
-        end
-    end
-    return count, table.concat(reads, " ")
+local function Recent(at, since)
+    return at ~= nil and since ~= nil and at >= since - 0.3
 end
 
--- A bleed cast on a target of a doubtful type: look once the debuff has had time to land.
+-- One of our bleeds cast on a target of a doubtful type: decide once its feedback had time to come.
 local function OnBleedCast(_, unit, _, spellID)
     if unit ~= "player" or ns.IsSecret(spellID) or not BLEED_CASTS[spellID] then
         return
@@ -868,36 +836,42 @@ local function OnBleedCast(_, unit, _, spellID)
     if bleedTarget.verdict or not ns.db.hints.showImmune or not Hints.TargetTakesNoBleeds() then
         return
     end
-    bleedTarget.castAt = GetTime()
+    local at = GetTime()
+    local rip = RIP_CASTS[spellID] and true or false
+    bleedTarget.castAt = at
     bleedTarget.casts = (bleedTarget.casts or 0) + 1
-    C_Timer.After(0.6, function()
-        if bleedTarget.verdict then
+    if Recent(bleedTarget.immuneAt, at) then
+        SetVerdict("immune")
+        return
+    end
+    C_Timer.After(WINDOW, function()
+        if bleedTarget.verdict or bleedTarget.castAt ~= at then
             return
         end
-        local showing = BleedShowing()
-        if showing then
+        if Recent(bleedTarget.immuneAt, at) then
+            SetVerdict("immune")
+        elseif rip and not Recent(bleedTarget.avoidAt, at) then
             SetVerdict("takes")
-        elseif showing == false then
-            bleedTarget.misses = bleedTarget.misses + 1
-            if bleedTarget.misses >= 2 then
-                SetVerdict("immune")
-            end
         end
     end)
 end
 
--- The target's combat feedback (the text on its portrait): "IMMUNE" right after our bleed.
+-- The target's combat feedback (the text on its portrait).
 local function OnUnitCombat(_, unit, event)
     if unit ~= "target" or ns.IsSecret(event) or type(event) ~= "string" then
         return
     end
     bleedTarget.lastCombat = event
-    if event == "IMMUNE" then
-        bleedTarget.immuneAfter = bleedTarget.castAt and (GetTime() - bleedTarget.castAt) or -1
-    end
-    if event == "IMMUNE" and bleedTarget.castAt and GetTime() - bleedTarget.castAt <= 1
-        and not bleedTarget.verdict and Hints.TargetTakesNoBleeds() then
-        SetVerdict("immune")
+    local now = GetTime()
+    if AVOIDED[event] then
+        bleedTarget.avoidAt = now
+    elseif event == "IMMUNE" then
+        bleedTarget.immuneAt = now
+        bleedTarget.immuneAfter = bleedTarget.castAt and (now - bleedTarget.castAt) or -1
+        if bleedTarget.castAt and now - bleedTarget.castAt <= WINDOW
+            and not bleedTarget.verdict and Hints.TargetTakesNoBleeds() then
+            SetVerdict("immune")
+        end
     end
 end
 

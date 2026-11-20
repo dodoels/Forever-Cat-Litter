@@ -1296,17 +1296,11 @@ end
 section_powershift()
 
 local function section_bleed_verdict()
-    -- Owner, 2026-11-20: a ? on doubtful types until our bleeds tell; X only once they don't land.
+    -- Owner, 2026-11-20: a ? on doubtful types until our bleeds tell. In game: a refused Rip reports
+    -- IMMUNE on the target's combat feedback, a refused Rake doesn't; our timer buttons can't be read.
     local hints = ns.modules.Hints
     local RAKE = ns.GameData.ranks.Rake[1]
-    local rakeButton = hints.debuffs.rake.container and hints.debuffs.rake.container.__button
-    local ripButton = hints.debuffs.rip.container and hints.debuffs.rip.container.__button
-    check(rakeButton ~= nil and ripButton ~= nil, "bleed: Rip and Rake timers built")
-    rakeButton:Hide()
-    ripButton:Hide()
-    if hints.debuffs.lacerate.container then
-        hints.debuffs.lacerate.container.__button:Hide()
-    end
+    local RIP = ns.GameData.ranks.Rip[1]
     local function target(guid, creature)
         state.target = true
         state.targetGUID = guid
@@ -1314,8 +1308,11 @@ local function section_bleed_verdict()
         Mock.Fire("PLAYER_TARGET_CHANGED")
         Mock.Advance(0.05)
     end
-    local function castRake()
-        Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", RAKE)
+    local function cast(id)
+        Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", id)
+    end
+    local function feedback(event)
+        Mock.Fire("UNIT_COMBAT", "target", event, "", 0, 1)
     end
     setForm(1)
     setCombat(true)
@@ -1324,48 +1321,58 @@ local function section_bleed_verdict()
     local x = hints.immune.rake
     check(x:IsShown() and x.question:IsShown() and not x.texture:IsShown(), "bleed: undead target starts with a ?, not an X")
 
-    -- The bleed lands: the ? goes, and this kind of enemy is remembered.
-    castRake()
-    rakeButton:Show()
-    Mock.Advance(0.7)
-    check(hints.bleedTarget.verdict == "takes" and not x:IsShown(), "bleed: our Rake showing on it clears the ?")
-    rakeButton:Hide()
+    -- Rake alone can't tell (its hit lands either way).
+    cast(RAKE)
+    feedback("WOUND")
+    Mock.Advance(1.5)
+    check(hints.bleedTarget.verdict == nil and x.question:IsShown(), "bleed: a Rake with no IMMUNE keeps the ?")
+
+    -- A Rip that lands: the ? goes, and this kind of enemy is remembered.
+    cast(RIP)
+    Mock.Advance(1.5)
+    check(hints.bleedTarget.verdict == "takes" and not x:IsShown(), "bleed: a Rip with no IMMUNE clears the ?")
     target("Creature-0-1-2-3-1002-0000000002", { "Undead", 6 })
     check(x:IsShown() and x.question:IsShown(), "bleed: another kind of undead starts with a ? again")
     target("Creature-0-1-2-3-1001-0000000003", { "Undead", 6 })
     check(not x:IsShown(), "bleed: the same kind of enemy is remembered (NPC ID)")
 
-    -- Two bleeds that never show: X. One alone (a parry) is not enough.
+    -- A dodged Rip says nothing.
     target("Creature-0-1-2-3-1003-0000000004", { "Elemental", 4 })
-    castRake()
-    Mock.Advance(0.7)
-    check(x:IsShown() and x.question:IsShown() and not x.texture:IsShown(), "bleed: one bleed that didn't land keeps the ?")
-    castRake()
-    Mock.Advance(0.7)
-    check(hints.bleedTarget.verdict == "immune" and x.texture:IsShown() and not x.question:IsShown(), "bleed: two that didn't land turn it into the X")
+    cast(RIP)
+    feedback("DODGE")
+    Mock.Advance(1.5)
+    check(hints.bleedTarget.verdict == nil and x.question:IsShown(), "bleed: a dodged Rip keeps the ?")
 
-    -- The portrait's combat text says IMMUNE right after our bleed: X at once.
-    target("Creature-0-1-2-3-1004-0000000005", { "Mechanical", 9 })
-    Mock.Fire("UNIT_COMBAT", "target", "IMMUNE", "", 0, 1)
-    check(not x.texture:IsShown(), "bleed: an IMMUNE without our bleed cast means nothing")
-    castRake()
+    -- IMMUNE right after our Rip: X at once, and remembered.
+    cast(RIP)
     Mock.Advance(0.1)
-    Mock.Fire("UNIT_COMBAT", "target", "IMMUNE", "", 0, 1)
-    check(hints.bleedTarget.verdict == "immune" and x.texture:IsShown(), "bleed: IMMUNE after our Rake: X at once")
+    feedback("IMMUNE")
+    check(hints.bleedTarget.verdict == "immune" and x.texture:IsShown() and not x.question:IsShown(), "bleed: IMMUNE after our Rip: X at once")
+    Mock.Advance(1.5)
+    check(hints.bleedTarget.verdict == "immune", "bleed: the Rip's timer doesn't undo the X")
+    target("Creature-0-1-2-3-1003-0000000005", { "Elemental", 4 })
+    check(x.texture:IsShown(), "bleed: the X is remembered for that kind of enemy")
+
+    -- IMMUNE arriving just before the cast event still counts; IMMUNE with no cast of ours doesn't.
+    target("Creature-0-1-2-3-1004-0000000006", { "Mechanical", 9 })
+    feedback("IMMUNE")
+    Mock.Advance(2)
+    check(not x.texture:IsShown(), "bleed: an IMMUNE without our bleed cast means nothing")
+    feedback("IMMUNE")
+    cast(RAKE)
+    check(hints.bleedTarget.verdict == "immune", "bleed: IMMUNE just before our cast event counts")
 
     -- No readable GUID: decided for this target only.
     target(nil, { "Undead", 6 })
     check(x.question:IsShown(), "bleed: unreadable GUID: a ? to begin with")
-    castRake()
-    ripButton:Show()
-    Mock.Advance(0.7)
-    check(not x:IsShown(), "bleed: any of our bleeds showing counts")
-    ripButton:Hide()
+    cast(RIP)
+    Mock.Advance(1.5)
+    check(not x:IsShown(), "bleed: unreadable GUID: a Rip that lands clears it")
     target(nil, { "Undead", 6 })
     check(x.question:IsShown(), "bleed: unreadable GUID: not remembered past the target")
 
     -- A beast never gets a mark.
-    target("Creature-0-1-2-3-1005-0000000006", { "Beast", 1 })
+    target("Creature-0-1-2-3-1005-0000000007", { "Beast", 1 })
     check(not x:IsShown(), "bleed: beast target: no mark")
     setCombat(false)
     state.creatureType = nil

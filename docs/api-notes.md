@@ -222,12 +222,13 @@ Since 2026-11-20 (owner): a yellow ? on those creature types, decided by our own
 
 | Signal | Use | Confidence |
 |---|---|---|
-| `UNIT_COMBAT` (target): `event` is a plain `cstring`, only `amount` is `SecretValue` | `"IMMUNE"` within 1 s of our bleed cast: X at once | source (Blizzard generated docs, `UnitDocumentation.lua`, wow-ui-source 2026-11-17); **whether a refused bleed reports IMMUNE there is not yet seen in game** |
-| Our bleed timer (AuraContainer button) `IsShown` / `OnShow` | showing: takes bleeds; two bleed casts whose timer never shows: X | **assumed** readable (a secret read keeps the ?) |
+| `UNIT_COMBAT` (target): `event` is a plain `cstring`, only `amount` is `SecretValue` | `"IMMUNE"` within 1.2 s of our bleed cast: X at once | source (Blizzard generated docs, `UnitDocumentation.lua`); **seen in game 2026-11-20: a refused Rip reports IMMUNE; a Rake on the same target does not** (its hit lands, the bleed is refused silently) |
+| A Rip with no IMMUNE and no MISS / DODGE / PARRY / EVADE / RESIST / DEFLECT / REFLECT within 1.2 s | takes bleeds: the ? goes | follows from the row above; Rake and Lacerate can't clear it |
+| Our bleed timer (AuraContainer button) `IsShown` | not used: **errors in game** on every button (20 buttons, 2026-11-20) | seen in game |
 | `UnitGUID("target")` NPC ID | remembers the verdict per kind of enemy until logout | source; secret when unit identity is restricted (then this target only) |
 
-`/miao status` prints the verdict, the misses, whether the timer reads, and the target's last
-combat text, to confirm these in game.
+`/miao status` prints the verdict, our bleed casts, how long after our bleed an IMMUNE came, and
+the target's last combat text.
 
 ## Changing things for this character only
 

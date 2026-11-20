@@ -252,7 +252,7 @@ for key in pairs(BLEEDS) do
     -- "Not known yet": a small ? in the top right corner.
     frame.question = frame:CreateFontString(nil, "OVERLAY")
     frame.question:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 1, 1)
-    frame.question:SetText("?")
+    -- Its text is set in UpdateImmune, after its font (text before a font is an error).
     frame:Hide()
     immune[key] = frame
 end
@@ -275,7 +275,7 @@ local function TargetNpc()
         return nil
     end
     local ok, guid = pcall(UnitGUID, "target")
-    if not ok or guid == nil or ns.IsSecret(guid) or type(guid) ~= "string" then
+    if not ok or ns.IsSecret(guid) or type(guid) ~= "string" then
         return nil
     end
     local kind, _, _, _, _, npc = strsplit("-", guid)
@@ -806,6 +806,7 @@ local function UpdateImmune()
             frame.texture:SetVertexColor(Style.Color(cfg.immuneColor))
             frame.texture:SetShown(verdict == "immune")
             Style.SetFont(frame.question, math.max(10, math.floor((icon:GetHeight() or 30) * 0.5 + 0.5)))
+            frame.question:SetText("?")
             frame.question:SetTextColor(Style.Color(cfg.unknownColor or { 1, 0.82, 0.1, 1 }))
             frame.question:SetShown(verdict ~= "immune")
         end

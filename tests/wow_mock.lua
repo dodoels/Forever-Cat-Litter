@@ -184,10 +184,16 @@ function Frame:CreateTexture() local t = NewObject("Texture", self); self.__regi
 function Frame:CreateMaskTexture() local t = NewObject("MaskTexture", self); self.__regions[#self.__regions + 1] = t; return t end
 function Frame:AddMaskTexture(mask) self.__masks = self.__masks or {}; self.__masks[mask] = true end
 function Frame:RemoveMaskTexture(mask) if self.__masks then self.__masks[mask] = nil end end
-function Frame:CreateFontString() local t = NewObject("FontString", self); self.__regions[#self.__regions + 1] = t; return t end
+function Frame:CreateFontString(name, layer, template) local t = NewObject("FontString", self); t.__template = template; self.__regions[#self.__regions + 1] = t; return t end
 function Frame:GetRegions() return unpack(self.__regions) end
 function Frame:GetChildren() return unpack(self.__children) end
-function Frame:SetText(text) self.__text = text end
+-- As in the client: a FontString with no font (none set, no font template) refuses text.
+function Frame:SetText(text)
+    if self.__kind == "FontString" and not self.__font and not self.__template then
+        error("FontString:SetText(): Font not set", 2)
+    end
+    self.__text = text
+end
 function Frame:GetText() return self.__text or "" end
 function Frame:SetFont(path, size, flags) self.__font = { path, size, flags } end
 function Frame:GetFont() if self.__font then return unpack(self.__font) end end

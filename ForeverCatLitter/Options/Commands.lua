@@ -37,7 +37,7 @@ local function Status()
     ns.Print(L["Aura timers (B built, I on an icon, V visible):"], table.concat(parts, ", "))
     local bt = Hints.bleedTarget
     ns.Print(L["Bleeds on this target:"], tostring(bt.verdict or "?"), "·", "NPC", tostring(bt.npc),
-        "·", L["bleed casts:"], tostring(bt.casts or 0),
+        "·", L["bleed casts:"], tostring(bt.casts or 0), "·", L["last Rip:"], tostring(bt.lastRip or "-"),
         "·", L["IMMUNE after our bleed (s):"], bt.immuneAfter and string.format("%.1f", bt.immuneAfter) or "-",
         "·", L["last combat text:"], tostring(bt.lastCombat))
     for _, problem in ipairs(Hints.problems) do

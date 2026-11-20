@@ -276,7 +276,11 @@ for _, id in ipairs(BLEEDS.rip.spells) do
 end
 -- Combat feedback that means our Rip didn't reach the target: no verdict from that Rip.
 local AVOIDED = { MISS = true, DODGE = true, PARRY = true, EVADE = true, RESIST = true, DEFLECT = true, REFLECT = true }
-local WINDOW = 1.2 -- seconds after our cast for its feedback (a little before counts too)
+local WINDOW = 1.2 -- seconds after our cast for an IMMUNE (a little before counts too)
+-- A miss / dodge / parry of the Rip itself comes with it; later ones are our white hits, which
+-- the target's feedback can't tell apart (seen in game 2026-11-20: a Rip that landed never
+-- cleared the ?).
+local AVOID_WINDOW = 0.4
 local verdicts = {} -- [npcID] = "takes" | "immune", until logout
 local bleedTarget = { npc = nil, verdict = nil, castAt = nil, lastCombat = nil }
 Hints.bleedTarget = bleedTarget
@@ -303,6 +307,7 @@ local function ResetBleedTarget()
     bleedTarget.castAt = nil
     bleedTarget.immuneAt = nil
     bleedTarget.avoidAt = nil
+    bleedTarget.lastRip = nil
     bleedTarget.immuneAfter = nil
     bleedTarget.casts = 0
 end
@@ -833,8 +838,8 @@ local function UpdateImmune()
 end
 Hints.UpdateImmune = UpdateImmune
 
-local function Recent(at, since)
-    return at ~= nil and since ~= nil and at >= since - 0.3
+local function Recent(at, since, window)
+    return at ~= nil and since ~= nil and at >= since - 0.3 and at <= since + (window or WINDOW)
 end
 
 -- One of our bleeds cast on a target of a doubtful type: decide once its feedback had time to come.
@@ -853,14 +858,21 @@ local function OnBleedCast(_, unit, _, spellID)
         SetVerdict("immune")
         return
     end
+    -- Each cast decides on its own: a Rake right after the Rip mustn't cancel the Rip's verdict.
+    local npc = bleedTarget.npc
     C_Timer.After(WINDOW, function()
-        if bleedTarget.verdict or bleedTarget.castAt ~= at then
+        if bleedTarget.verdict or bleedTarget.npc ~= npc then
             return
         end
         if Recent(bleedTarget.immuneAt, at) then
             SetVerdict("immune")
-        elseif rip and not Recent(bleedTarget.avoidAt, at) then
-            SetVerdict("takes")
+        elseif rip then
+            if Recent(bleedTarget.avoidAt, at, AVOID_WINDOW) then
+                bleedTarget.lastRip = "avoided"
+            else
+                bleedTarget.lastRip = "landed"
+                SetVerdict("takes")
+            end
         end
     end)
 end

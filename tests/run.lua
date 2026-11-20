@@ -1336,6 +1336,17 @@ local function section_bleed_verdict()
     target("Creature-0-1-2-3-1001-0000000003", { "Undead", 6 })
     check(not x:IsShown(), "bleed: the same kind of enemy is remembered (NPC ID)")
 
+    -- Seen in game: a Rip that landed, then Rake within the second, then our white hits dodged.
+    target("Creature-0-1-2-3-1006-0000000008", { "Undead", 6 })
+    cast(RIP)
+    Mock.Advance(0.5)
+    cast(RAKE)
+    feedback("WOUND")
+    Mock.Advance(0.3)
+    feedback("DODGE")
+    Mock.Advance(1)
+    check(hints.bleedTarget.verdict == "takes" and not x:IsShown(), "bleed: Rake and a white dodge after a landed Rip don't hold it back")
+
     -- A dodged Rip says nothing.
     target("Creature-0-1-2-3-1003-0000000004", { "Elemental", 4 })
     cast(RIP)

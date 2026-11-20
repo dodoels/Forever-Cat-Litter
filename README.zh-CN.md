@@ -164,7 +164,7 @@ python tools/mockup.py          # 重画主题示意图
 - 🐾 [miao.tips](https://miao.tips) —— 野德一站式攻略站
 - 🧮 [wowsimscn.com](https://wowsimscn.com) —— 全职业战斗模拟器
 - 📺 [Bilibili](https://space.bilibili.com/919498) —— 我的个人主页
-- 💬 [Druid Discord](https://discord.com/invite/kMJHVp2YyG) —— 德鲁伊社区
+- 💬 [Druid Discord](https://discord.com/invite/classicdruid) —— 德鲁伊社区
 
 本插件为作者个人游戏使用。有任何反馈可以联系，但不保证实现。
 

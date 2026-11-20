@@ -21,7 +21,7 @@ function ns.Links()
         { name = Chinese() and "wowsimscn" or "wowsims", note = L["Combat simulator for every class"],
             url = Chinese() and "https://wowsimscn.com" or "https://wowsims.com/forever" },
         { name = "Bilibili", note = L["The author's page"], url = "https://space.bilibili.com/919498" },
-        { name = "Druid Discord", note = L["The druid community"], url = "https://discord.com/invite/kMJHVp2YyG" },
+        { name = "Druid Discord", note = L["The druid community"], url = "https://discord.com/invite/classicdruid" },
     }
 end
 

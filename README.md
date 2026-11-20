@@ -185,7 +185,7 @@ Made by **@Elspeth** (**@SOSO财高八抖**).
 - 🧮 [wowsims.com/forever](https://wowsims.com/forever) — combat simulator for every class
   (Chinese edition: [wowsimscn.com](https://wowsimscn.com))
 - 📺 [Bilibili](https://space.bilibili.com/919498) — the author's page
-- 💬 [Druid Discord](https://discord.com/invite/kMJHVp2YyG) — the druid community
+- 💬 [Druid Discord](https://discord.com/invite/classicdruid) — the druid community
 
 This addon is made for the author's own play. Feedback is welcome, but nothing is promised.
 

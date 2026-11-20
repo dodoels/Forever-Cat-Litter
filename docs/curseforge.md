@@ -85,7 +85,7 @@ Type **/miao** to open the settings.
 * 🐾 [miao.tips](https://miao.tips) – one-stop feral druid guide
 * 🧮 [wowsims.com/forever](https://wowsims.com/forever) – combat simulator for every class
 * 📺 [Bilibili](https://space.bilibili.com/919498) – the author's page
-* 💬 [Druid Discord](https://discord.com/invite/kMJHVp2YyG) – the druid community
+* 💬 [Druid Discord](https://discord.com/invite/classicdruid) – the druid community
 
 The cat in the icon is for **Kuron**, a contributor to the Druid Discord community who passed away a year ago.
 
@@ -123,7 +123,7 @@ Licensed under the GNU GPL version 2.
 * 🐾 [miao.tips](https://miao.tips) —— 野德一站式攻略站
 * 🧮 [wowsimscn.com](https://wowsimscn.com) —— 全职业战斗模拟器
 * 📺 [Bilibili](https://space.bilibili.com/919498) —— 我的个人主页
-* 💬 [Druid Discord](https://discord.com/invite/kMJHVp2YyG) —— 德鲁伊社区
+* 💬 [Druid Discord](https://discord.com/invite/classicdruid) —— 德鲁伊社区
 
 图标里的猫是献给 **Kuron** 的。他是德鲁伊 Discord 社区的贡献者，一年前离开了我们。
 

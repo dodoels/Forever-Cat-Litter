@@ -1278,6 +1278,23 @@ local function section_caster_clearcasting()
 end
 section_caster_clearcasting()
 
+local function section_powershift()
+    -- A powershift can read form ID nil while the new form is up (CurseForge, 2026-11-20).
+    local realID = GetShapeshiftFormID
+    setForm(nil)
+    check(ns.Forms.kind == "caster", "powershift: caster to begin with")
+    state.formID = 8 -- Dire Bear up, rage power
+    GetShapeshiftFormID = function() return nil end
+    Mock.Fire("UPDATE_SHAPESHIFT_FORM")
+    Mock.Advance(0.05)
+    check(ns.Forms.kind == "bear", "powershift: form ID nil but rage power means Bear, not caster")
+    GetShapeshiftFormID = realID
+    setForm(nil)
+    check(ns.Forms.kind == "caster", "powershift: a real caster form still reads caster")
+    clean("powershift")
+end
+section_powershift()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

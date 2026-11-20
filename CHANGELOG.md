@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Powershifting (for example `/cast !Dire Bear Form`) no longer leaves the HUD showing caster form.
+
 ## 1.6.1
 
 - The Clearcasting alert shows in caster form again: out of combat it now goes by the buff itself,

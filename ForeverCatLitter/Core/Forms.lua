@@ -28,13 +28,12 @@ for _, form in ipairs(ns.Spells.FORMS) do
 end
 
 local function Detect()
-    -- 1. The form ID: plain and exact.
+    -- 1. The form ID: plain and exact. nil (no form) is not taken at its word: during a powershift
+    -- (`/cast !Dire Bear Form`) it can read nil while the new form is already up, so the stance
+    -- bar and the power type below decide (CurseForge comment by Wrekh, 2026-11-20).
     if GetShapeshiftFormID then
         local ok, id = pcall(GetShapeshiftFormID)
-        if ok and not ns.IsSecret(id) then
-            if id == nil then
-                return "caster", nil
-            end
+        if ok and not ns.IsSecret(id) and id ~= nil then
             local kind = FORM_ID_KIND[id]
             if kind then
                 return kind, FORM_ID_SPELL[id]
@@ -104,7 +103,21 @@ function Forms.PrimaryPower(kind)
     return Enum.PowerType.Mana, "mana"
 end
 
-for _, event in ipairs({ "UPDATE_SHAPESHIFT_FORM", "UPDATE_SHAPESHIFT_FORMS", "PLAYER_ENTERING_WORLD" }) do
-    ns.On(event, Update)
+-- Look once more shortly after a change: a powershift can leave the last event reading the
+-- in-between state.
+local again = false
+local function UpdateAndAgain()
+    Update()
+    if not again and C_Timer and C_Timer.After then
+        again = true
+        C_Timer.After(0.2, function()
+            again = false
+            Update()
+        end)
+    end
 end
-ns.OnUnit("UNIT_DISPLAYPOWER", Update)
+
+for _, event in ipairs({ "UPDATE_SHAPESHIFT_FORM", "UPDATE_SHAPESHIFT_FORMS", "PLAYER_ENTERING_WORLD" }) do
+    ns.On(event, UpdateAndAgain)
+end
+ns.OnUnit("UNIT_DISPLAYPOWER", UpdateAndAgain)

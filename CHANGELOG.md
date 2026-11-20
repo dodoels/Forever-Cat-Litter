@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0
 
 - Pounce: time left on its bleed, on the Pounce icon (the game's Cooldown Manager can't show it).
   Pounce also gets the bleed immunity mark.

@@ -8,8 +8,6 @@
   Had the hints off? The timers show again; turn off the ones you don't want.
 - `/miao status` tells why a timer isn't on its icon.
 - Barkskin no longer fades or hides outside caster form: it can be cast in every form.
-- In dungeons and raids, where the game hides the enemy's type from addons, a Rip the target is
-  immune to now shows the red X on that target. There is no ? there, since the type can't be read.
 
 ## 1.7.3
 

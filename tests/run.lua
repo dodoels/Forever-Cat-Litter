@@ -1418,21 +1418,15 @@ local function section_bleed_verdict()
     target(nil, { "Undead", 6 })
     check(x.question:IsShown(), "bleed: unreadable GUID: not remembered past the target")
 
-    -- Dungeons: the creature type is secret (restricted map). No ?, but IMMUNE after our Rip gives
-    -- the X for this target (owner, 2026-11-21: no mark at all on elementals in a dungeon).
+    -- Dungeons: the creature type is secret (restricted map). No mark at all: the IMMUNE on the
+    -- target can be a group member's (owner, 2026-11-21: an X on a target our Rake was bleeding).
     target(nil, { Mock.secret("Elemental"), (Mock.secret(4)) })
-    check(hints.TargetTypeSecret() and not x:IsShown(), "bleed: hidden creature type: no ? to begin with")
-    cast(RIP)
-    Mock.Advance(1.5)
-    check(not x:IsShown(), "bleed: hidden creature type: a Rip that lands shows nothing")
-    target(nil, { Mock.secret("Elemental"), (Mock.secret(4)) })
+    check(hints.TargetTypeSecret() and not x:IsShown(), "bleed: hidden creature type: no ?")
     cast(RIP)
     Mock.Advance(0.1)
     feedback("IMMUNE")
-    check(hints.bleedTarget.verdict == "immune" and x:IsShown() and x.texture:IsShown() and not x.question:IsShown(),
-        "bleed: hidden creature type: IMMUNE after our Rip: X")
-    target(nil, { Mock.secret("Beast"), (Mock.secret(1)) })
-    check(not x:IsShown(), "bleed: hidden creature type: the X stays with that target")
+    Mock.Advance(1.5)
+    check(hints.bleedTarget.verdict == nil and not x:IsShown(), "bleed: hidden creature type: an IMMUNE after our Rip gives no X")
 
     -- A beast never gets a mark.
     target("Creature-0-1-2-3-1005-0000000007", { "Beast", 1 })

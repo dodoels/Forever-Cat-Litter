@@ -242,7 +242,9 @@ end
 
 -- Is the target's creature type hidden from addons? Off player-controlled units on restricted
 -- maps (dungeons, raids) UnitCreatureType is secret (Blizzard generated docs:
--- SecretWhenUnitIdentityRestricted). Then no ?, but an IMMUNE after our bleed still gives the X.
+-- SecretWhenUnitIdentityRestricted). Then no mark at all: the target's IMMUNE feedback can be
+-- anyone's (owner, 2026-11-21: in a dungeon a group member's IMMUNE put the X on a target our Rake
+-- was bleeding), so it only decides on a type we know is doubtful. Shown by /miao status.
 function Hints.TargetTypeSecret()
     if not (UnitExists and UnitExists("target")) or not UnitCreatureType then
         return false
@@ -251,9 +253,9 @@ function Hints.TargetTypeSecret()
     return ok and (ns.IsSecret(name) or ns.IsSecret(typeID)) and true or false
 end
 
--- Should our bleeds be watched on this target: a doubtful type, or a type we can't read.
+-- Should our bleeds be watched on this target: only a type we know is doubtful.
 local function WatchBleeds()
-    return Hints.TargetTakesNoBleeds() or Hints.TargetTypeSecret()
+    return Hints.TargetTakesNoBleeds()
 end
 
 -- The X over the bleeds (Rip and Rake as a cat, Lacerate as a bear): covers the icon, no margin.
@@ -907,9 +909,7 @@ local function UpdateImmune()
     local cfg = ns.db.hints
     local kind = ns.Forms.kind
     local verdict = bleedTarget.verdict
-    -- A type we can't read shows only the X, once our bleed was refused.
-    local on = cfg.showImmune and verdict ~= "takes"
-        and (Hints.TargetTakesNoBleeds() or (verdict == "immune" and Hints.TargetTypeSecret()))
+    local on = cfg.showImmune and verdict ~= "takes" and Hints.TargetTakesNoBleeds()
     for key, frame in pairs(immune) do
         local bleed = BLEEDS[key]
         local icon = on and bleed.form == kind and FindIcon(bleed.spells) or nil

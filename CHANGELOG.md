@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.2
 
 - Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target
   is someone else's (the time left already counts anyone's).

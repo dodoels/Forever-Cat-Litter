@@ -43,7 +43,7 @@ local function Status()
         names[#names + 1] = entry.kind == "spell" and (tostring(entry.id) .. " " .. tostring(ns.Spells.Name(entry.id))) or tostring(entry.kind)
     end
     ns.Print("hints:", tostring(h.enabled), "· rip:", tostring(h.showRip), "· rake:", tostring(h.showRake),
-        "· shown form:", tostring(ns.Forms.kind), "· rip icon:", tostring(Hints.FindIcon(Hints.debuffs.rip.icons) ~= nil),
+        "· creature type hidden:", tostring(Hints.TargetTypeSecret()), "· shown form:", tostring(ns.Forms.kind), "· rip icon:", tostring(Hints.FindIcon(Hints.debuffs.rip.icons) ~= nil),
         "· rake icon:", tostring(Hints.FindIcon(Hints.debuffs.rake.icons) ~= nil),
         "· top row:", table.concat(names, ", "))
     local bt = Hints.bleedTarget

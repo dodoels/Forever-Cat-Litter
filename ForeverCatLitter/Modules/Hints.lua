@@ -240,6 +240,22 @@ function Hints.TargetTakesNoBleeds()
     return key and ns.db.hints[key] and true or false
 end
 
+-- Is the target's creature type hidden from addons? Off player-controlled units on restricted
+-- maps (dungeons, raids) UnitCreatureType is secret (Blizzard generated docs:
+-- SecretWhenUnitIdentityRestricted). Then no ?, but an IMMUNE after our bleed still gives the X.
+function Hints.TargetTypeSecret()
+    if not (UnitExists and UnitExists("target")) or not UnitCreatureType then
+        return false
+    end
+    local ok, name, typeID = pcall(UnitCreatureType, "target")
+    return ok and (ns.IsSecret(name) or ns.IsSecret(typeID)) and true or false
+end
+
+-- Should our bleeds be watched on this target: a doubtful type, or a type we can't read.
+local function WatchBleeds()
+    return Hints.TargetTakesNoBleeds() or Hints.TargetTypeSecret()
+end
+
 -- The X over the bleeds (Rip and Rake as a cat, Lacerate as a bear): covers the icon, no margin.
 local BLEEDS = {
     rip = { form = "cat", spells = RANKS.Rip },
@@ -891,7 +907,9 @@ local function UpdateImmune()
     local cfg = ns.db.hints
     local kind = ns.Forms.kind
     local verdict = bleedTarget.verdict
-    local on = cfg.showImmune and verdict ~= "takes" and Hints.TargetTakesNoBleeds()
+    -- A type we can't read shows only the X, once our bleed was refused.
+    local on = cfg.showImmune and verdict ~= "takes"
+        and (Hints.TargetTakesNoBleeds() or (verdict == "immune" and Hints.TargetTypeSecret()))
     for key, frame in pairs(immune) do
         local bleed = BLEEDS[key]
         local icon = on and bleed.form == kind and FindIcon(bleed.spells) or nil
@@ -920,7 +938,7 @@ local function OnBleedCast(_, unit, _, spellID)
     if unit ~= "player" or ns.IsSecret(spellID) or not BLEED_CASTS[spellID] then
         return
     end
-    if bleedTarget.verdict or not ns.db.hints.showImmune or not Hints.TargetTakesNoBleeds() then
+    if bleedTarget.verdict or not ns.db.hints.showImmune or not WatchBleeds() then
         return
     end
     local at = GetTime()
@@ -963,7 +981,7 @@ local function OnUnitCombat(_, unit, event)
         bleedTarget.immuneAt = now
         bleedTarget.immuneAfter = bleedTarget.castAt and (now - bleedTarget.castAt) or -1
         if bleedTarget.castAt and now - bleedTarget.castAt <= WINDOW
-            and not bleedTarget.verdict and Hints.TargetTakesNoBleeds() then
+            and not bleedTarget.verdict and WatchBleeds() then
             SetVerdict("immune")
         end
     end

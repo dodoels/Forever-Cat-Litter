@@ -213,11 +213,11 @@ local function section_4()
         end
         return table.concat(list, ",")
     end
-    check(ids(top) == "1322605,1079,1822,22568", "cooldowns: cat shows only what a cat can cast, no Prowl or Pounce by default (" .. ids(top) .. ")")
+    check(ids(top) == "1322605,1079,1822,22568,22812", "cooldowns: cat shows what a cat can cast (Barkskin too), no Prowl or Pounce by default (" .. ids(top) .. ")")
     check(top.lines == 1, "cooldowns: top row is one line")
     catGeometry = geometry()
     setForm(8)
-    check(ids(top) == "407995", "cooldowns: bear shows Primal Bite only (" .. ids(top) .. ")")
+    check(ids(top) == "407995,22812", "cooldowns: bear shows Primal Bite and Barkskin (" .. ids(top) .. ")")
     check(geometry() == catGeometry, "layout: bars stay put when the top row changes content")
     setForm(nil)
     check(ids(top) == "2912,22812", "cooldowns: caster shows Starfire and Barkskin (" .. ids(top) .. ")")
@@ -228,7 +228,7 @@ local function section_4()
     ns.db.cdTop.offForm, ns.db.cdTop.extra = "hide", {}
     ns.db.cdTop.hidden["1079"] = true
     setForm(1)
-    check(ids(top) == "1322605,1822,22568", "cooldowns: hidden entry left out")
+    check(ids(top) == "1322605,1822,22568,22812", "cooldowns: hidden entry left out")
     ns.db.cdTop.hidden = {}
     ns.RefreshAll()
     check(#cooldowns.rows.cdBottom.entries == 3, "cooldowns: bottom row keeps other forms' abilities (dimmed)")
@@ -1418,6 +1418,22 @@ local function section_bleed_verdict()
     target(nil, { "Undead", 6 })
     check(x.question:IsShown(), "bleed: unreadable GUID: not remembered past the target")
 
+    -- Dungeons: the creature type is secret (restricted map). No ?, but IMMUNE after our Rip gives
+    -- the X for this target (owner, 2026-11-21: no mark at all on elementals in a dungeon).
+    target(nil, { Mock.secret("Elemental"), (Mock.secret(4)) })
+    check(hints.TargetTypeSecret() and not x:IsShown(), "bleed: hidden creature type: no ? to begin with")
+    cast(RIP)
+    Mock.Advance(1.5)
+    check(not x:IsShown(), "bleed: hidden creature type: a Rip that lands shows nothing")
+    target(nil, { Mock.secret("Elemental"), (Mock.secret(4)) })
+    cast(RIP)
+    Mock.Advance(0.1)
+    feedback("IMMUNE")
+    check(hints.bleedTarget.verdict == "immune" and x:IsShown() and x.texture:IsShown() and not x.question:IsShown(),
+        "bleed: hidden creature type: IMMUNE after our Rip: X")
+    target(nil, { Mock.secret("Beast"), (Mock.secret(1)) })
+    check(not x:IsShown(), "bleed: hidden creature type: the X stays with that target")
+
     -- A beast never gets a mark.
     target("Creature-0-1-2-3-1005-0000000007", { "Beast", 1 })
     check(not x:IsShown(), "bleed: beast target: no mark")
@@ -1428,6 +1444,15 @@ local function section_bleed_verdict()
     clean("bleed verdict")
 end
 section_bleed_verdict()
+
+local function section_barkskin_forms()
+    -- Player report, 2026-11-21: Barkskin faded in Cat and Bear Form; on Forever it's every form.
+    for _, kind in ipairs({ "cat", "bear", "moonkin", "travel", "caster" }) do
+        check(ns.Spells.UsableInForm(22812, kind), "barkskin: usable in " .. kind)
+    end
+    check(not ns.Spells.UsableInForm(29166, "cat"), "barkskin: other caster spells still fade (Innervate in Cat Form)")
+end
+section_barkskin_forms()
 
 local function section_mana_text()
     -- Owner, 2026-11-20 (CurseForge report): mana text shows on the default 6-high row.

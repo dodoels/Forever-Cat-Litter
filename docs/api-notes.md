@@ -215,7 +215,7 @@ No API tells it. What was checked:
 | The debuff landing or not | aura state is secret in combat; an AuraContainer shows it but Lua never learns it | api-notes "AuraContainer", Catnip |
 | A failed cast (`UNIT_SPELLCAST_FAILED`, `UI_ERROR_MESSAGE`) | immunity doesn't fail the cast; the debuff is refused after it lands. **Assumed**, not seen in game | none: to check with a cast on an immune target |
 | Per-creature immunity | server-side creature data; no client API | db2 holds spells, not creatures; wowsims only has a manual "bleed immune" target option |
-| `UnitCreatureType(unit)` -> name, id | what we use; **secret when unit identity is restricted** (then read as "takes bleeds", no X) | Blizzard generated docs (`SecretWhenUnitIdentityRestricted`) |
+| `UnitCreatureType(unit)` -> name, id | what we use; **secret when unit identity is restricted**: off player-controlled units outside the party, on restricted maps (dungeons, raids). Then no ?; an IMMUNE after our bleed still gives the X, for that target only (the GUID is secret too) | Blizzard generated docs (`SecretWhenUnitIdentityRestricted`, `SecretPredicatesDocumentation.lua`); owner 2026-11-21: no mark at all on elementals in a dungeon. **Whether UNIT_COMBAT's IMMUNE reaches us in a dungeon is not yet seen in game**; `/miao status` prints "creature type hidden" |
 | `UnitGUID(unit)` | also secret when unit identity is restricted; would allow a per-NPC list (NPC ID from the GUID) where readable | Blizzard generated docs |
 
 Since 2026-11-20 (owner): a yellow ? on those creature types, decided by our own bleeds:

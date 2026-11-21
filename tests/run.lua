@@ -753,8 +753,29 @@ local function section_bear_moonkin()
     ns.db.hints.bear.enabled = false
     setForm(8)
     Mock.Advance(0.3)
-    check(not hints.debuffs.faerieFire.holder:IsShown(), "bear: hints off also hides the Faerie Fire timer")
+    -- Timers are basic monitoring, not rotation hints (owner, 2026-11-21): a form's hint switch
+    -- leaves them alone; each timer has its own switch.
+    check(hints.debuffs.faerieFire.holder:IsShown() and hints.debuffs.lacerate.holder:IsShown(),
+        "bear: hints off keeps the Faerie Fire and Lacerate timers")
     ns.db.hints.bear.enabled = true
+    ns.db.hints.enabled = false
+    setForm(1)
+    ns.RefreshAll()
+    Mock.Advance(0.3)
+    check(hints.debuffs.rip.holder:IsShown() and hints.debuffs.rake.holder:IsShown()
+        and hints.debuffs.faerieFire.holder:IsShown(), "cat: hints off keeps the Rip, Rake and Faerie Fire timers")
+    check(not hints.debuffs.lacerate.holder:IsShown(), "cat: no Lacerate timer in Cat Form")
+    ns.db.hints.showRip = false
+    ns.RefreshAll()
+    check(not hints.debuffs.rip.holder:IsShown() and hints.debuffs.rake.holder:IsShown(), "cat: Rip's own switch turns its timer off")
+    ns.db.hints.showRip = true
+    ns.db.hints.enabled = true
+    ns.db.hints.moonkin.enabled = false
+    setForm(31)
+    ns.RefreshAll()
+    Mock.Advance(0.3)
+    check(not hints.debuffs.eclipse.holder:IsShown(), "moonkin: Eclipse's border is a hint and goes with the hint switch")
+    ns.db.hints.moonkin.enabled = true
     ns.RefreshAll()
     setCombat(true)
     setForm(1)

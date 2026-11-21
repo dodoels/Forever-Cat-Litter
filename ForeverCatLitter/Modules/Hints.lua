@@ -135,7 +135,10 @@ end
 local layer = CreateFrame("Frame", nil, ns.hud)
 layer:SetAllPoints(ns.hud)
 layer:SetFrameLevel(ns.hud:GetFrameLevel() + 12)
--- For timers that show in every form, caster and travel included, where `layer` is hidden.
+-- For the timers on the target and the bleed immunity mark: basic monitoring, not rotation hints,
+-- so the hint switches of a form don't hide them (owner, 2026-11-21; a player turned the cat hints
+-- off and lost his Rip and Rake timers). Each has its own switch; AnchorDebuffs hides what doesn't
+-- belong to the form.
 local anyForm = CreateFrame("Frame", nil, ns.hud)
 anyForm:SetAllPoints(ns.hud)
 anyForm:SetFrameLevel(ns.hud:GetFrameLevel() + 12)
@@ -248,8 +251,8 @@ local BLEEDS = {
 }
 local immune = {}
 for key in pairs(BLEEDS) do
-    local frame = CreateFrame("Frame", nil, layer)
-    frame:SetFrameLevel(layer:GetFrameLevel() + 8)
+    local frame = CreateFrame("Frame", nil, anyForm)
+    frame:SetFrameLevel(anyForm:GetFrameLevel() + 8)
     frame.texture = frame:CreateTexture(nil, "OVERLAY", nil, 7)
     frame.texture:SetAllPoints(frame)
     -- "Not known yet": a small ? in the top right corner.
@@ -586,7 +589,7 @@ local debuffs = {
     insectSwarm = { form = "moonkin", ranks = RANKS.InsectSwarm, icons = RANKS.InsectSwarm, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.insectSwarm end, window = function() return H().moonkin.dotWindow end },
     eclipse = { form = "moonkin", ranks = RANKS.EclipseTriggered, icons = RANKS.Starfire, unit = "player", filter = "HELPFUL",
-        present = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
+        present = true, hint = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
 }
 -- A shared debuff also shows the others of its slot (Demoralizing Shout on the Roar icon, ...).
 local function WithSameSlot(ranks, extra)
@@ -603,7 +606,7 @@ debuffs.faerieFire.ranks = WithSameSlot(RANKS.FaerieFire, S.SAME_SLOT.FaerieFire
 debuffs.demoRoar.ranks = WithSameSlot(RANKS.DemoralizingRoar, S.SAME_SLOT.DemoralizingRoar)
 
 for _, debuff in pairs(debuffs) do
-    debuff.holder = CreateFrame("Frame", nil, debuff.anyForm and anyForm or layer)
+    debuff.holder = CreateFrame("Frame", nil, anyForm)
     debuff.holder:Hide()
 end
 Hints.debuffs = debuffs
@@ -851,11 +854,12 @@ local function AnchorDebuffs()
     local kind = ns.Forms.kind
     for key, debuff in pairs(debuffs) do
         local here
+        -- Timers go by their own switch only; `hint` entries (Eclipse's border) are rotation
+        -- hints and follow the form's hint switch too.
         if debuff.anyForm then
-            local master = kind ~= "cat" and kind ~= "bear" and kind ~= "moonkin" or FormOn(kind)
-            here = master and debuff.on(kind)
+            here = debuff.on(kind)
         else
-            here = debuff.form == kind and FormOn(kind) and debuff.on(kind)
+            here = debuff.form == kind and (not debuff.hint or FormOn(kind)) and debuff.on(kind)
         end
         local icon = here and FindIcon(debuff.icons) or nil
         debuff.icon = icon
@@ -887,7 +891,7 @@ local function UpdateImmune()
     local cfg = ns.db.hints
     local kind = ns.Forms.kind
     local verdict = bleedTarget.verdict
-    local on = cfg.showImmune and layer:IsShown() and verdict ~= "takes" and Hints.TargetTakesNoBleeds()
+    local on = cfg.showImmune and verdict ~= "takes" and Hints.TargetTakesNoBleeds()
     for key, frame in pairs(immune) do
         local bleed = BLEEDS[key]
         local icon = on and bleed.form == kind and FindIcon(bleed.spells) or nil

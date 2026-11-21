@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The timers on the target (Rip, Rake, Pounce, Lacerate, Faerie Fire, Demoralizing Roar, Moonfire,
+  Insect Swarm) and the bleed immunity mark no longer go away when a form's rotation hints are
+  turned off. Each timer has its own switch, now in its own section at the top of Rotation Hints.
+  Had the hints off? The timers show again; turn off the ones you don't want.
+- `/miao status` tells why a timer isn't on its icon.
+
 ## 1.7.3
 
 - Prowl and Pounce are no longer added to the top cooldown row. Want them? Add them under

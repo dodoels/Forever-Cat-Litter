@@ -330,7 +330,7 @@ ns.RegisterLocale("zhCN", {
     ["Arc size"] = "光弧大小",
     ["Colour"] = "颜色",
     ["Pulsing glow box around the bars"] = "资源条外圈脉冲光框",
-    ["A hint is a highlighted border on the cooldown icon of the ability it is about, plus marks on the energy bar. Nothing scrolls and there is no extra row. A hint only shows if its ability is in one of your cooldown rows: track Rip, Rake, Ferocious Bite and Shifting Power in the game's Cooldown Manager."] = "提示就是在对应技能的冷却图标上加高亮边框，再加上能量条上的刻度。不滚动，也不多占一排。只有当该技能在你的冷却排里时提示才会出现：请在游戏的冷却管理器里追踪撕扯、斜掠、凶猛撕咬和变形之力。",
+    ["A hint is a highlighted border on the cooldown icon of the ability it is about, plus marks on the energy bar. Nothing scrolls and there is no extra row. A hint only shows if its ability is in one of your cooldown rows: track Ferocious Bite and Shifting Power in the game's Cooldown Manager."] = "提示就是在对应技能的冷却图标上加高亮边框，再加上能量条上的刻度。不滚动，也不多占一排。只有当该技能在你的冷却排里时提示才会出现：请在游戏的冷却管理器里追踪凶猛撕咬和变形之力。",
     ["Rip: time left, red border when about to expire"] = "撕扯：显示剩余时间，快结束时红框",
     ["Rake: time left, red border when about to expire"] = "斜掠：显示剩余时间，快结束时红框",
     ["Bite: gold border when energy is reached for your combo points"] = "撕咬：当前连击点的能量达标时金框",
@@ -616,4 +616,6 @@ ns.RegisterLocale("zhCN", {
     ["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's counts, and Curse of Recklessness too (only one of them applies). The warning time is the one under Bear."] = "在精灵之火图标上显示目标身上的剩余时间，快结束时出红框。谁上的都算，鲁莽诅咒也算（两者只生效一个）。提醒秒数用熊形态那里的设置。",
     ["Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target isn't yours, or is another class's that takes the same place (Demoralizing Shout, Curse of Recklessness...)."] = "精灵之火和挫志咆哮：目标身上的不是你施放的，或者是别的职业占了同一个位置（挫志怒吼、鲁莽诅咒等）时，图标角上显示绿色 +。",
     ["Demoralizing Roar: time left on the target (Demoralizing Shout, Hex of Weakness, Demoralizing Screech and Vindication count too)"] = "挫志咆哮：目标身上的剩余时间（挫志怒吼、虚弱妖术、挫志尖啸和辩护也算）",
+    ["TIMERS ON THE TARGET"] = "目标身上的计时",
+    ["Time left on the target, on the icon of the ability in your cooldown rows. These don't depend on the rotation hints below: each has its own switch."] = "目标身上的剩余时间，显示在冷却排里对应技能的图标上。这些不受下面循环提示开关的影响，各有各的开关。",
 })

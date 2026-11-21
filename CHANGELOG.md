@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.3
+
+- Prowl and Pounce are no longer added to the top cooldown row. Want them? Add them under
+  Cooldowns > Add from the druid list.
+- "Remove from this row" now removes Prowl, Pounce and other spells you added yourself; before,
+  some of them stayed.
+
 ## 1.7.2
 
 - Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target

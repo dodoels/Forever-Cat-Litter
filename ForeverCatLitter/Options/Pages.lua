@@ -329,7 +329,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
     page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
     page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
-    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Pounce is in the top row by default."])
+    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Shows once Pounce is in a cooldown row (Cooldowns > Add from the druid list)."])
     page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
@@ -500,7 +500,9 @@ local function RowSection(page, rowKey, title, single)
         local list, mode = TargetList()
         local removed = false
         for index = #list, 1, -1 do
-            if list[index] == key then
+            -- The menu shows the rank the player knows (9913), the list may hold the spell (5215).
+            local entry = list[index]
+            if entry == key or (type(entry) == "number" and S.Known(entry) == key) then
                 table.remove(list, index)
                 removed = true
             end

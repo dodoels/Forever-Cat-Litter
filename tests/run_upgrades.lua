@@ -109,6 +109,7 @@ local MOVED = {
     ["gcd.thickness"] = true, -- v6: the old default 2 becomes 1
     ["castbar.mode"] = true, -- v7: an unreleased default "auto" becomes "replace"
     ["castbar.enabled"] = true, -- v8: the cast bar is off by default
+    ["cdTop.extra"] = true, -- v10: Prowl and Pounce (added by v9) taken out of the top row
 }
 local changed = {}
 local function compare(old, new, prefix)

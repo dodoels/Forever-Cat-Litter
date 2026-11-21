@@ -607,7 +607,7 @@ ns.RegisterLocale("zhCN", {
     ["IMMUNE after our bleed (s):"] = "流血后多久出现免疫（秒）：",
     ["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed the target is immune to turns it into a red X; a Rip that lands clears it (Rake and Lacerate can't tell). Remembered per kind of enemy until you log out."] = "对元素、亡灵和机械目标：先显示黄色 ?，等你的流血来判断。目标免疫流血就变成红色 X；撕扯挂上了就消失（斜掠和割伤判断不了）。同一种敌人记到下线为止。",
     ["Pounce: time left on its bleed"] = "突袭：流血剩余时间",
-    ["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Pounce is in the top row by default."] = "游戏自带的冷却管理器显示不了（流血和突袭是两个不同的法术）。突袭默认在上排。",
+    ["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Shows once Pounce is in a cooldown row (Cooldowns > Add from the druid list)."] = "游戏自带的冷却管理器显示不了（流血和突袭是两个不同的法术）。要先把突袭加进冷却栏（冷却 > 从德鲁伊列表添加）才会显示。",
     ["last Rip:"] = "上一次撕扯：",
     ["One decimal below (seconds)"] = "低于几秒显示一位小数",
     ["Cooldowns and time left show tenths of a second (8.7) below this many seconds. 0: as the game shows them. The aura timers take it after a /reload."] = "冷却和剩余时间低于这个秒数时显示一位小数（如 8.7）。0：按游戏原样显示。光环计时要 /reload 后生效。",

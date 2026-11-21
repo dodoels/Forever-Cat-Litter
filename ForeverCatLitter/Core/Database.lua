@@ -13,10 +13,12 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 9
+local DB_VERSION = 10
 local DEFAULT_PROFILE = "Default"
 
-local TOP_EXTRA = { 5215, 9005 } -- Prowl, Pounce
+-- Prowl and Pounce, which 1.7.1 put in the top row and 1.7.3 takes out again (owner, 2026-11-21:
+-- many players don't want them). Every rank, since the remove menu showed the known rank.
+local PROWL_POUNCE = { 5215, 6783, 9913, 9005, 9823, 9827 }
 
 local function Row(size, perRow, offForm)
     return {
@@ -293,9 +295,6 @@ ns.DEFAULTS = {
         unlock = true, -- register the HUD with EllesmereUI's unlock mode
     },
 }
--- Prowl and Pounce after the game's list in the top row (owner, 2026-11-20): the game's Cooldown
--- Manager doesn't offer them, and Pounce's bleed timer sits on Pounce's icon.
-ns.DEFAULTS.cdTop.extra = { TOP_EXTRA[1], TOP_EXTRA[2] }
 
 ---------------------------------------------------------------------------------------------------
 -- Init and profile selection
@@ -403,30 +402,19 @@ local function Migrate(root)
             end
         end
     end
-    if from < 9 and type(root.profiles) == "table" then
-        -- 1.7.1: Prowl and Pounce in the top row (owner, 2026-11-20), unless the player already
-        -- placed or removed them somewhere.
+    if from == 9 and type(root.profiles) == "table" then
+        -- 1.7.3: Prowl and Pounce out of the top row again (owner, 2026-11-21). Only saves that
+        -- went through 1.7.1 / 1.7.2 got them added; players add them back from the druid list.
+        local drop = {}
+        for _, id in ipairs(PROWL_POUNCE) do
+            drop[id] = true
+        end
         for _, profile in pairs(root.profiles) do
-            local top, bottom = type(profile) == "table" and profile.cdTop, type(profile) == "table" and profile.cdBottom
+            local top = type(profile) == "table" and profile.cdTop
             if type(top) == "table" and type(top.extra) == "table" then
-                local function Placed(id)
-                    for _, row in ipairs({ top, type(bottom) == "table" and bottom or {} }) do
-                        for _, field in ipairs({ "extra", "list" }) do
-                            for _, entry in ipairs(type(row[field]) == "table" and row[field] or {}) do
-                                if entry == id then
-                                    return true
-                                end
-                            end
-                        end
-                        if type(row.hidden) == "table" and (row.hidden[id] or row.hidden[tostring(id)]) then
-                            return true
-                        end
-                    end
-                    return false
-                end
-                for _, id in ipairs(TOP_EXTRA) do
-                    if not Placed(id) then
-                        top.extra[#top.extra + 1] = id
+                for index = #top.extra, 1, -1 do
+                    if drop[top.extra[index]] then
+                        table.remove(top.extra, index)
                     end
                 end
             end

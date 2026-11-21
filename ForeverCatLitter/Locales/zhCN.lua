@@ -611,4 +611,6 @@ ns.RegisterLocale("zhCN", {
     ["Pounce: time left on its bleed"] = "突袭：流血剩余时间",
     ["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Pounce is in the top row by default."] = "游戏自带的冷却管理器显示不了（流血和突袭是两个不同的法术）。突袭默认在上排。",
     ["last Rip:"] = "上一次撕扯：",
+    ["One decimal below (seconds)"] = "低于几秒显示一位小数",
+    ["Cooldowns and time left show tenths of a second (8.7) below this many seconds. 0: as the game shows them. The aura timers take it after a /reload."] = "冷却和剩余时间低于这个秒数时显示一位小数（如 8.7）。0：按游戏原样显示。光环计时要 /reload 后生效。",
 })

@@ -157,6 +157,8 @@ function Frame:SetAlpha(a)
     self.__alpha = a
 end
 function Frame:GetAlpha() return self.__alpha end
+function Frame:SetCountdownMillisecondsThreshold(seconds) self.__tenths = seconds end
+function Frame:GetCountdownMillisecondsThreshold() return self.__tenths or 0 end
 function Frame:SetPoint(...) self.__points[#self.__points + 1] = { ... } end
 function Frame:ClearAllPoints() self.__points = {} end
 function Frame:GetNumPoints() return #self.__points end

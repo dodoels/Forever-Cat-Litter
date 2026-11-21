@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New option under Cooldowns: show one decimal on the countdown numbers below a number of seconds
+  (off by default).
+
 ## 1.7.1
 
 - Prowl and Pounce now appear in the top cooldown row in Cat Form (the game's Cooldown Manager

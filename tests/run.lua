@@ -1490,6 +1490,25 @@ local function section_pounce()
 end
 section_pounce()
 
+local function section_tenths()
+    -- Owner, 2026-11-20: an option for one decimal on the countdown numbers; off by default.
+    local cooldowns = ns.modules.Cooldowns
+    local hints = ns.modules.Hints
+    setForm(1)
+    ns.RefreshAll()
+    local icon = cooldowns.rows.cdTop.icons[1]
+    check(ns.db.icons.tenthsBelow == 0 and icon.cooldown:GetCountdownMillisecondsThreshold() == 0, "tenths: off by default, the game's own")
+    ns.db.icons.tenthsBelow = 10
+    ns.RefreshAll()
+    check(icon.cooldown:GetCountdownMillisecondsThreshold() == 10, "tenths: cooldown icons show a decimal below 10 s")
+    check(hints.NeedsReload(), "tenths: the aura timers ask for a /reload")
+    ns.db.icons.tenthsBelow = 0
+    ns.RefreshAll()
+    check(icon.cooldown:GetCountdownMillisecondsThreshold() == 0, "tenths: back to the game's own")
+    clean("tenths")
+end
+section_tenths()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

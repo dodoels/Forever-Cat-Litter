@@ -657,6 +657,7 @@ local function InitButton(button, key, size, window, color, path, present, stack
     if cooldown.SetHideCountdownNumbers then
         cooldown:SetHideCountdownNumbers(present and true or false)
     end
+    Style.ApplyTenths(cooldown)
     if button.SetDurationCooldown then
         pcall(button.SetDurationCooldown, button, cooldown)
     end
@@ -711,6 +712,7 @@ local function EnsureContainer(key, size)
         container:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down)
         debuff.container, debuff.size, debuff.builtWindow, debuff.builtShape = container, size, window, path
         debuff.builtStacks = stacks
+        debuff.builtTenths = ns.db.icons.tenthsBelow
     end)
     if not ok then
         Problem("hints:", key, "container failed:", tostring(err))
@@ -754,6 +756,7 @@ function Hints.NeedsReload()
         if debuff.container and debuff.icon then
             if debuff.builtWindow ~= debuff.window() or debuff.builtShape ~= RingPath()
                 or debuff.builtStacks ~= (ns.db.hints.showStacks and true or false)
+                or debuff.builtTenths ~= ns.db.icons.tenthsBelow
                 or math.abs(debuff.size - debuff.icon:GetWidth()) > 0.5 then
                 return true
             end

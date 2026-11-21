@@ -368,6 +368,7 @@ local function BuildRow(rowKey)
         if icon.cooldown.SetHideCountdownNumbers then
             icon.cooldown:SetHideCountdownNumbers(not ns.db.icons.showNumbers)
         end
+        Style.ApplyTenths(icon.cooldown)
         if icon.cooldown.SetDrawSwipe then
             icon.cooldown:SetDrawSwipe(ns.db.icons.showSwipe)
         end

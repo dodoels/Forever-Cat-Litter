@@ -166,6 +166,21 @@ end
 -- Applies db.icons to a frame made by Style.CreateIcon. `extra` lists more textures to inset and
 -- mask with the icon (a tint, say); frame.cooldown, if any, is inset and given the shape's swipe.
 -- Returns the inset.
+-- Countdown numbers with one decimal below `icons.tenthsBelow` seconds (owner, 2026-11-20). The
+-- engine formats them (Cooldown:SetCountdownMillisecondsThreshold), so secret durations in combat
+-- show too. 0 puts back the frame's own threshold, read the first time.
+function Style.ApplyTenths(cooldown)
+    if not (cooldown and cooldown.SetCountdownMillisecondsThreshold) then
+        return
+    end
+    if cooldown.__ownTenths == nil then
+        local ok, own = pcall(cooldown.GetCountdownMillisecondsThreshold, cooldown)
+        cooldown.__ownTenths = (ok and type(own) == "number") and own or 0
+    end
+    local below = tonumber(ns.db.icons.tenthsBelow) or 0
+    pcall(cooldown.SetCountdownMillisecondsThreshold, cooldown, below > 0 and below or cooldown.__ownTenths)
+end
+
 function Style.ApplyIconLook(frame, extra)
     local cfg = ns.db.icons
     local style = ns.db.style

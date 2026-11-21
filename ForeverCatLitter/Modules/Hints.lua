@@ -588,6 +588,20 @@ local debuffs = {
     eclipse = { form = "moonkin", ranks = RANKS.EclipseTriggered, icons = RANKS.Starfire, unit = "player", filter = "HELPFUL",
         present = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
 }
+-- A shared debuff also shows the others of its slot (Demoralizing Shout on the Roar icon, ...).
+local function WithSameSlot(ranks, extra)
+    local list = {}
+    for _, id in ipairs(ranks) do
+        list[#list + 1] = id
+    end
+    for _, id in ipairs(extra or {}) do
+        list[#list + 1] = id
+    end
+    return list
+end
+debuffs.faerieFire.ranks = WithSameSlot(RANKS.FaerieFire, S.SAME_SLOT.FaerieFire)
+debuffs.demoRoar.ranks = WithSameSlot(RANKS.DemoralizingRoar, S.SAME_SLOT.DemoralizingRoar)
+
 for _, debuff in pairs(debuffs) do
     debuff.holder = CreateFrame("Frame", nil, debuff.anyForm and anyForm or layer)
     debuff.holder:Hide()

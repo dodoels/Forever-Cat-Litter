@@ -1521,6 +1521,18 @@ local function section_others_mark()
     check(others and others.__maxFrames == 1, "others: on by default")
     check(hints.debuffs.demoRoar.shared == true, "others: Demoralizing Roar too (built once its icon is in a row)")
     check(hints.debuffs.rip.othersContainer == nil, "others: not on our own bleeds")
+    local function has(list, id)
+        for _, v in ipairs(list) do
+            if v == id then
+                return true
+            end
+        end
+        return false
+    end
+    check(has(hints.debuffs.demoRoar.ranks, 11556) and has(hints.debuffs.demoRoar.ranks, 19285)
+        and has(hints.debuffs.demoRoar.ranks, 440667) and has(hints.debuffs.demoRoar.ranks, 9898),
+        "others: Roar's timer counts Demoralizing Shout, Hex of Weakness and Vindication (same slot in the sim)")
+    check(has(ff.ranks, 11717) and has(ff.ranks, 770), "others: Faerie Fire's timer counts Curse of Recklessness")
     ns.db.hints.othersMark = false
     Mock.Fire("PLAYER_TARGET_CHANGED")
     check(others.__maxFrames == 0, "others: switched off")

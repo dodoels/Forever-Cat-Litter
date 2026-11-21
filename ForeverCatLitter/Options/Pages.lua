@@ -351,13 +351,13 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
 
 
     page:Header(L["FAERIE FIRE"])
-    page:Note(L["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's Faerie Fire counts. The warning time is the one under Bear."])
+    page:Note(L["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's counts, and Curse of Recklessness too (only one of them applies). The warning time is the one under Bear."])
     page:Toggle(L["In Cat Form"], "hints.faerieFireIn.cat")
     page:Toggle(L["In Bear Form"], "hints.bear.faerieFire")
     page:Toggle(L["In Moonkin Form"], "hints.faerieFireIn.moonkin")
     page:Toggle(L["In caster form"], "hints.faerieFireIn.caster")
     page:Toggle(L["In Travel Form"], "hints.faerieFireIn.travel")
-    page:Toggle(L["Green + when it is someone else's"], "hints.othersMark", L["Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target isn't yours."])
+    page:Toggle(L["Green + when it is someone else's"], "hints.othersMark", L["Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target isn't yours, or is another class's that takes the same place (Demoralizing Shout, Curse of Recklessness...)."])
     page:Color(L["Colour of the +"], "hints.othersColor", false)
 
     page:Header(L["AURA TIMERS"])
@@ -379,7 +379,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Enrage: gold border when rage is short for Lacerate"], "hints.bear.enrage")
     page:Toggle(L["Lacerate: time left, red border when about to expire"], "hints.bear.lacerate")
     page:Slider(L["Lacerate warning (seconds left)"], "hints.bear.lacerateWindow", 1, 8, 0.5, "%.1f")
-    page:Toggle(L["Demoralizing Roar: time left on the target"], "hints.bear.demoRoar")
+    page:Toggle(L["Demoralizing Roar: time left on the target (Demoralizing Shout, Hex of Weakness, Demoralizing Screech and Vindication count too)"], "hints.bear.demoRoar")
     page:Slider(L["Faerie Fire / Demoralizing Roar warning (seconds left)"], "hints.bear.debuffWindow", 1, 8, 0.5, "%.1f")
     page:Toggle(L["Barkskin and Frenzied Regeneration when health is low"], "hints.bear.defensives")
     page:Slider(L["Barkskin at or below (health %)"], "hints.bear.barkskinHealth", 10, 100, 5, "%d")

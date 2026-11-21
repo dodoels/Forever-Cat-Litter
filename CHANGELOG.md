@@ -4,6 +4,9 @@
 
 - Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target
   is someone else's (the time left already counts anyone's).
+- Demoralizing Roar's time left also counts Demoralizing Shout, Hex of Weakness, Demoralizing
+  Screech and Vindication, and Faerie Fire's counts Curse of Recklessness: only one of each group
+  applies, so with another class's up there's no need to cast yours.
 - New option under Cooldowns: show one decimal on the countdown numbers below a number of seconds
   (off by default).
 

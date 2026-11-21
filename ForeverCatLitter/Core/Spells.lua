@@ -48,6 +48,25 @@ S.CLEARCAST_WATCH = {
 S.CLEARCAST_WATCH.moonkin = S.CLEARCAST_WATCH.caster
 S.CLEARCAST_WATCH.travel = S.CLEARCAST_WATCH.caster
 
+-- Debuffs that hold the same slot on the target as ours (one of a category applies; wowsims Forever
+-- sim/core/buffs/debuffs_auto_gen.go categories, rank IDs from each class's spell_data_auto_gen.go,
+-- wowsimscn-forever 8387d67fed). Anyone's counts for the timer on our icon; the bear rotation
+-- treats Demoralizing Roar as covered by any of these (APL "Attack-power reduction is covered").
+S.SAME_SLOT = {
+    -- "Demoralizing": attack power reduction.
+    DemoralizingRoar = {
+        1160, 6190, 11554, 11555, 11556, -- Demoralizing Shout (warrior)
+        9035, 19281, 19282, 19283, 19284, 19285, -- Hex of Weakness (priest)
+        24423, 24577, 24578, 24579, -- Demoralizing Screech (hunter pet; the debuff's IDs)
+        440667, -- Vindication (paladin)
+    },
+    -- "MinorArmorReduction".
+    FaerieFire = {
+        704, 7658, 7659, 11717, -- Curse of Recklessness (warlock)
+        1265904, -- Dust Cloud
+    },
+}
+
 -- Cooldown catalogue: what the cooldown rows offer when the native Cooldown Manager can't be read,
 -- and what the "add a cooldown" list in the options shows. `id` is rank 1 (or the only rank); the
 -- known rank is resolved by name at run time. `row` is the default row; `forms` marks where the

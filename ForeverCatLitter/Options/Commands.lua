@@ -35,6 +35,17 @@ local function Status()
             d.holder:IsVisible() and "V" or "-")
     end
     ns.Print(L["Aura timers (B built, I on an icon, V visible):"], table.concat(parts, ", "))
+    -- Why a timer has no icon (player report, 2026-11-21): the switches, the form the HUD shows,
+    -- and what the top row holds.
+    local h = ns.db.hints
+    local names = {}
+    for _, entry in ipairs(ns.modules.Cooldowns.rows.cdTop.entries) do
+        names[#names + 1] = entry.kind == "spell" and (tostring(entry.id) .. " " .. tostring(ns.Spells.Name(entry.id))) or tostring(entry.kind)
+    end
+    ns.Print("hints:", tostring(h.enabled), "· rip:", tostring(h.showRip), "· rake:", tostring(h.showRake),
+        "· shown form:", tostring(ns.Forms.kind), "· rip icon:", tostring(Hints.FindIcon(Hints.debuffs.rip.icons) ~= nil),
+        "· rake icon:", tostring(Hints.FindIcon(Hints.debuffs.rake.icons) ~= nil),
+        "· top row:", table.concat(names, ", "))
     local bt = Hints.bleedTarget
     ns.Print(L["Bleeds on this target:"], tostring(bt.verdict or "?"), "·", "NPC", tostring(bt.npc),
         "·", L["bleed casts:"], tostring(bt.casts or 0), "·", L["last Rip:"], tostring(bt.lastRip or "-"),

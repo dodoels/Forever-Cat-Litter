@@ -613,4 +613,7 @@ ns.RegisterLocale("zhCN", {
     ["last Rip:"] = "上一次撕扯：",
     ["One decimal below (seconds)"] = "低于几秒显示一位小数",
     ["Cooldowns and time left show tenths of a second (8.7) below this many seconds. 0: as the game shows them. The aura timers take it after a /reload."] = "冷却和剩余时间低于这个秒数时显示一位小数（如 8.7）。0：按游戏原样显示。光环计时要 /reload 后生效。",
+    ["Green + when it is someone else's"] = "别人施放时显示绿色 +",
+    ["Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target isn't yours."] = "精灵之火和挫志咆哮：目标身上的不是你施放的时，图标角上显示绿色 +。",
+    ["Colour of the +"] = "+ 的颜色",
 })

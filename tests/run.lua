@@ -1509,6 +1509,27 @@ local function section_tenths()
 end
 section_tenths()
 
+local function section_others_mark()
+    -- Owner, 2026-11-20: shared debuffs count anyone's; someone else's gets a green + the size of the ?.
+    local hints = ns.modules.Hints
+    local ff = hints.debuffs.faerieFire
+    check(ff.container ~= nil and ff.container.__filter == "HARMFUL", "others: Faerie Fire's timer counts anyone's")
+    local others = ff.othersContainer
+    check(others ~= nil and others.__filter == "HARMFUL|!PLAYER", "others: a second timer for someone else's only")
+    local plus = others and others.__button and others.__button.othersPlus
+    check(plus ~= nil and plus:GetText() == "+", "others: its button shows a +")
+    check(others and others.__maxFrames == 1, "others: on by default")
+    check(hints.debuffs.demoRoar.shared == true, "others: Demoralizing Roar too (built once its icon is in a row)")
+    check(hints.debuffs.rip.othersContainer == nil, "others: not on our own bleeds")
+    ns.db.hints.othersMark = false
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(others.__maxFrames == 0, "others: switched off")
+    ns.db.hints.othersMark = true
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    clean("others mark")
+end
+section_others_mark()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

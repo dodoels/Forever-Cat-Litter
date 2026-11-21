@@ -229,6 +229,8 @@ function Frame:IsMouseOver() return false end
 function Frame:StartMoving() end
 function Frame:StopMovingOrSizing() end
 -- AuraContainer
+function Frame:SetAuraGroupFilterString(key, filter) self.__filter = filter end
+function Frame:SetAuraGroupMaxFrameCount(key, count) self.__maxFrames = count end
 function Frame:AddAuraGroup(key, filter, options)
     self.__groups = self.__groups or {}
     self.__groups[key] = options

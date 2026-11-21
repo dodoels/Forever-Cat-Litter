@@ -572,14 +572,14 @@ local debuffs = {
     -- forms), so without its timer the icon shows only that cooldown (player report, 2026-11-18:
     -- cat showed the cooldown, bear the time left; owner: every form the same). Bear keeps its
     -- released switch; the other forms are hints.faerieFireIn. A form's hint master applies too.
-    faerieFire = { anyForm = true, ranks = RANKS.FaerieFire, icons = RANKS.FaerieFire, filter = "HARMFUL",
+    faerieFire = { anyForm = true, shared = true, ranks = RANKS.FaerieFire, icons = RANKS.FaerieFire, filter = "HARMFUL",
         on = function(kind)
             if kind == "bear" then
                 return H().bear.faerieFire
             end
             return H().faerieFireIn[kind]
         end, window = function() return H().bear.debuffWindow end },
-    demoRoar = { form = "bear", ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
+    demoRoar = { form = "bear", shared = true, ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
         on = function() return H().bear.demoRoar end, window = function() return H().bear.debuffWindow end },
     moonfire = { form = "moonkin", ranks = RANKS.Moonfire, icons = RANKS.Moonfire, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.moonfire end, window = function() return H().moonkin.dotWindow end },
@@ -635,6 +635,27 @@ local function AddStacks(button, size)
     if not ok then
         Problem("hints: stack count refused:", tostring(err))
     end
+end
+
+-- The button of a shared debuff that someone else cast: only a green + in the top right corner.
+local function InitOthersButton(button, size)
+    button:SetSize(size, size)
+    button:EnableMouse(false)
+    for _, region in ipairs({ button:GetRegions() }) do
+        region:SetAlpha(0)
+    end
+    for _, child in ipairs({ button:GetChildren() }) do
+        child:SetAlpha(0)
+    end
+    local overlay = CreateFrame("Frame", nil, button)
+    overlay:SetAllPoints(button)
+    local plus = overlay:CreateFontString(nil, "OVERLAY")
+    plus:SetPoint("TOPRIGHT", overlay, "TOPRIGHT", 1, 1)
+    -- The same size as the bleed ? (UpdateImmune); font first, then text.
+    Style.SetFont(plus, math.max(10, math.floor(size * 0.5 + 0.5)))
+    plus:SetTextColor(Style.Color(ns.db.hints.othersColor or { 0.35, 1, 0.35, 1 }))
+    plus:SetText("+")
+    button.othersPlus = plus
 end
 
 local function InitButton(button, key, size, window, color, path, present, stacks)
@@ -713,6 +734,27 @@ local function EnsureContainer(key, size)
         debuff.container, debuff.size, debuff.builtWindow, debuff.builtShape = container, size, window, path
         debuff.builtStacks = stacks
         debuff.builtTenths = ns.db.icons.tenthsBelow
+        if debuff.shared then
+            -- Someone else's (owner, 2026-11-20): a green + in the corner, the size of the bleed ?.
+            -- "!PLAYER" leaves out our own casts, engine-side (EllesmereUI uses the same token).
+            local others = CreateFrame("AuraContainer", nil, debuff.holder, "CustomAuraContainerTemplate")
+            others:SetSize(size, size)
+            others:SetPoint("CENTER", debuff.holder, "CENTER", 0, 0)
+            others:SetFrameLevel(debuff.holder:GetFrameLevel() + 4)
+            others:AddAuraGroup("main", "HARMFUL", {
+                initializeFrame = function(button)
+                    local okInit, errInit = pcall(InitOthersButton, button, size)
+                    if not okInit then
+                        Problem("hints:", key, "others button setup failed:", tostring(errInit))
+                    end
+                end,
+                sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
+                sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Normal,
+            })
+            others:SetFlowLayoutAnchorPoint("LEFT")
+            others:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down)
+            debuff.othersContainer = others
+        end
     end)
     if not ok then
         Problem("hints:", key, "container failed:", tostring(err))
@@ -737,6 +779,16 @@ local function ApplyContainer(key)
         c:SetAuraGroupLayout("main", { elementWidth = debuff.size, elementHeight = debuff.size })
         c:SetFlowLayoutMaximumLineSize(debuff.size)
         c:SetEnabled(true)
+        local o = debuff.othersContainer
+        if o then
+            o:SetUnit(debuff.unit or "target")
+            o:SetAuraGroupFilterString("main", "HARMFUL|!PLAYER")
+            o:SetAuraGroupCandidateFilters("main", { includeSpellIDs = set })
+            o:SetAuraGroupMaxFrameCount("main", ns.db.hints.othersMark and 1 or 0)
+            o:SetAuraGroupLayout("main", { elementWidth = debuff.size, elementHeight = debuff.size })
+            o:SetFlowLayoutMaximumLineSize(debuff.size)
+            o:SetEnabled(true)
+        end
     end)
 end
 

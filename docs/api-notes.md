@@ -230,6 +230,15 @@ Since 2026-11-20 (owner): a yellow ? on those creature types, decided by our own
 `/miao status` prints the verdict, our bleed casts, how long after our bleed an IMMUNE came, and
 the target's last combat text.
 
+## Someone else's debuff
+
+The aura filter string takes negated tokens: `HARMFUL|!PLAYER` leaves out our own casts, engine
+side, so a second AuraContainer with that filter shows only when someone else's copy is up
+(EllesmereUI `EUI_UnitFrames_AuraContainers.lua` / `EUI_RaidFrames_DebuffManager.lua` use it; its
+comment: "!PLAYER ... only excluded YOUR casts"). Used for the green + on Faerie Fire and
+Demoralizing Roar (2026-11-20). **Not yet seen in game on Forever.** `isFromPlayerOrPlayerPet`
+in candidate filters is the other engine-side field, but it is true for any player's cast.
+
 ## Changing things for this character only
 
 | Fact | Confidence |

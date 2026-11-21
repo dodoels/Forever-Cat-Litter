@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target
+  is someone else's (the time left already counts anyone's).
 - New option under Cooldowns: show one decimal on the countdown numbers below a number of seconds
   (off by default).
 

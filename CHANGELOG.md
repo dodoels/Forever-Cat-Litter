@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.5
 
 - The blue mark on the energy bar (Shifting Power's energy ceiling) now shows only while Shifting
   Power is ready or within 3 seconds of it. Change the seconds, or have it always shown, under

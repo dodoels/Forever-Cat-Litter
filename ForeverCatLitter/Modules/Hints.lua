@@ -428,7 +428,66 @@ local function PlaceTicks()
     Put(ticks.bite4, at4, cfg.tickColor, cfg.showBite and BiteMinPoints() == 4)
     Put(ticks.bite5, at5, cfg.tick5Color, cfg.showBite)
     Put(ticks.power, n.power, cfg.poolColor, cfg.showPower and S.Known(S.SHIFTING_POWER) ~= nil or ns.Forms.IsPreview())
+    if Hints.UpdatePowerTick then
+        Hints.UpdatePowerTick()
+    end
 end
+
+-- Shifting Power's mark only while it is ready or about to be (owner, 2026-11-21: a player asked
+-- what the blue mark was; it means nothing while Shifting Power is far from ready). The remaining
+-- cooldown is secret in combat: the engine evaluates it against a step curve and the result goes
+-- straight to SetAlpha. Without curves the mark stays shown, as before.
+local powerTickCurves = {}
+local function PowerTickCurve(seconds)
+    local curve = powerTickCurves[seconds]
+    if curve == nil and C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType then
+        local ok, made = pcall(function()
+            local c = C_CurveUtil.CreateCurve()
+            c:SetType(Enum.LuaCurveType.Step)
+            c:AddPoint(0, 1)
+            c:AddPoint(math.max(seconds, 0.05), 0)
+            return c
+        end)
+        curve = ok and made or false
+        powerTickCurves[seconds] = curve
+    end
+    return curve or nil
+end
+
+function Hints.UpdatePowerTick()
+    local tick = ticks.power
+    local cfg = ns.db.hints
+    if not tick:IsShown() then
+        return
+    end
+    if ns.Forms.IsPreview() or not cfg.powerTickNear then
+        tick:SetAlpha(1)
+        return
+    end
+    local spell = S.Known(S.SHIFTING_POWER)
+    local curve = PowerTickCurve(tonumber(cfg.powerTickBefore) or 3)
+    if spell and curve and C_Spell.GetSpellCooldownDuration then
+        local ok, duration = pcall(C_Spell.GetSpellCooldownDuration, spell, true)
+        if ok and duration and duration.EvaluateRemainingDuration then
+            local okEval, alpha = pcall(duration.EvaluateRemainingDuration, duration, curve)
+            if okEval and alpha ~= nil then
+                tick:SetAlpha(alpha)
+                return
+            end
+        end
+    end
+    tick:SetAlpha(1)
+end
+
+-- The remaining time changes on its own: look again a few times a second while the marks show.
+local tickElapsed = 0
+tickLayer:SetScript("OnUpdate", function(_, elapsed)
+    tickElapsed = tickElapsed + elapsed
+    if tickElapsed >= 0.1 then
+        tickElapsed = 0
+        Hints.UpdatePowerTick()
+    end
+end)
 
 ---------------------------------------------------------------------------------------------------
 -- Curves

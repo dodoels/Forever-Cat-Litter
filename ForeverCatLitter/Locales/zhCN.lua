@@ -618,4 +618,8 @@ ns.RegisterLocale("zhCN", {
     ["Demoralizing Roar: time left on the target (Demoralizing Shout, Hex of Weakness, Demoralizing Screech and Vindication count too)"] = "挫志咆哮：目标身上的剩余时间（挫志怒吼、虚弱妖术、挫志尖啸和辩护也算）",
     ["TIMERS ON THE TARGET"] = "目标身上的计时",
     ["Time left on the target, on the icon of the ability in your cooldown rows. These don't depend on the rotation hints below: each has its own switch."] = "目标身上的剩余时间，显示在冷却排里对应技能的图标上。这些不受下面循环提示开关的影响，各有各的开关。",
+    ["Shifting Power's mark only when it's nearly ready"] = "变形之力的刻度只在快就绪时显示",
+    ["The blue mark on the energy bar is Shifting Power's energy ceiling. With this on it shows only while Shifting Power is ready or its cooldown is about to end."] = "能量条上的蓝色刻度是变形之力的能量上限。打开后只在变形之力可用或冷却快结束时显示。",
+    ["Shifting Power's mark: seconds before it's ready"] = "变形之力刻度：提前几秒显示",
+    ["0: only once it's ready."] = "0：就绪后才显示。",
 })

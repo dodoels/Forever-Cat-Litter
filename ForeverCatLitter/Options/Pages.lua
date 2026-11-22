@@ -364,6 +364,8 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
     page:Toggle(L["Shifting Power: gold border at or below the energy ceiling"], "hints.showPower")
     page:Toggle(L["Marks on the energy bar"], "hints.ticks", L["Bite's energy for 4 and for 5 combo points (each appears once you have that many points) and Shifting Power's ceiling."])
+    page:Toggle(L["Shifting Power's mark only when it's nearly ready"], "hints.powerTickNear", L["The blue mark on the energy bar is Shifting Power's energy ceiling. With this on it shows only while Shifting Power is ready or its cooldown is about to end."])
+    page:Slider(L["Shifting Power's mark: seconds before it's ready"], "hints.powerTickBefore", 0, 30, 1, "%d", L["0: only once it's ready."])
 
     page:Header(L["CAT NUMBERS"])
     page:Dropdown(L["Build"], "hints.preset", Choices("auto", "Detect from talents", "shred", "Cat / Shred", "claw", "Hybrid / Claw", "custom", "My own numbers"),

@@ -479,7 +479,17 @@ function C_Spell.GetSpellCooldown(id)
         startTime = MaybeSecret(cd.start or 0), duration = MaybeSecret(cd.duration or 0),
     }
 end
-function C_Spell.GetSpellCooldownDuration(id) return { spell = id } end
+local Duration = {}
+Duration.__index = Duration
+function Duration:EvaluateRemainingDuration(curve)
+    local cd = state.cooldowns[self.spell] or {}
+    local remaining = 0
+    if cd.isActive and cd.start and cd.duration then
+        remaining = math.max(0, cd.start + cd.duration - Mock.time)
+    end
+    return MaybeSecret(curve:Evaluate(remaining))
+end
+function C_Spell.GetSpellCooldownDuration(id) return setmetatable({ spell = id }, Duration) end
 function C_Spell.IsSpellUsable() return true, false end
 function C_Spell.IsCurrentSpell(name) return state.currentSpell ~= nil and state.currentSpell == name end
 

@@ -1439,6 +1439,38 @@ local function section_bleed_verdict()
 end
 section_bleed_verdict()
 
+local function section_power_tick()
+    -- Owner, 2026-11-21: Shifting Power's mark only while it's ready or within N seconds of it.
+    local hints = ns.modules.Hints
+    local tick = hints.ticks.power
+    local SP = ns.Spells.SHIFTING_POWER
+    state.known[SP] = true
+    state.cooldowns[SP] = nil
+    setCombat(false)
+    setForm(1)
+    ns.RefreshAll()
+    Mock.Advance(0.2)
+    check(tick:IsShown() and tick:GetAlpha() == 1, "power tick: shows while Shifting Power is ready")
+    state.cooldowns[SP] = { isActive = true, start = Mock.time, duration = 20 }
+    Mock.Advance(0.2)
+    check(tick:IsShown() and tick:GetAlpha() == 0, "power tick: hidden while the cooldown is long")
+    Mock.Advance(17.5)
+    hints.UpdatePowerTick() -- the OnUpdate looks again every 0.1 s
+    check(tick:GetAlpha() == 1, "power tick: back within 3 seconds of ready")
+    state.cooldowns[SP] = { isActive = true, start = Mock.time, duration = 20 }
+    setCombat(true)
+    hints.UpdatePowerTick()
+    check(true, "power tick: a secret remaining time goes to SetAlpha without error")
+    setCombat(false)
+    ns.db.hints.powerTickNear = false
+    hints.UpdatePowerTick()
+    check(tick:GetAlpha() == 1, "power tick: always shown with the option off")
+    ns.db.hints.powerTickNear = true
+    state.cooldowns[SP] = nil
+    clean("power tick")
+end
+section_power_tick()
+
 local function section_barkskin_forms()
     -- Player report, 2026-11-21: Barkskin faded in Cat and Bear Form; on Forever it's every form.
     for _, kind in ipairs({ "cat", "bear", "moonkin", "travel", "caster" }) do

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The blue mark on the energy bar (Shifting Power's energy ceiling) now shows only while Shifting
+  Power is ready or within 3 seconds of it. Change the seconds, or have it always shown, under
+  Rotation Hints.
+
 ## 1.7.4
 
 - The timers on the target (Rip, Rake, Pounce, Lacerate, Faerie Fire, Demoralizing Roar, Moonfire,

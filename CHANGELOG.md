@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.7
+
+- Same as 1.7.6, which didn't reach CurseForge.
+
 ## 1.7.6
 
 - Abilities the target is out of range of (Feral Charge, Faerie Fire, ...) turn red-grey on the

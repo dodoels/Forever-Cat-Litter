@@ -25,7 +25,7 @@ jobs:
   release:
     name: Test, build, publish
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       CF_API_KEY: ${{ secrets.CURSE_TOKEN || secrets.CF_API_KEY }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && 'yes' || 'no' }}
@@ -82,11 +82,8 @@ jobs:
       # outside the addon changed (tests/run_upgrades.lua).
       - name: Upgrade tests
         run: |
-          status=0
-          for fixture in tests/fixtures/sv_*.lua; do
-            glua tests/run_upgrades.lua "$fixture" || status=1
-          done
-          exit $status
+          # In parallel: one fixture takes ~20 s and there is one per release (1.7.6 ran out of time).
+          ls tests/fixtures/sv_*.lua | xargs -P 4 -I{} glua tests/run_upgrades.lua {}
 
       - name: Build the zip
         run: python tools/package.py

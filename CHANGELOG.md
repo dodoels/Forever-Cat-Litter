@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.6
 
 - Abilities the target is out of range of (Feral Charge, Faerie Fire, ...) turn red-grey on the
   cooldown icons, as in the game's Cooldown Manager. A switch under Rotation Hints > Range.

@@ -357,6 +357,9 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["  counts: Undead"], "hints.immuneUndead")
     page:Toggle(L["  counts: Mechanical"], "hints.immuneMechanical")
 
+    page:Header(L["RANGE"])
+    page:Toggle(L["Tint abilities the target is out of range of"], "hints.outOfRange", L["On the cooldown icons, in every form, with the colour the game's Cooldown Manager uses. Abilities without a range are left alone. In dungeons the game sometimes hides the range: then nothing is tinted."])
+
     page:Header(L["CAT ROTATION HINTS"])
     page:Note(L["A hint is a highlighted border on the cooldown icon of the ability it is about, plus marks on the energy bar. Nothing scrolls and there is no extra row. A hint only shows if its ability is in one of your cooldown rows: track Ferocious Bite and Shifting Power in the game's Cooldown Manager."])
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
@@ -613,6 +616,33 @@ UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(pa
         return options
     end
 
+    page:Header(L["CLEARCASTING"])
+    page:Note(L["A file of your own when Clearcasting procs. The Clearcasting page also has a choice of built-in sounds. A sound at 4 or 5 combo points isn't possible: the game hides combo points from addons in combat."])
+    local cc = db.clearcast
+    page:Toggle(L["Enabled"], { get = function() return cc.enabled end, set = function(value)
+        cc.enabled = value
+    end })
+    page:TextField(L["Sound file"], function() return cc.path end, function(text)
+        cc.path = Sounds.NormalizePath(text)
+        if Sounds.CheckPath(cc.path) == "extension" then
+            ns.Print(L["Only .ogg, .wav and .mp3 files can be played."])
+        end
+        UI.SyncCurrent()
+    end, L["Path inside the game folder, ending in .ogg, .wav or .mp3."], 300)
+    page:Dropdown(L["Channel"], { get = function() return cc.channel end, set = function(value)
+        cc.channel = value
+    end }, channelChoices, L["Which volume slider in the game's sound settings controls it."])
+    page:Buttons(L["This sound"], {
+        { L["Test"], function()
+            if Sounds.CheckPath(cc.path) ~= "ok" then
+                ns.Print(L["Only .ogg, .wav and .mp3 files can be played."])
+            elseif not Sounds.Play(cc) then
+                ns.Print(string.format(L["Could not play %s. Check the path; a file added while the game is running may need a /reload or a restart."], cc.path))
+            end
+        end, 70 },
+    })
+
+    page:Header(L["ON YOUR CASTS"])
     if #db.rules == 0 then
         page:Note(L["No sounds yet. Press Add."])
     end

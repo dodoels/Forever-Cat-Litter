@@ -217,6 +217,7 @@ ns.DEFAULTS = {
         biteMinPoints = GD.cat.shred.biteMinPoints, -- Bite from this many combo points (4 or 5)
         power = GD.cat.shred.power, -- Shifting Power at or below this energy
         powerTickNear = true, -- its energy mark only while it is ready or about to be
+        outOfRange = true, -- cooldown icons tinted while the target is out of the spell's range
         powerTickBefore = 3, -- seconds of cooldown left from which the mark shows
         ripWindow = GD.cat.shred.ripWindow, -- seconds left on Rip that count as "about to expire"
         rakeWindow = 2,
@@ -282,6 +283,8 @@ ns.DEFAULTS = {
     sounds = {
         enabled = true,
         rules = {},
+        -- Fixed sounds (owner, 2026-11-22): a file of the player's own on these moments.
+        clearcast = { enabled = false, path = "", channel = "Master" },
     },
     cdTop = Row(36, 6, "hide"),
     cdBottom = Row(28, 8, "dim"),

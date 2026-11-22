@@ -1471,6 +1471,73 @@ local function section_power_tick()
 end
 section_power_tick()
 
+local function section_range()
+    -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
+    local CD = ns.modules.Cooldowns
+    setCombat(false)
+    setForm(1)
+    state.target = true
+    ns.RefreshAll()
+    local top = CD.rows.cdTop
+    local index
+    for i, entry in ipairs(top.entries) do
+        if entry.id == 1822 then index = i end
+    end
+    check(index ~= nil and state.rangeArmed and state.rangeArmed[1822], "range: the row's spells are armed for range events")
+    local icon = top.icons[index]
+    state.outOfRange = { [1822] = true }
+    Mock.Fire("SPELL_RANGE_CHECK_UPDATE", 1822, false, true)
+    Mock.Advance(0.05)
+    local r, g, b = icon.texture:GetVertexColor()
+    check(r ~= nil and r > g and g < 0.5, "range: out of range tints the icon")
+    state.outOfRange = { [1822] = false }
+    Mock.Fire("SPELL_RANGE_CHECK_UPDATE", 1822, true, true)
+    Mock.Advance(0.05)
+    r, g, b = icon.texture:GetVertexColor()
+    check(r == 1 and g == 1 and b == 1, "range: back in range, back to white")
+    state.outOfRange = { [1822] = true }
+    setCombat(true)
+    Mock.Fire("SPELL_RANGE_CHECK_UPDATE", 1822, false, true)
+    Mock.Advance(0.05)
+    r, g, b = icon.texture:GetVertexColor()
+    check(r == 1, "range: a secret answer reads as in range")
+    setCombat(false)
+    ns.db.hints.outOfRange = false
+    ns.RefreshAll()
+    Mock.Fire("SPELL_RANGE_CHECK_UPDATE", 1822, false, true)
+    Mock.Advance(0.05)
+    r = icon.texture:GetVertexColor()
+    check(r == 1 and not state.rangeArmed[1822], "range: switched off, no tint and nothing armed")
+    ns.db.hints.outOfRange = true
+    state.outOfRange = nil
+    ns.RefreshAll()
+    clean("range")
+end
+section_range()
+
+local function section_clearcast_sound()
+    -- Owner, 2026-11-22: a fixed sound of the player's own on Clearcasting's proc.
+    local played = {}
+    local saved = PlaySoundFile
+    PlaySoundFile = function(path, channel)
+        played[#played + 1] = path .. "|" .. tostring(channel)
+        return true, 1
+    end
+    ns.db.sounds.clearcast = { enabled = true, path = [[Interface\AddOns\MiaoSounds\cc.ogg]], channel = "SFX" }
+    ns.Fire("CLEARCAST_CHANGED", true, true)
+    check(played[1] == [[Interface\AddOns\MiaoSounds\cc.ogg|SFX]], "clearcast sound: plays on a new proc")
+    ns.Fire("CLEARCAST_CHANGED", false)
+    ns.Fire("CLEARCAST_CHANGED", true, false)
+    check(#played == 1, "clearcast sound: not when the proc was already up (reload, login)")
+    ns.db.sounds.clearcast.enabled = false
+    ns.Fire("CLEARCAST_CHANGED", true, true)
+    check(#played == 1, "clearcast sound: off by its switch")
+    ns.db.sounds.clearcast = { enabled = false, path = "", channel = "Master" }
+    PlaySoundFile = saved
+    clean("clearcast sound")
+end
+section_clearcast_sound()
+
 local function section_barkskin_forms()
     -- Player report, 2026-11-21: Barkskin faded in Cat and Bear Form; on Forever it's every form.
     for _, kind in ipairs({ "cat", "bear", "moonkin", "travel", "caster" }) do

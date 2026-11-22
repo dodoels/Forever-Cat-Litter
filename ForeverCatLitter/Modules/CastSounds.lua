@@ -137,7 +137,18 @@ function Sounds:Refresh()
     Build()
 end
 
+-- Fixed sounds: Clearcasting's proc (detected in combat by Clearcasting.lua). Combo points and
+-- energy can't have one: they are secret in combat, so the moment they reach a number can't be
+-- told (owner, 2026-11-22).
+local function OnClearcast(active, isNew)
+    local rule = ns.db.sounds.clearcast
+    if active and isNew and ns.db.sounds.enabled and type(rule) == "table" and rule.enabled then
+        Sounds.Play(rule)
+    end
+end
+
 function Sounds:OnEnable()
+    ns.Listen("CLEARCAST_CHANGED", OnClearcast)
     ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", OnSucceeded)
     ns.OnUnit("UNIT_SPELLCAST_START", OnStart)
     ns.OnUnit("UNIT_SPELLCAST_CHANNEL_START", OnStart)

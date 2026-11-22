@@ -173,7 +173,7 @@ local function Set(active, isNew)
     else
         HideAll()
     end
-    ns.Fire("CLEARCAST_CHANGED", active)
+    ns.Fire("CLEARCAST_CHANGED", active, isNew)
 end
 
 -- true / false, or nil when it can't be told right now.

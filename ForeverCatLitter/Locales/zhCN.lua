@@ -622,4 +622,10 @@ ns.RegisterLocale("zhCN", {
     ["The blue mark on the energy bar is Shifting Power's energy ceiling. With this on it shows only while Shifting Power is ready or its cooldown is about to end."] = "能量条上的蓝色刻度是变形之力的能量上限。打开后只在变形之力可用或冷却快结束时显示。",
     ["Shifting Power's mark: seconds before it's ready"] = "变形之力刻度：提前几秒显示",
     ["0: only once it's ready."] = "0：就绪后才显示。",
+    ["RANGE"] = "距离",
+    ["Tint abilities the target is out of range of"] = "目标超出距离时给技能图标染色",
+    ["On the cooldown icons, in every form, with the colour the game's Cooldown Manager uses. Abilities without a range are left alone. In dungeons the game sometimes hides the range: then nothing is tinted."] = "作用于所有形态的冷却图标，颜色和游戏自带冷却管理器一样。没有距离限制的技能不受影响。副本里游戏有时不提供距离，这时不会染色。",
+    ["CLEARCASTING"] = "清晰预兆",
+    ["A file of your own when Clearcasting procs. The Clearcasting page also has a choice of built-in sounds. A sound at 4 or 5 combo points isn't possible: the game hides combo points from addons in combat."] = "清晰预兆触发时播放你自己的音效文件。「清晰预兆」页也可以选内置音效。4 星、5 星的提示音做不到：战斗中游戏不让插件读取连击点数。",
+    ["ON YOUR CASTS"] = "施法时",
 })

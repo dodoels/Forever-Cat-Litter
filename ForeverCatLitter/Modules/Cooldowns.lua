@@ -169,6 +169,46 @@ end
 
 local UNUSABLE = { 0.4, 0.4, 0.4 }
 local NO_POWER = { 0.5, 0.5, 1 }
+-- Out of range (player request, 2026-11-21; owner: a hint, its switch under Rotation Hints): the
+-- tint the game's Cooldown Manager uses, read once; it outranks the others. C_Spell.IsSpellInRange
+-- is plain (Blizzard generated docs); only a readable false counts, so nil (no target, no range)
+-- and a secret answer (EllesmereUI: in instances) read as in range. Same approach as EllesmereUI's
+-- CDM: C_Spell.EnableSpellRangeCheck per spell, repaint on SPELL_RANGE_CHECK_UPDATE.
+local OUT_OF_RANGE = { 0.64, 0.15, 0.15 }
+if CooldownViewerConstants and CooldownViewerConstants.ITEM_NOT_IN_RANGE_COLOR then
+    local ok, r, g, b = pcall(CooldownViewerConstants.ITEM_NOT_IN_RANGE_COLOR.GetRGB, CooldownViewerConstants.ITEM_NOT_IN_RANGE_COLOR)
+    if ok and type(r) == "number" then
+        OUT_OF_RANGE = { r, g, b }
+    end
+end
+
+local function OutOfRange(spellID)
+    if not (ns.db.hints.outOfRange and C_Spell.IsSpellInRange and UnitExists and UnitExists("target")) then
+        return false
+    end
+    local ok, inRange = pcall(C_Spell.IsSpellInRange, spellID, "target")
+    return ok and not ns.IsSecret(inRange) and inRange == false
+end
+CD.OutOfRange = OutOfRange
+
+local armed = {} -- [spellID] = true while the engine reports its range changes to us
+local function ArmRange(wanted)
+    if not C_Spell.EnableSpellRangeCheck then
+        return
+    end
+    for id in pairs(armed) do
+        if not wanted[id] then
+            pcall(C_Spell.EnableSpellRangeCheck, id, false)
+            armed[id] = nil
+        end
+    end
+    for id in pairs(wanted) do
+        if not armed[id] then
+            pcall(C_Spell.EnableSpellRangeCheck, id, true)
+            armed[id] = true
+        end
+    end
+end
 
 -- Is the spell on a real cooldown (not just the global cooldown)? Plain boolean, or nil.
 local function SpellOnCooldown(spellID)
@@ -236,6 +276,9 @@ local function UpdateSpell(icon, entry, cfg)
                 r, g, b = UNUSABLE[1], UNUSABLE[2], UNUSABLE[3]
             end
         end
+    end
+    if OutOfRange(spellID) then
+        r, g, b = OUT_OF_RANGE[1], OUT_OF_RANGE[2], OUT_OF_RANGE[3]
     end
     icon.texture:SetVertexColor(r, g, b)
     return onCooldown
@@ -391,6 +434,19 @@ end
 local function BuildAll()
     BuildRow("cdTop")
     BuildRow("cdBottom")
+    local wanted = {}
+    if ns.db.hints.outOfRange then
+        for _, rowKey in ipairs({ "cdTop", "cdBottom" }) do
+            if rows[rowKey].holder:IsShown() then
+                for _, entry in ipairs(rows[rowKey].entries) do
+                    if entry.kind == "spell" then
+                        wanted[entry.id] = true
+                    end
+                end
+            end
+        end
+    end
+    ArmRange(wanted)
     ns.Fire("ROWS_BUILT")
 end
 
@@ -470,7 +526,7 @@ function CD:OnEnable()
     end
     for _, event in ipairs({
         "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "SPELL_UPDATE_CHARGES", "BAG_UPDATE_COOLDOWN",
-        "ACTIONBAR_UPDATE_COOLDOWN", "PLAYER_ENTERING_WORLD",
+        "ACTIONBAR_UPDATE_COOLDOWN", "PLAYER_ENTERING_WORLD", "SPELL_RANGE_CHECK_UPDATE", "PLAYER_TARGET_CHANGED",
     }) do
         ns.On(event, QueueUpdate)
     end

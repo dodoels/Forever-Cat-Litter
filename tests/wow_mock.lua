@@ -157,6 +157,11 @@ function Frame:SetAlpha(a)
     self.__alpha = a
 end
 function Frame:GetAlpha() return self.__alpha end
+function Frame:SetVertexColor(r, g, b, a) self.__vertex = { r, g, b, a } end
+function Frame:GetVertexColor()
+    local v = self.__vertex or { 1, 1, 1, 1 }
+    return v[1], v[2], v[3], v[4]
+end
 function Frame:SetCountdownMillisecondsThreshold(seconds) self.__tenths = seconds end
 function Frame:GetCountdownMillisecondsThreshold() return self.__tenths or 0 end
 function Frame:SetPoint(...) self.__points[#self.__points + 1] = { ... } end
@@ -491,6 +496,16 @@ function Duration:EvaluateRemainingDuration(curve)
 end
 function C_Spell.GetSpellCooldownDuration(id) return setmetatable({ spell = id }, Duration) end
 function C_Spell.IsSpellUsable() return true, false end
+-- Range: state.outOfRange[id] = true; state.rangeArmed[id] holds EnableSpellRangeCheck's calls.
+function C_Spell.IsSpellInRange(id)
+    if not state.target then return nil end
+    if state.outOfRange and state.outOfRange[id] ~= nil then return MaybeSecret(not state.outOfRange[id]) end
+    return MaybeSecret(true)
+end
+function C_Spell.EnableSpellRangeCheck(id, enable)
+    state.rangeArmed = state.rangeArmed or {}
+    state.rangeArmed[id] = enable or nil
+end
 function C_Spell.IsCurrentSpell(name) return state.currentSpell ~= nil and state.currentSpell == name end
 
 C_UnitAuras = {}

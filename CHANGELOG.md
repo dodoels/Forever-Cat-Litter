@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Abilities the target is out of range of (Feral Charge, Faerie Fire, ...) turn red-grey on the
+  cooldown icons, as in the game's Cooldown Manager. A switch under Rotation Hints > Range.
+- Cast Sounds: a sound file of your own when Clearcasting procs.
+
 ## 1.7.5
 
 - The blue mark on the energy bar (Shifting Power's energy ceiling) now shows only while Shifting

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.4
 
 - The timers on the target (Rip, Rake, Pounce, Lacerate, Faerie Fire, Demoralizing Roar, Moonfire,
   Insect Swarm) and the bleed immunity mark no longer go away when a form's rotation hints are

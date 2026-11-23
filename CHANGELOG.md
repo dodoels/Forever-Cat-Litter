@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Demoralizing Roar is in Cooldowns > "Add from the druid list". The game's Cooldown Manager only
+  offers it as a bar, so its time left on the target had no icon to show on.
+
 ## 1.7.7
 
 - Same as 1.7.6, which didn't reach CurseForge.

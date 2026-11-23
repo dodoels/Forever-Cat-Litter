@@ -1515,6 +1515,14 @@ local function section_range()
 end
 section_range()
 
+local function section_roar_in_list()
+    -- Owner, 2026-11-23: Demoralizing Roar in the druid list (the Cooldown Manager offers it only
+    -- as a bar), never in a row by default.
+    local entry = ns.Spells.CatalogueEntry(99)
+    check(entry ~= nil and entry.row == nil and entry.forms == "bear", "roar: in the druid list, no default row")
+end
+section_roar_in_list()
+
 local function section_clearcast_sound()
     -- Owner, 2026-11-22: a fixed sound of the player's own on Clearcasting's proc.
     local played = {}

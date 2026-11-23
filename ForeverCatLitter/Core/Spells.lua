@@ -85,6 +85,10 @@ S.COOLDOWNS = {
     { id = 6795, row = "top", forms = "bear" }, -- Growl
     { id = 5211, row = "top", forms = "bear" }, -- Bash
     { id = 22842, row = "top", forms = "bear" }, -- Frenzied Regeneration
+    -- Demoralizing Roar: the game's Cooldown Manager offers it only as a tracked bar, never as an
+    -- icon (owner, 2026-11-23), so its timer had no icon to sit on. Offered in "Add from the druid
+    -- list" only: no row, so it is never shown by default (the Cooldown Manager is the source).
+    { id = 99, forms = "bear" }, -- Demoralizing Roar
     { id = 5209, row = "bottom", forms = "bear" }, -- Challenging Roar
     { id = 408024, row = "bottom", forms = "feral" }, -- Survival Instincts
     -- Cat and Bear

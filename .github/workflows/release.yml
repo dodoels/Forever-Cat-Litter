@@ -1,5 +1,7 @@
 # Publishes a version when a tag is pushed (v1.0.0, v1.1.0-beta.1 ...):
-#   1. the same checks as CI; the tag must match `## Version` in the .toc
+#   1. tools/check.py; the tag must match `## Version` in the .toc. The tests are not run here:
+#      they run locally before the tag (python tools/test_all.py; owner, 2026-11-23, to save
+#      Actions minutes)
 #   2. a GitHub release with the installable zip
 #   3. an upload to CurseForge, if the project is set up (see below)
 # A tag with a hyphen is a pre-release on GitHub; a tag containing "alpha" or "beta" is uploaded
@@ -23,9 +25,9 @@ permissions:
 
 jobs:
   release:
-    name: Test, build, publish
+    name: Build, publish
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       CF_API_KEY: ${{ secrets.CURSE_TOKEN || secrets.CF_API_KEY }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && 'yes' || 'no' }}
@@ -35,18 +37,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.22"
-          cache: false
-
-      - name: Install Lua tools
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lua5.1
-          go install github.com/yuin/gopher-lua/cmd/glua@v1.1.1
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Version and tag
         id: version
@@ -61,29 +51,6 @@ jobs:
 
       - name: Structure, and the tag matches the .toc version
         run: python tools/check.py --tag "${{ steps.version.outputs.tag }}"
-
-      - name: Lua 5.1 syntax
-        run: |
-          status=0
-          while IFS= read -r file; do
-            luac5.1 -p "$file" || status=1
-          done < <(find ForeverCatLitter tests -name '*.lua' | sort)
-          exit $status
-
-      - name: Translations
-        run: python tools/locales.py
-
-      - name: Offline tests
-        run: |
-          glua tests/run.lua
-          glua tests/run_other_class.lua
-
-      # Every released version's saved variables, upgraded: settings kept, nothing errors, nothing
-      # outside the addon changed (tests/run_upgrades.lua).
-      - name: Upgrade tests
-        run: |
-          # In parallel: one fixture takes ~20 s and there is one per release (1.7.6 ran out of time).
-          ls tests/fixtures/sv_*.lua | xargs -P 4 -I{} glua tests/run_upgrades.lua {}
 
       - name: Build the zip
         run: python tools/package.py

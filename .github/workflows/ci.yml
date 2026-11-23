@@ -1,11 +1,9 @@
-# Runs on every push and pull request: checks the addon, runs the offline tests and builds the
-# installable zip. The zip is kept as a workflow artifact, so every green commit has a build.
+# Manual only ("Run workflow"): the tests run locally before each push and release
+# (python tools/test_all.py; owner, 2026-11-23, to save Actions minutes). Kept for a check on a
+# clean machine: checks the addon, runs the offline tests and builds the installable zip.
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

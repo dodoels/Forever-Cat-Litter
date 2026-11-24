@@ -1535,6 +1535,60 @@ local function section_arcs()
 end
 section_arcs()
 
+local function section_offsets()
+    -- Player request, 2026-11-24: offsets for the cooldown rows, the shapeshift counter and the
+    -- Clearcasting arcs. 0 by default; a moved row keeps its room, so nothing else moves.
+    local function point(frame)
+        local p = frame.__points[1]
+        return p and p[4], p and p[5]
+    end
+    ns.RefreshAll()
+    ns.modules.Layout.Apply()
+    local top = ns.modules.Cooldowns.rows.cdTop.holder
+    local x0, y0 = point(top)
+    local primaryBefore = { point(ns.modules.ResourceBars.primary) }
+    local comboBefore = { point(ns.modules.ComboPoints.frame) }
+    check(x0 == 0, "offsets: none by default")
+    ns.db.cdTop.x, ns.db.cdTop.y = 40, -300
+    ns.RefreshAll()
+    ns.modules.Layout.Apply()
+    local x1, y1 = point(top)
+    local px, py = point(ns.modules.ResourceBars.primary)
+    local cx, cy = point(ns.modules.ComboPoints.frame)
+    check(x1 == 40 and y1 == y0 - 300, "offsets: the top row moves")
+    check(px == primaryBefore[1] and py == primaryBefore[2] and cx == comboBefore[1] and cy == comboBefore[2], "offsets: nothing else moves")
+    ns.db.cdTop.x, ns.db.cdTop.y = 0, 0
+
+    local badge = ns.modules.ShiftCounter.shiftBadge
+    if badge then
+        ns.modules.Layout.Apply()
+        local bx, by = point(badge)
+        ns.db.shift.x, ns.db.shift.y = -25, 60
+        ns.modules.Layout.Apply()
+        local bx2, by2 = point(badge)
+        check(bx2 == bx - 25 and by2 == by + 60, "offsets: the shapeshift counter moves")
+        ns.db.shift.x, ns.db.shift.y = 0, 0
+    end
+
+    local left
+    for _, frame in ipairs(Mock.frames) do
+        if frame.__texture and tostring(frame.__texture):find("omen_side") and not left then
+            left = frame
+        end
+    end
+    ns.modules.Layout.Apply()
+    local ax, ay = point(left)
+    ns.db.omen.sideSpread, ns.db.omen.sideY = 30, 20
+    ns.modules.Layout.Apply()
+    local ax2, ay2 = point(left)
+    check(ax2 == ax - 30 and ay2 == ay + 20, "offsets: the arcs spread and move")
+    ns.db.omen.sideSpread, ns.db.omen.sideY = 0, 0
+    ns.RefreshAll()
+    ns.modules.Layout.Apply()
+    clean("offsets")
+end
+section_offsets()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

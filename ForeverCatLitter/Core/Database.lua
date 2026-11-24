@@ -32,6 +32,8 @@ local function Row(size, perRow, offForm)
         list = {}, -- custom mode: spell IDs, "slot:13", "item:1234"
         extra = {}, -- native mode: entries appended after the game's
         hidden = {}, -- native mode: [spellID] = true to leave out
+        x = 0, -- moved from its place in the stack (player request, 2026-11-24); the room stays
+        y = 0,
     }
 end
 
@@ -174,6 +176,8 @@ ns.DEFAULTS = {
         formShow = { cat = true, bear = true, moonkin = true, travel = true }, -- forms counted at all
         showPower = true,
         target = "auto", -- auto | cat | bear | moonkin | travel
+        x = 0, -- the whole counter moved from its place next to the bars
+        y = 0,
         icon = true, -- draw the spell icon behind the number
         fontSize = 14,
         zeroColor = { 1, 0.25, 0.2, 1 },
@@ -187,6 +191,8 @@ ns.DEFAULTS = {
         sideWidth = 1, -- the arcs' width and height, times their size that follows the bars
         sideHeight = 1,
         sideColor = { 0.3, 0.68, 1, 1 },
+        sideSpread = 0, -- each arc this much further out (negative: in), mirrored
+        sideY = 0, -- both arcs up or down
         glow = false, -- pulsing glow box around the bars
         glowColor = { 0.3, 0.68, 1, 1 },
         icon = true, -- a large icon with a timer

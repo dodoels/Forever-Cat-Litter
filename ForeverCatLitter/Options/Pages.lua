@@ -287,6 +287,8 @@ UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, funct
     page:Dropdown(L["Side"], "shift.side", Choices("SPLIT", "One on each side", "RIGHT", "Right of the bars", "LEFT", "Left of the bars"))
     page:Slider(L["Size (0 = as tall as the bars)"], "shift.size", 0, 64, 1, "%d")
     page:Slider(L["Gap"], "shift.gap", 0, 12, 1, "%d")
+    page:Slider(L["Horizontal offset"], "shift.x", -600, 600, 1, "%d", L["Moves the whole counter. With one on each side, both sides move together."])
+    page:Slider(L["Vertical offset"], "shift.y", -600, 600, 1, "%d", L["Moves the whole counter. With one on each side, both sides move together."])
     page:Toggle(L["Spell icon behind the number"], "shift.icon")
     page:Slider(L["Number size"], "shift.fontSize", 8, 32, 1, "%d")
     page:Slider(L["Highest number shown"], "shift.maxCount", 3, 20, 1, "%d", L["Higher counts show as this number with a plus sign."])
@@ -304,6 +306,8 @@ UI.RegisterPage("omen", function() return ns.L["Clearcasting"] end, function(pag
     page:Slider(L["Arc width"], "omen.sideWidth", 0.3, 3, 0.05, "%.2f", L["1 is the default. The arcs grow with the bars' height; this multiplies it."])
     page:Slider(L["Arc height"], "omen.sideHeight", 0.3, 3, 0.05, "%.2f", L["1 is the default. The arcs grow with the bars' height; this multiplies it."])
     page:Color(L["Arc colour"], "omen.sideColor", true)
+    page:Slider(L["Arc spacing"], "omen.sideSpread", -200, 400, 1, "%d", L["Moves both arcs further out (negative: closer in), the same on each side."])
+    page:Slider(L["Arc vertical offset"], "omen.sideY", -400, 400, 1, "%d")
     page:Color(L["Colour"], "omen.glowColor", false, L["The glow box, the flash, the timer line and the icon's glow."])
     page:Toggle(L["Pulsing glow box around the bars"], "omen.glow")
     page:Toggle(L["Flash when it procs"], "omen.flash")
@@ -450,6 +454,8 @@ local function RowSection(page, rowKey, title, single)
         page:Slider(L["Icons per line"], rowKey .. ".perRow", 1, 16, 1, "%d")
         page:Dropdown(L["Alignment"], rowKey .. ".align", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
     end
+    page:Slider(L["Horizontal offset"], rowKey .. ".x", -600, 600, 1, "%d", L["Moves this row away from its place. Its room in the HUD stays, so nothing else moves."])
+    page:Slider(L["Vertical offset"], rowKey .. ".y", -600, 600, 1, "%d", L["Moves this row away from its place. Its room in the HUD stays, so nothing else moves."])
     page:Dropdown(L["Abilities the current form cannot cast"], rowKey .. ".offForm", Choices("hide", "Hide", "dim", "Dim", "show", "Show"),
         L["From the game data: for example Primal Bite is Bear Form only and Starfire cannot be cast as a cat."])
 

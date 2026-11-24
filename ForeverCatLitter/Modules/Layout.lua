@@ -51,9 +51,18 @@ local function Order()
 end
 Layout.Order = Order
 
+-- The cooldown rows can be moved off their place (player request, 2026-11-24). Their room in the
+-- stack stays, so nothing else moves, on a shapeshift either.
+local MOVABLE = { cdTop = true, cdBottom = true }
+
 local function Place(key, frame, point, offset)
+    local x, y = 0, 0
+    local cfg = MOVABLE[key] and ns.db[key]
+    if type(cfg) == "table" then
+        x, y = tonumber(cfg.x) or 0, tonumber(cfg.y) or 0
+    end
     frame:ClearAllPoints()
-    frame:SetPoint(point, ns.hud, "CENTER", 0, offset)
+    frame:SetPoint(point, ns.hud, "CENTER", x, offset + y)
 end
 
 local function Apply()

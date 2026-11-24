@@ -631,4 +631,9 @@ ns.RegisterLocale("zhCN", {
     ["Arc colour"] = "光弧颜色",
     ["1 is the default. The arcs grow with the bars' height; this multiplies it."] = "1 是默认大小。光弧会跟着条的高度变大，这里在此基础上再乘一个倍数。",
     ["The glow box, the flash, the timer line and the icon's glow."] = "用于发光框、闪光、计时线和图标的光晕。",
+    ["Moves this row away from its place. Its room in the HUD stays, so nothing else moves."] = "把这一排从原来的位置挪开。它在 HUD 里占的位置会保留，其他部分不会跟着动。",
+    ["Moves the whole counter. With one on each side, both sides move together."] = "整个计数一起移动。左右各一个时，两边一起平移。",
+    ["Arc spacing"] = "光弧间距",
+    ["Moves both arcs further out (negative: closer in), the same on each side."] = "两侧光弧同时往外推（负数往里收），左右对称。",
+    ["Arc vertical offset"] = "光弧垂直偏移",
 })

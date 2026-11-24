@@ -355,14 +355,17 @@ function Shift:Place(top, bottom)
     local gap = cfg.gap
     local half = ns.db.hud.width / 2
     local leftX, rightX = -half - gap, half + gap
+    -- The whole counter can be moved (player request, 2026-11-24). The edges below stay where the
+    -- counter would be, so the Clearcasting arcs keep their place.
+    local dx, dy = tonumber(cfg.x) or 0, tonumber(cfg.y) or 0
 
     local function Put(badge, side, size, y)
         badge:ClearAllPoints()
         badge:SetSize(size, size)
         if side == "LEFT" then
-            badge:SetPoint("RIGHT", hud, "CENTER", leftX, y)
+            badge:SetPoint("RIGHT", hud, "CENTER", leftX + dx, y + dy)
         else
-            badge:SetPoint("LEFT", hud, "CENTER", rightX, y)
+            badge:SetPoint("LEFT", hud, "CENTER", rightX + dx, y + dy)
         end
     end
     local function Step(side, size)

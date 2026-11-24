@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Horizontal and vertical offsets for the cooldown rows (each row's page), the shapeshift counter
+  and Clearcasting's arcs (spacing and height). All 0 by default, so nothing moves until you set
+  them. A moved row keeps its room in the HUD, so the rest stays where it was.
+
 ## 1.7.9
 
 - Each combo point has its own colour (Resource Bars > Combo points). Your current colours are

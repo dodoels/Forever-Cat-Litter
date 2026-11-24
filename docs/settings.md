@@ -19,7 +19,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
 | `combo` | `enabled`, `height`, `gap`, `shape`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `formOrder` (list: cat / bear / moonkin / travel), `formShow.<form>`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
-| `omen` | `enabled`, `sides`, `sideWidth`, `sideHeight`, `sideColor`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
+| `omen` | `enabled`, `sides`, `sideWidth`, `sideHeight`, `sideColor`, `sideSpread`, `sideY`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showPounce`, `faerieFireIn` (cat / moonkin / caster / travel; Bear is `bear.faerieFire`), `showStacks`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `biteMinPoints` (4 / 5), `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor`, `showImmune`, `immuneElemental`, `immuneUndead`, `immuneMechanical`, `immuneColor`, `unknownColor`, `othersMark`, `othersColor` |
 | `hints.bear` | `enabled`, `primalBite`, `maul`, `maulRage`, `enrage`, `lacerate`, `lacerateWindow`, `faerieFire`, `demoRoar`, `debuffWindow`, `defensives`, `barkskinHealth`, `frenziedHealth`, `ticks` |
 | `hints.moonkin` | `enabled`, `moonfire`, `insectSwarm`, `dotWindow`, `eclipse`, `innervate`, `innervateMana`, `ticks` |

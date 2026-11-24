@@ -278,8 +278,8 @@ function Omen:Place(top, bottom)
     local size = math.max(56, extent * 2.6)
     g.height = size * (ns.db.omen.sideHeight or 1)
     g.width = size * 0.5 * (ns.db.omen.sideWidth or 1)
-    g.x = reach + g.width * 0.5
-    g.y = (top + bottom) / 2
+    g.x = reach + g.width * 0.5 + (tonumber(ns.db.omen.sideSpread) or 0)
+    g.y = (top + bottom) / 2 + (tonumber(ns.db.omen.sideY) or 0)
     sideLeft:ClearAllPoints()
     sideRight:ClearAllPoints()
     sideLeft:SetSize(g.width, g.height)

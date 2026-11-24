@@ -110,6 +110,8 @@ local MOVED = {
     ["castbar.mode"] = true, -- v7: an unreleased default "auto" becomes "replace"
     ["castbar.enabled"] = true, -- v8: the cast bar is off by default
     ["cdTop.extra"] = true, -- v10: Prowl and Pounce (added by v9) taken out of the top row
+    ["colors.combo"] = true, ["colors.comboLast"] = true, ["combo.useLastColor"] = true, -- v11: a colour per point
+    ["omen.sideScale"] = true, -- v11: the arcs' width and height
 }
 local changed = {}
 local function compare(old, new, prefix)
@@ -150,6 +152,14 @@ if fromVersion < 3 and type(old.mana) == "table" and old.mana.enabled == false t
 end
 if fromVersion < 4 then
     check(p.energy.showIn.travel == true, "v4: background energy in Travel Form")
+end
+if fromVersion < 11 and type(old.colors) == "table" and type(old.colors.combo) == "table" then
+    check(p.colors.combo1[1] == old.colors.combo[1] and p.colors.combo4[3] == old.colors.combo[3], "v11: points 1-4 keep the points colour")
+    local fifth = (type(old.combo) == "table" and old.combo.useLastColor == false) and old.colors.combo or old.colors.comboLast
+    check(type(fifth) ~= "table" or p.colors.combo5[2] == fifth[2], "v11: the fifth point keeps its colour")
+end
+if fromVersion < 11 and type(old.omen) == "table" and type(old.omen.sideScale) == "number" then
+    check(p.omen.sideWidth == old.omen.sideScale and p.omen.sideHeight == old.omen.sideScale, "v11: arc size became width and height")
 end
 if fromVersion < 8 then
     check(p.castbar.enabled == false, "v8: cast bar off")

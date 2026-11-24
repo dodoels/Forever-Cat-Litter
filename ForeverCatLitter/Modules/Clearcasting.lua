@@ -275,8 +275,9 @@ function Omen:Place(top, bottom)
     local counter = ns.modules.ShiftCounter
     local reach = math.max(half, -(counter.leftEdge or -half), counter.rightEdge or half)
     local g = sideGeometry
-    g.height = math.max(56, extent * 2.6) * (ns.db.omen.sideScale or 1)
-    g.width = g.height * 0.5
+    local size = math.max(56, extent * 2.6)
+    g.height = size * (ns.db.omen.sideHeight or 1)
+    g.width = size * 0.5 * (ns.db.omen.sideWidth or 1)
     g.x = reach + g.width * 0.5
     g.y = (top + bottom) / 2
     sideLeft:ClearAllPoints()
@@ -292,8 +293,9 @@ function Omen:Refresh()
     local cfg = db.omen
     local r, g, b = Style.Color(cfg.glowColor)
     glow:SetVertexColor(r, g, b, 1)
-    sideLeft:SetVertexColor(r, g, b, 1)
-    sideRight:SetVertexColor(r, g, b, 1)
+    local sr, sg, sb, sa = Style.Color(cfg.sideColor or cfg.glowColor)
+    sideLeft:SetVertexColor(sr, sg, sb, sa)
+    sideRight:SetVertexColor(sr, sg, sb, sa)
     iconGlow:SetVertexColor(r, g, b, 0.9)
     flash:SetVertexColor(r, g, b, 1)
 

@@ -405,7 +405,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 10 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 11 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -415,7 +415,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 10 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 11 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         -- 1.7.3: Prowl and Pounce out of the top row again (owner, 2026-11-21); older saves get none.
         old = { version = 8, profiles = { A = { cdTop = { extra = {} } } } }
         ForeverCatLitterDB = old
@@ -432,6 +432,23 @@ local function section_13()
         check(#b == 1 and b[1] == 22812 and old.profiles.B.cdBottom.extra[1] == 9005,
             "migration: other extras and the bottom row are left alone")
         check(p.mana.enabled and not p.mana.showIn.cat and not p.mana.showIn.bear, "migration: mana switched off becomes no form ticked")
+        -- 1.7.9: a colour per combo point; the arcs' own width, height and colour (players, 2026-11-23).
+        old = { version = 10, profiles = {
+            A = { colors = { combo = { 0.1, 0.2, 0.3, 1 }, comboLast = { 0.9, 0.8, 0.7, 1 } }, combo = { useLastColor = true },
+                omen = { sideScale = 1.5, glowColor = { 0.5, 0.4, 0.3, 1 } } },
+            B = { colors = { combo = { 0.1, 0.2, 0.3, 1 }, comboLast = { 0.9, 0.8, 0.7, 1 } }, combo = { useLastColor = false } },
+            C = { colors = { mana = { 0, 0, 1, 1 } } },
+        } }
+        ForeverCatLitterDB = old
+        ns.InitDatabase()
+        a, b = old.profiles.A, old.profiles.B
+        local c = old.profiles.C
+        check(a.colors.combo1[3] == 0.3 and a.colors.combo4[3] == 0.3 and a.colors.combo5[1] == 0.9, "migration: points 1-4 keep the points colour, 5 the fifth's")
+        check(a.colors.combo == nil and a.colors.comboLast == nil and a.combo.useLastColor == nil, "migration: the old colour settings are gone")
+        check(b.colors.combo5[1] == 0.1, "migration: fifth colour switched off: all five the same")
+        check(c.colors.combo1[1] == 0.92 and c.colors.combo5[1] == 1, "migration: untouched colours take the new defaults")
+        check(a.omen.sideWidth == 1.5 and a.omen.sideHeight == 1.5 and a.omen.sideScale == nil, "migration: arc size becomes width and height")
+        check(a.omen.sideColor[1] == 0.5 and c.omen.sideColor[1] == 0.3, "migration: arcs keep the alert's colour")
         ForeverCatLitterDB = saved
         ns.InitDatabase()
         ns.SelectProfile()
@@ -1470,6 +1487,53 @@ local function section_power_tick()
     clean("power tick")
 end
 section_power_tick()
+
+local function section_combo_colours()
+    -- Players, 2026-11-23: each combo point its own colour; by default the fifth stands out.
+    local combo = ns.modules.ComboPoints
+    ns.RefreshAll()
+    local seg = combo.segments
+    local r1 = seg[1].bar:GetStatusBarColor()
+    local r4 = seg[4].bar:GetStatusBarColor()
+    local r5 = seg[5].bar:GetStatusBarColor()
+    check(r1 == 0.92 and r4 == 0.92 and r5 == 1, "combo colours: default, points 1-4 alike and the fifth different")
+    ns.db.colors.combo3 = { 0.1, 0.9, 0.1, 1 }
+    ns.RefreshAll()
+    local r3, g3 = seg[3].bar:GetStatusBarColor()
+    check(r3 == 0.1 and g3 == 0.9 and seg[2].bar:GetStatusBarColor() == 0.92, "combo colours: one point changed on its own")
+    ns.db.colors.combo3 = { 0.92, 0.12, 0.1, 1 }
+    ns.RefreshAll()
+    clean("combo colours")
+end
+section_combo_colours()
+
+local function section_arcs()
+    -- Players, 2026-11-23: the Clearcasting arcs' width, height and colour.
+    local omen = ns.db.omen
+    ns.RefreshAll()
+    local left
+    for _, frame in ipairs(Mock.frames) do
+        if frame.__texture and tostring(frame.__texture):find("omen_side") and not left then
+            left = frame
+        end
+    end
+    check(left ~= nil, "arcs: found")
+    if left then
+        local w, h = left:GetSize()
+        omen.sideWidth, omen.sideHeight = 2, 0.5
+        omen.sideColor = { 1, 0, 0, 1 }
+        ns.RefreshAll()
+        local w2, h2 = left:GetSize()
+        local r, g = left:GetVertexColor()
+        check(math.abs(w2 - 2 * w) < 0.01 and math.abs(h2 - 0.5 * h) < 0.01, "arcs: width and height each scale")
+        check(r == 1 and g == 0, "arcs: their own colour")
+        omen.sideWidth, omen.sideHeight = 1, 1
+        omen.sideColor = { 0.3, 0.68, 1, 1 }
+        ns.RefreshAll()
+    end
+    clean("arcs")
+end
+section_arcs()
 
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).

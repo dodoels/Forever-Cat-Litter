@@ -8,7 +8,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | top level | `enabled`, `locked`, `theme`, `layout`, `themeEdited`, `layoutEdited` |
 | `hud` | `point`, `x`, `y`, `scale`, `width`, `gap`, `strata`, `alphaCombat`, `alphaIdle`, `visibility` (always / combat / target / combat_or_target), `hideMounted`, `order` |
 | `style` | `barTexture`, `font`, `fontSize`, `fontOutline`, `borderSize`, `borderColor`, `backdropColor`, `iconZoom`, `shadow` |
-| `colors` | `mana`, `energy`, `rage`, `combo`, `comboLast`, `backgroundEnergy`, `health`, `text`, `accent` |
+| `colors` | `mana`, `energy`, `rage`, `combo1` ... `combo5` (one per point), `backgroundEnergy`, `health`, `text`, `accent` |
 | `primary` | `enabled`, `height`, `text` (none / value / percent / both), `textAlign`, `spark`, `smooth` |
 | `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form), `empty` (bar / gap: a form with nothing for it) |
 | `mana` | `enabled` (kept true since 1.1.0; no form ticked = off), `text`, `showIn.cat`, `showIn.bear` |
@@ -17,9 +17,9 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `gcd` | `enabled`, `thickness` (default 1), `colorMode` (contrast / custom), `color` (custom), `head` |
 | `castbar` | `enabled` (off by default since DB v8), `mode` (replace: the game's own stops showing / auto: only while the game's isn't showing / always), `position` (below / above the whole HUD), `x`, `y`, `width` (0 = HUD width), `height`, `showIcon`, `showName`, `showTime`, `castColor`, `channelColor` |
 | `health` | `enabled` (default off), `height`, `text` (none / value / percent / both), `smooth` |
-| `combo` | `enabled`, `height`, `gap`, `shape`, `useLastColor`, `offForm` (bar / empty / gap), `emptyAlpha` |
+| `combo` | `enabled`, `height`, `gap`, `shape`, `offForm` (bar / empty / gap), `emptyAlpha` |
 | `shift` | `enabled`, `side` (LEFT / RIGHT / SPLIT), `size`, `gap`, `showShift`, `showOthers`, `formOrder` (list: cat / bear / moonkin / travel), `formShow.<form>`, `showPower`, `target`, `icon`, `fontSize`, `zeroColor`, `maxCount`, `powerCooldown` |
-| `omen` | `enabled`, `sides`, `sideScale`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
+| `omen` | `enabled`, `sides`, `sideWidth`, `sideHeight`, `sideColor`, `glow`, `glowColor`, `icon`, `iconSize`, `iconX`, `iconY`, `timer`, `sound`, `flash` |
 | `hints` | `enabled`, `preset` (auto / shred / claw / custom), `showRip`, `showRake`, `showPounce`, `faerieFireIn` (cat / moonkin / caster / travel; Bear is `bear.faerieFire`), `showStacks`, `showBite`, `showPower`, `showPool`, `ticks`, `tickColor`, `tick5Color`, `bite4`, `bite4cc`, `bite5`, `bite5cc`, `biteMinPoints` (4 / 5), `power`, `ripWindow`, `rakeWindow`, `glowColor`, `warnColor`, `poolColor`, `showImmune`, `immuneElemental`, `immuneUndead`, `immuneMechanical`, `immuneColor`, `unknownColor`, `othersMark`, `othersColor` |
 | `hints.bear` | `enabled`, `primalBite`, `maul`, `maulRage`, `enrage`, `lacerate`, `lacerateWindow`, `faerieFire`, `demoRoar`, `debuffWindow`, `defensives`, `barkskinHealth`, `frenziedHealth`, `ticks` |
 | `hints.moonkin` | `enabled`, `moonfire`, `insectSwarm`, `dotWindow`, `eclipse`, `innervate`, `innervateMana`, `ticks` |

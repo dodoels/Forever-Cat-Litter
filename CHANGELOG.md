@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Each combo point has its own colour (Resource Bars > Combo points). Your current colours are
+  kept: points 1 to 4 take the combo point colour, the fifth its own.
+- Clearcasting's arcs: their own width, height and colour. Your current size and colour are kept.
+
 ## 1.7.8
 
 - Demoralizing Roar is in Cooldowns > "Add from the druid list". The game's Cooldown Manager only

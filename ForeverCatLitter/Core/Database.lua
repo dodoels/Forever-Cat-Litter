@@ -13,7 +13,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 10
+local DB_VERSION = 11
 local DEFAULT_PROFILE = "Default"
 
 -- Prowl and Pounce, which 1.7.1 put in the top row and 1.7.3 takes out again (owner, 2026-11-21:
@@ -74,8 +74,12 @@ ns.DEFAULTS = {
         mana = { 0.22, 0.48, 0.95, 1 },
         energy = { 1, 0.76, 0.16, 1 },
         rage = { 0.86, 0.14, 0.12, 1 },
-        combo = { 0.92, 0.12, 0.1, 1 },
-        comboLast = { 1, 0.5, 0.08, 1 },
+        -- One colour per combo point (players, 2026-11-23); by default the fifth stands out.
+        combo1 = { 0.92, 0.12, 0.1, 1 },
+        combo2 = { 0.92, 0.12, 0.1, 1 },
+        combo3 = { 0.92, 0.12, 0.1, 1 },
+        combo4 = { 0.92, 0.12, 0.1, 1 },
+        combo5 = { 1, 0.5, 0.08, 1 },
         backgroundEnergy = { 0.95, 0.55, 0.1, 1 },
         health = { 0.24, 0.78, 0.3, 1 },
         text = { 1, 1, 1, 1 },
@@ -155,7 +159,6 @@ ns.DEFAULTS = {
         height = 9,
         gap = 2,
         shape = "square",
-        useLastColor = true,
         offForm = "bar", -- outside Cat Form: bar (a dark bar) | empty (empty points, dimmed) | gap
         emptyAlpha = 1, -- alpha of the empty slot's backdrop
     },
@@ -181,7 +184,9 @@ ns.DEFAULTS = {
     omen = {
         enabled = true,
         sides = true, -- bouncing arcs left and right of the bars
-        sideScale = 1,
+        sideWidth = 1, -- the arcs' width and height, times their size that follows the bars
+        sideHeight = 1,
+        sideColor = { 0.3, 0.68, 1, 1 },
         glow = false, -- pulsing glow box around the bars
         glowColor = { 0.3, 0.68, 1, 1 },
         icon = true, -- a large icon with a timer
@@ -308,6 +313,39 @@ local function NewProfile()
     return ns.DeepCopy(ns.DEFAULTS)
 end
 
+-- 1.7.9 (v11): a colour per combo point instead of "points" and "fifth point" (with its switch);
+-- the Clearcasting arcs got their own width, height and colour instead of one size and the
+-- alert's colour. Also run on imported profile strings, which can come from any version.
+local function ToV11(profile)
+    local colors = profile.colors
+    if type(colors) == "table" and colors.combo1 == nil and (colors.combo ~= nil or colors.comboLast ~= nil) then
+        local base = type(colors.combo) == "table" and colors.combo or ns.DEFAULTS.colors.combo1
+        local useLast = not (type(profile.combo) == "table" and profile.combo.useLastColor == false)
+        for i = 1, 4 do
+            colors["combo" .. i] = ns.DeepCopy(base)
+        end
+        local last = (useLast and type(colors.comboLast) == "table") and colors.comboLast
+            or (useLast and ns.DEFAULTS.colors.combo5) or base
+        colors.combo5 = ns.DeepCopy(last)
+    end
+    if type(colors) == "table" then
+        colors.combo, colors.comboLast = nil, nil
+    end
+    if type(profile.combo) == "table" then
+        profile.combo.useLastColor = nil
+    end
+    local omen = profile.omen
+    if type(omen) == "table" then
+        if omen.sideWidth == nil and type(omen.sideScale) == "number" then
+            omen.sideWidth, omen.sideHeight = omen.sideScale, omen.sideScale
+        end
+        omen.sideScale = nil
+        if omen.sideColor == nil and type(omen.glowColor) == "table" then
+            omen.sideColor = ns.DeepCopy(omen.glowColor)
+        end
+    end
+end
+
 local function Migrate(root)
     local from = tonumber(root.version) or DB_VERSION
     if from < 2 and type(root.profiles) == "table" then
@@ -422,6 +460,13 @@ local function Migrate(root)
                         table.remove(top.extra, index)
                     end
                 end
+            end
+        end
+    end
+    if from < 11 and type(root.profiles) == "table" then
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" then
+                ToV11(profile)
             end
         end
     end
@@ -739,6 +784,7 @@ function ns.ImportProfile(text)
     if not ok or type(parsed) ~= "table" then
         return false, "parse"
     end
+    ToV11(parsed)
     local clean = Sanitize(parsed, ns.DEFAULTS)
     ns.ApplyDefaults(clean, ns.DEFAULTS)
     local profile = ns.db

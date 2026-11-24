@@ -38,6 +38,7 @@ for i = 1, MAX do
     segment.bar:SetValue(0)
     segments[i] = segment
 end
+Combo.segments = segments
 
 local function InCat()
     return ns.db.combo.enabled and ns.Forms.kind == "cat"
@@ -99,7 +100,7 @@ function Combo:Refresh()
         local segment = segments[i]
         local cellLeft = startX + (i - 1) * (cell + gap)
         segment:ClearAllPoints()
-        local color = (i == MAX and cfg.useLastColor) and db.colors.comboLast or db.colors.combo
+        local color = db.colors["combo" .. i] or ns.DEFAULTS.colors["combo" .. i]
         local inset = 0
         if shape.square then
             local side = math.min(height, cell)

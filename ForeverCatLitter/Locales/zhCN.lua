@@ -94,7 +94,6 @@ ns.RegisterLocale("zhCN", {
     ["Mana"] = "法力",
     ["Energy"] = "能量",
     ["Rage"] = "怒气",
-    ["Fifth combo point"] = "第五个连击点",
     ["Text"] = "文字",
     ["Accent (options window)"] = "强调色（设置窗口）",
     ["Used when EllesmereUI's accent colour is not followed."] = "不跟随 EllesmereUI 强调色时使用。",
@@ -165,7 +164,6 @@ ns.RegisterLocale("zhCN", {
     ["Show combo points"] = "显示连击点",
     ["Shape"] = "形状",
     ["Gap"] = "间距",
-    ["Different colour for the fifth point"] = "第五个连击点使用不同颜色",
     ["Empty slot opacity"] = "空槽不透明度",
 
     -- Shapeshift counter
@@ -327,7 +325,6 @@ ns.RegisterLocale("zhCN", {
     ["Five points spread across the bar's width. The row keeps its room in every form, so the HUD does not shift."] = "五个连击点平铺在资源条的宽度上。这一行在任何形态下都保留位置，所以监控不会跳动。",
     ["Shaped points (circle, diamond, paw) are as large as the row is tall."] = "有形状的连击点（圆形、菱形、猫爪）大小等于这一行的高度。",
     ["Bouncing arcs left and right"] = "左右两侧的跳动光弧",
-    ["Arc size"] = "光弧大小",
     ["Colour"] = "颜色",
     ["Pulsing glow box around the bars"] = "资源条外圈脉冲光框",
     ["A hint is a highlighted border on the cooldown icon of the ability it is about, plus marks on the energy bar. Nothing scrolls and there is no extra row. A hint only shows if its ability is in one of your cooldown rows: track Ferocious Bite and Shifting Power in the game's Cooldown Manager."] = "提示就是在对应技能的冷却图标上加高亮边框，再加上能量条上的刻度。不滚动，也不多占一排。只有当该技能在你的冷却排里时提示才会出现：请在游戏的冷却管理器里追踪凶猛撕咬和变形之力。",
@@ -628,4 +625,10 @@ ns.RegisterLocale("zhCN", {
     ["CLEARCASTING"] = "清晰预兆",
     ["A file of your own when Clearcasting procs. The Clearcasting page also has a choice of built-in sounds. A sound at 4 or 5 combo points isn't possible: the game hides combo points from addons in combat."] = "清晰预兆触发时播放你自己的音效文件。「清晰预兆」页也可以选内置音效。4 星、5 星的提示音做不到：战斗中游戏不让插件读取连击点数。",
     ["ON YOUR CASTS"] = "施法时",
+    ["Combo point %d"] = "第 %d 个连击点",
+    ["Arc width"] = "光弧宽度",
+    ["Arc height"] = "光弧高度",
+    ["Arc colour"] = "光弧颜色",
+    ["1 is the default. The arcs grow with the bars' height; this multiplies it."] = "1 是默认大小。光弧会跟着条的高度变大，这里在此基础上再乘一个倍数。",
+    ["The glow box, the flash, the timer line and the icon's glow."] = "用于发光框、闪光、计时线和图标的光晕。",
 })

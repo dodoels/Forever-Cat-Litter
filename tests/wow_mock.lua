@@ -158,6 +158,18 @@ function Frame:SetAlpha(a)
 end
 function Frame:GetAlpha() return self.__alpha end
 function Frame:SetVertexColor(r, g, b, a) self.__vertex = { r, g, b, a } end
+function Frame:SetStatusBarColor(r, g, b, a)
+    for _, v in ipairs({ r, g, b, a }) do
+        if issecretvalue(v) then
+            Mock.violations[#Mock.violations + 1] = "SetStatusBarColor received a secret"
+        end
+    end
+    self.__barColor = { r, g, b, a }
+end
+function Frame:GetStatusBarColor()
+    local v = self.__barColor or { 1, 1, 1, 1 }
+    return v[1], v[2], v[3], v[4]
+end
 function Frame:GetVertexColor()
     local v = self.__vertex or { 1, 1, 1, 1 }
     return v[1], v[2], v[3], v[4]

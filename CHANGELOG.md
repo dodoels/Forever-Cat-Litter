@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.10
 
 - Horizontal and vertical offsets for the cooldown rows (each row's page), the shapeshift counter
   and Clearcasting's arcs (spacing and height). All 0 by default, so nothing moves until you set

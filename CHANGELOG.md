@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.9
 
 - Each combo point has its own colour (Resource Bars > Combo points). Your current colours are
   kept: points 1 to 4 take the combo point colour, the fifth its own.

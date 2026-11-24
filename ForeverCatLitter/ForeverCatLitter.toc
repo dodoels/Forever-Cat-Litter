@@ -9,7 +9,7 @@
 ## X-Website: https://miao.tips
 ## X-License: GPL-2.0-only
 ## X-Curse-Project-ID: 1810878
-## Version: 1.7.8
+## Version: 1.7.9
 ## SavedVariables: ForeverCatLitterDB
 ## OptionalDeps: EllesmereUI, LibSharedMedia-3.0
 ## IconTexture: Interface\AddOns\ForeverCatLitter\Media\Textures\logo

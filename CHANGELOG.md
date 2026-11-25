@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.11
 
 - Cooldowns > Both rows: "Show keybinds" puts the key bound on your action bars on each icon
   (the game's bars or EllesmereUI's), with its size, position and colour. Off by default.

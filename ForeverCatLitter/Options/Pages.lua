@@ -284,7 +284,8 @@ UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, funct
     end
 
     page:Header(L["LOOK"])
-    page:Dropdown(L["Side"], "shift.side", Choices("SPLIT", "One on each side", "RIGHT", "Right of the bars", "LEFT", "Left of the bars"))
+    page:Dropdown(L["Side"], "shift.side", Choices("SPLIT", "Shapeshifts left, Shifting Power right", "RIGHT", "Right of the bars", "LEFT", "Left of the bars"),
+        L["Shifting Power is a Feral talent and its count shows only in Cat Form; without it the right side stays empty."])
     page:Slider(L["Size (0 = as tall as the bars)"], "shift.size", 0, 64, 1, "%d")
     page:Slider(L["Gap"], "shift.gap", 0, 12, 1, "%d")
     page:Slider(L["Horizontal offset"], "shift.x", -600, 600, 1, "%d", L["Moves the whole counter. With one on each side, both sides move together."])

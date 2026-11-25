@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Shapeshift Counter: "One on each side" is now called "Shapeshifts left, Shifting Power right".
+  Shifting Power is a Feral talent shown in Cat Form only, so without it the right side is empty.
+
 ## 1.7.10
 
 - Horizontal and vertical offsets for the cooldown rows (each row's page), the shapeshift counter

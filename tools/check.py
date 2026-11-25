@@ -85,6 +85,12 @@ def main():
                 if name in code:
                     problems.append("%s is never used (it changes the player's setup): %s:%d" % (name, path, number))
 
+    # The licence notice on every Lua file (owner, 2026-11-25; tools/notice.py).
+    import notice
+    for path in notice.files():
+        if not open(path, encoding="utf-8").read().startswith(notice.NOTICE):
+            problems.append("no licence notice (run python tools/notice.py): " + os.path.relpath(path, BASE))
+
     version = re.search(r"^## Version: (.+)$", toc, flags=re.M)
     if not version:
         problems.append("no ## Version in the .toc")

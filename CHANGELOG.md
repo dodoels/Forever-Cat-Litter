@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.12
+
+- Every file of the addon now starts with its licence (GPL version 2), the author's name and the
+  tribute to Kuron. Nothing changes in the game.
+
 ## 1.7.11
 
 - Cooldowns > Both rows: "Show keybinds" puts the key bound on your action bars on each icon

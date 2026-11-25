@@ -1589,6 +1589,44 @@ local function section_offsets()
 end
 section_offsets()
 
+local function section_keybinds()
+    -- Player request, 2026-11-24: keybinds on the cooldown icons; owner: an option, off by default.
+    local CD = ns.modules.Cooldowns
+    setCombat(false)
+    setForm(1)
+    state.target = nil
+    state.bonusBar = 1 -- Cat Form: Action Bar 1 shows page 7 (slots 73-84)
+    state.actionSlots = { [1822] = { 75 } }
+    state.bindings = { ACTIONBUTTON3 = "3", MULTIACTIONBAR1BUTTON1 = "S-1" }
+    ns.RefreshAll()
+    local top = CD.rows.cdTop
+    local index
+    for i, entry in ipairs(top.entries) do
+        if entry.id == 1822 then index = i end
+    end
+    local icon = index and top.icons[index]
+    check(icon ~= nil and not ns.db.icons.keybind and not icon.keyText:IsShown(), "keybinds: off by default")
+    ns.db.icons.keybind = true
+    ns.RefreshAll()
+    check(icon.keyText:IsShown() and icon.keyText:GetText() == "3", "keybinds: the main bar's key for the form's page")
+    state.actionSlots = { [1822] = { 61, 99 } } -- Bottom Left bar, and Bear's page
+    ns.RefreshAll()
+    check(icon.keyText:GetText() == "S-1", "keybinds: a side bar beats another form's page")
+    state.bindings.MULTIACTIONBAR1BUTTON1 = "CTRL-Q"
+    Mock.Fire("UPDATE_BINDINGS")
+    Mock.Advance(0.05)
+    check(icon.keyText:GetText() == "CTRL-Q", "keybinds: follow a changed binding")
+    state.actionSlots = {}
+    Mock.Fire("ACTIONBAR_SLOT_CHANGED", 61)
+    Mock.Advance(0.05)
+    check(not icon.keyText:IsShown(), "keybinds: none when the ability left the bars")
+    ns.db.icons.keybind = false
+    state.actionSlots, state.bindings, state.bonusBar = nil, nil, nil
+    ns.RefreshAll()
+    clean("keybinds")
+end
+section_keybinds()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

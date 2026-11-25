@@ -637,4 +637,13 @@ ns.RegisterLocale("zhCN", {
     ["Arc spacing"] = "光弧间距",
     ["Moves both arcs further out (negative: closer in), the same on each side."] = "两侧光弧同时往外推（负数往里收），左右对称。",
     ["Arc vertical offset"] = "光弧垂直偏移",
+    ["Show keybinds"] = "显示按键",
+    ["The key bound to the ability on your action bars (the game's or EllesmereUI's). An ability that isn't on a bar, or is on another addon's bar, shows none."] = "显示这个技能在动作条上绑定的按键（游戏自带的或 EllesmereUI 的动作条）。没放在动作条上、或放在其他插件动作条上的技能不显示。",
+    ["Keybind text size"] = "按键字号",
+    ["Keybind position"] = "按键位置",
+    ["Keybind colour"] = "按键颜色",
+    ["Top left"] = "左上",
+    ["Top right"] = "右上",
+    ["Bottom left"] = "左下",
+    ["Bottom right"] = "右下",
 })

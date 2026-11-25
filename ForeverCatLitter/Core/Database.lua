@@ -289,6 +289,12 @@ ns.DEFAULTS = {
         readyAlpha = 1,
         hideReady = false, -- show an icon only while it is on cooldown
         dimUnusable = true, -- tint when out of power / wrong form
+        -- The key bound to the ability on the action bars (player request, 2026-11-24; owner:
+        -- an option, off by default).
+        keybind = false,
+        keybindSize = 11,
+        keybindAnchor = "TOPLEFT", -- TOPLEFT | TOPRIGHT | BOTTOMLEFT | BOTTOMRIGHT | CENTER
+        keybindColor = { 1, 1, 1, 1 },
     },
     -- Cast sounds (CastSounds.lua): { enabled, spell, path, when, channel, note } per rule.
     sounds = {

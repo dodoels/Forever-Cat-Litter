@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cooldowns > Both rows: "Show keybinds" puts the key bound on your action bars on each icon
+  (the game's bars or EllesmereUI's), with its size, position and colour. Off by default.
 - Shapeshift Counter: "One on each side" is now called "Shapeshifts left, Shifting Power right".
   Shifting Power is a Feral talent shown in Cat Form only, so without it the right side is empty.
 

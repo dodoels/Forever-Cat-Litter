@@ -96,6 +96,8 @@ polled every 0.2 s while visible.
 | Item / trinket cooldowns (`GetInventoryItemCooldown`, `C_Container.GetItemCooldown`) are plain | reported (EllesmereUI) |
 | The GCD is reported on spell 29515, not 61304 | reported (EllesmereUI PR 2240) |
 | Each spell rank has its own ID; `C_Spell.GetSpellInfo(name).spellID` is the known rank | reported (Catnip) |
+| `C_ActionBar.FindSpellActionButtons(spellID)` returns the action slots holding a spell; expects the base spell. Slot n = page ceil(n/12), button (n-1)%12+1; pages 3/4/5/6/13/14/15 = MULTIACTIONBAR3/4/2/1/5/6/7BUTTON, pages 1 and 7-10 = ACTIONBUTTON (7-10: bonus bars, 6 + GetBonusBarOffset()) | source (Blizzard generated docs; MultiActionBars.xml / .lua, forever branch, 2026-11-24; EllesmereUI BAR_SLOT_OFFSETS / BINDING_MAP agree). **Not yet seen in game** (keybinds option, 2026-11-24) |
+| EllesmereUI's bars bind keys to the same native commands (its Bar9 / Bar10: EUI_BAR9/10_BUTTONn), so `GetBindingKey(command)` gives the key | source (EllesmereUI EUI_ActionBars_Keybinds.lua, 2026-11-24) |
 
 ## Clearcasting through cost
 

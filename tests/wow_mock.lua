@@ -476,6 +476,15 @@ C_CurveUtil = {
 }
 
 C_Spell = {}
+-- Action bars: state.actionSlots[spellID] = { slot, ... }; state.bindings[command] = key.
+C_ActionBar = {}
+function C_ActionBar.FindSpellActionButtons(id)
+    return (state.actionSlots and state.actionSlots[id]) or {}
+end
+function GetBindingKey(command) return state.bindings and state.bindings[command] or nil end
+function GetBindingText(key) return key end
+function GetBonusBarOffset() return state.bonusBar or 0 end
+function GetActionBarPage() return 1 end
 function C_Spell.GetSpellName(id) return state.names[id] or ("Spell " .. id) end
 function C_Spell.GetSpellTexture(id) return "icon:" .. id end
 function C_Spell.GetSpellInfo(nameOrID)

@@ -151,7 +151,134 @@ local function CreateIcon(holder)
     icon.cooldown = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
     icon.cooldown:SetDrawEdge(false)
     icon.onCooldown = nil
+    -- Above the swipe, so the key stays readable while on cooldown.
+    icon.keyFrame = CreateFrame("Frame", nil, icon)
+    icon.keyFrame:SetAllPoints(icon)
+    icon.keyFrame:SetFrameLevel(icon:GetFrameLevel() + 4)
+    icon.keyText = icon.keyFrame:CreateFontString(nil, "OVERLAY")
+    icon.keyText:Hide()
     return icon
+end
+
+---------------------------------------------------------------------------------------------------
+-- Keybinds (player request, 2026-11-24; owner: an option, off by default)
+---------------------------------------------------------------------------------------------------
+-- Where the spell sits on the action bars (C_ActionBar.FindSpellActionButtons, plain, Blizzard
+-- generated docs), then the key bound to that slot's command. Slot n is page ceil(n / 12),
+-- button (n - 1) % 12 + 1. Pages and commands from Blizzard's MultiActionBars.xml / .lua
+-- (Gethe/wow-ui-source, forever) and EllesmereUI's BAR_SLOT_OFFSETS / BINDING_MAP, which agree:
+-- EllesmereUI binds its bars to these same native commands (Bar9 and Bar10 to its own).
+-- Pages 1 and 7-10 are what Action Bar 1 shows (7-10: the forms' bonus bars, page 6 + offset).
+-- Bindings don't change in combat; a bar from another addon with its own commands shows nothing.
+local MULTI_BAR = {
+    [3] = "MULTIACTIONBAR3BUTTON", [4] = "MULTIACTIONBAR4BUTTON", [5] = "MULTIACTIONBAR2BUTTON",
+    [6] = "MULTIACTIONBAR1BUTTON", [13] = "MULTIACTIONBAR5BUTTON", [14] = "MULTIACTIONBAR6BUTTON",
+    [15] = "MULTIACTIONBAR7BUTTON",
+}
+
+local function MainPage()
+    local offset = GetBonusBarOffset and tonumber((select(2, pcall(GetBonusBarOffset)))) or 0
+    if offset and offset > 0 then
+        return 6 + offset
+    end
+    return GetActionBarPage and tonumber((select(2, pcall(GetActionBarPage)))) or 1
+end
+
+local function KeyFor(command)
+    local ok, key = pcall(GetBindingKey, command)
+    if ok and type(key) == "string" and key ~= "" then
+        return key
+    end
+end
+
+-- The key of one slot and how good a match it is (lower is better), or nil.
+local function SlotKey(slot, mainPage)
+    local page, button = math.floor((slot - 1) / 12) + 1, (slot - 1) % 12 + 1
+    if MULTI_BAR[page] then
+        local key = KeyFor(MULTI_BAR[page] .. button)
+        return key, 1
+    end
+    if page == 1 or (page >= 7 and page <= 10) then
+        local key = KeyFor("ACTIONBUTTON" .. button)
+        if not key and page == 10 then
+            key = KeyFor("EUI_BAR10_BUTTON" .. button)
+        end
+        return key, page == mainPage and 0 or 2
+    end
+    if page == 2 then
+        return KeyFor("EUI_BAR9_BUTTON" .. button) or (mainPage == 2 and KeyFor("ACTIONBUTTON" .. button)), 3
+    end
+end
+
+local function SpellKey(spellID, mainPage)
+    if not (C_ActionBar and C_ActionBar.FindSpellActionButtons and GetBindingKey) then
+        return nil
+    end
+    local best, bestRank
+    local ids = { spellID }
+    local known = S.Known(spellID)
+    if known and known ~= spellID then
+        ids[2] = known
+    end
+    for _, id in ipairs(ids) do
+        local ok, slots = pcall(C_ActionBar.FindSpellActionButtons, id)
+        if ok and type(slots) == "table" then
+            for _, slot in ipairs(slots) do
+                if type(slot) == "number" and not ns.IsSecret(slot) then
+                    local key, rank = SlotKey(slot, mainPage)
+                    if key and (not bestRank or rank < bestRank) then
+                        best, bestRank = key, rank
+                    end
+                end
+            end
+        end
+    end
+    if not best then
+        return nil
+    end
+    local okText, text = pcall(GetBindingText, best, true)
+    return (okText and type(text) == "string" and text ~= "") and text or best
+end
+CD.SpellKey = SpellKey
+
+local function ApplyKeybinds()
+    local cfg = ns.db.icons
+    local mainPage = cfg.keybind and MainPage() or 1
+    for _, rowKey in ipairs({ "cdTop", "cdBottom" }) do
+        local row = rows[rowKey]
+        for index, icon in ipairs(row.icons) do
+            local entry = row.entries[index]
+            local text = cfg.keybind and entry and entry.kind == "spell" and SpellKey(entry.id, mainPage)
+            if text then
+                Style.SetFont(icon.keyText, cfg.keybindSize)
+                icon.keyText:SetTextColor(Style.Color(cfg.keybindColor))
+                icon.keyText:ClearAllPoints()
+                local anchor = cfg.keybindAnchor or "TOPLEFT"
+                local x = anchor:find("LEFT") and 2 or (anchor:find("RIGHT") and -2 or 0)
+                local y = anchor:find("TOP") and -2 or (anchor:find("BOTTOM") and 2 or 0)
+                icon.keyText:SetPoint(anchor, icon, anchor, x, y)
+                icon.keyText:SetText(text)
+                icon.keyText:Show()
+            else
+                icon.keyText:Hide()
+            end
+        end
+    end
+end
+CD.ApplyKeybinds = ApplyKeybinds
+
+-- Slot changes come in storms (macros re-resolving): once a frame at most, and only when on.
+local keybindQueued = false
+local function RunKeybinds()
+    keybindQueued = false
+    ApplyKeybinds()
+end
+local function QueueKeybinds()
+    if keybindQueued or not ns.db.icons.keybind then
+        return
+    end
+    keybindQueued = true
+    C_Timer.After(0, RunKeybinds)
 end
 
 local function EntryTexture(entry)
@@ -447,6 +574,7 @@ local function BuildAll()
         end
     end
     ArmRange(wanted)
+    ApplyKeybinds()
     ns.Fire("ROWS_BUILT")
 end
 
@@ -532,6 +660,9 @@ function CD:OnEnable()
     end
     ns.On("SPELLS_CHANGED", QueueRebuild)
     ns.On("PLAYER_EQUIPMENT_CHANGED", QueueRebuild)
+    for _, event in ipairs({ "UPDATE_BINDINGS", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BONUS_ACTIONBAR", "ACTIONBAR_PAGE_CHANGED" }) do
+        ns.On(event, QueueKeybinds)
+    end
     ns.Listen("CDM_CHANGED", QueueRebuild)
     -- Rebuilt at once on a form change (not next frame), so the layout pass that follows in the
     -- same event already sees the new rows and nothing is drawn in a stale place for a frame.

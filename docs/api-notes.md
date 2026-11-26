@@ -299,6 +299,14 @@ Module detection by addon folder name (`EllesmereUICooldownManager`, `EllesmereU
 its bars are `ERB_PrimaryBar`, `ERB_SecondaryFrame`, `ECME_CDMBar_cooldowns` etc. On Forever its
 resource bars are off by default and its Cooldown Manager on. *source (its repository).*
 
+Unlock mode also calls `savePos` + `applyPos` **outside** an unlock session: its spec / conditional
+layouts are re-applied (`EUI_SpecOverrides_Layers.lua`) and its saved-position pass runs at
+login, after its Cooldown Manager settles and on spec changes. A layout that never saw a move made
+by our own handle put the HUD back to the default on every loading screen (ShiFty, 2026-11-25;
+unregistering kept it in place: *reported*). We take `savePos` / `clearPos` only while
+`EllesmereUI.IsUnlockModeActive()` is true; its Save & Exit commits before the session flag
+clears (`EUI_UnlockMode_Session.lua` `RequestClose`). *source (installed copy, 2026-11-26).*
+
 Unlock mode (9.8.8, `EUI_UnlockMode_Positions.lua`): `savePos(key, point, relPoint, x, y)` gets
 CENTER/CENTER offsets in **UIParent units** (`ConvertToCenterPos` multiplies by the frame's
 scale ratio) and the frame is placed by dividing that ratio back out, so an element that keeps

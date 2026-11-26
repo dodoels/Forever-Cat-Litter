@@ -795,6 +795,15 @@ local function InitButton(button, key, size, window, color, path, present, stack
     cooldown:SetAllPoints(button)
     cooldown:SetDrawEdge(false)
     cooldown:SetReverse(true)
+    -- The swipe takes the icons' shape (player report, 2026-11-25: round icons, square swipe).
+    -- These buttons can't be touched after setup, so a new shape shows after a reload.
+    local shape = ns.Media.IconShape(ns.db.icons.shape)
+    if cooldown.SetSwipeTexture then
+        pcall(cooldown.SetSwipeTexture, cooldown, shape.mask or ns.Media.WHITE)
+    end
+    if cooldown.SetUseCircularEdge then
+        pcall(cooldown.SetUseCircularEdge, cooldown, shape.circular and true or false)
+    end
     if present then
         -- Eclipse: the border alone; Starfire's own cooldown swipe stays readable.
         cooldown:SetDrawSwipe(false)

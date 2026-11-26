@@ -119,7 +119,15 @@ local function RegisterUnlock()
         -- EllesmereUI hands over and expects offsets in UIParent units (it scales by the frame's
         -- scale itself when placing a frame); db.hud.x / y are in the HUD's own units, as SetPoint
         -- takes them. Convert both ways, or a scaled HUD lands elsewhere after a save.
+        -- EllesmereUI also writes positions outside its unlock mode: when it re-applies its saved
+        -- layouts at login, on loading screens and on spec changes. Its layout never saw a move
+        -- made with /miao unlock, so it put the HUD back to the default (ShiFty, 2026-11-25:
+        -- turning this registration off kept the HUD in place). Only a move made in its unlock
+        -- mode is taken; otherwise the HUD keeps the player's place and loadPos tells it so.
         savePos = function(_, point, relPoint, x, y)
+            if not E.OwnsPosition() then
+                return
+            end
             local db = ns.db.hud
             local scale = ns.hud:GetScale() or 1
             if scale <= 0 then
@@ -134,6 +142,9 @@ local function RegisterUnlock()
             return { point = db.point or "CENTER", relPoint = db.point or "CENTER", x = (db.x or 0) * scale, y = (db.y or 0) * scale }
         end,
         clearPos = function()
+            if not E.OwnsPosition() then
+                return
+            end
             local db = ns.db.hud
             db.point, db.x, db.y = "CENTER", ns.DEFAULTS.hud.x, ns.DEFAULTS.hud.y
         end,

@@ -244,6 +244,8 @@ function Frame:SetVerticalScroll(v) self.__scroll = v end
 function Frame:SetScrollChild(child) self.__scrollChild = child end
 function Frame:IsMouseOver() return false end
 function Frame:StartMoving() end
+function Frame:SetSwipeTexture(texture) self.__swipe = texture end
+function Frame:SetUseCircularEdge(on) self.__circular = on end
 function Frame:StopMovingOrSizing() end
 -- AuraContainer
 function Frame:SetAuraGroupFilterString(key, filter) self.__filter = filter end

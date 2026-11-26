@@ -814,6 +814,19 @@ local function section_bear_moonkin()
     setCombat(false)
     setPower(MANA, 5000, "MANA")
 
+    -- The aura timers' swipe takes the icon shape they were built with (player report,
+    -- 2026-11-25: round icons kept a square swipe). Built square here: a plain swipe.
+    local auraSwipes, plainSwipes = 0, 0
+    for _, frame in ipairs(Mock.frames) do
+        if frame.__kind == "Cooldown" and frame.__parent and frame.__parent.__kind == "AuraButton" then
+            auraSwipes = auraSwipes + 1
+            if frame.__swipe == ns.Media.WHITE and frame.__circular == false then
+                plainSwipes = plainSwipes + 1
+            end
+        end
+    end
+    check(auraSwipes > 0 and plainSwipes == auraSwipes, "icons: aura timer swipes take the shape they were built with")
+
     -- Icon shapes.
     ns.db.icons.shape = "circle"
     ns.db.icons.overlay = "both"
@@ -875,6 +888,8 @@ local function section_position()
     EllesmereUI = {
         MakeUnlockElement = function(opts) return opts end,
         RegisterUnlockElements = function(_, list) element = list[1] end,
+        IsUnlockModeActive = function() return EllesmereUI.active end,
+        active = true,
     }
     ns.db.ellesmere.unlock = true
     ns.db.hud.scale = 2
@@ -885,6 +900,12 @@ local function section_position()
         check(ns.db.hud.x == 50 and ns.db.hud.y == -150, "position: EllesmereUI's offsets saved in the HUD's own units")
         local pos = element.loadPos("ForeverCatLitter_HUD")
         check(pos.x == 100 and pos.y == -300, "position: and handed back in EllesmereUI's units")
+        -- Outside its unlock mode (its layouts re-applied at login / loading screens) it can't
+        -- move the HUD back (ShiFty, 2026-11-25).
+        EllesmereUI.active = false
+        element.savePos("ForeverCatLitter_HUD", "CENTER", "CENTER", 0, -340)
+        element.clearPos("ForeverCatLitter_HUD")
+        check(ns.db.hud.x == 50 and ns.db.hud.y == -150, "position: EllesmereUI can't write it outside its unlock mode")
     end
     EllesmereUI = nil
 

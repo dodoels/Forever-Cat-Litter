@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- With EllesmereUI, the HUD no longer goes back to its default place after a loading screen or
+  a relog when you moved it with /miao unlock. Moving it in EllesmereUI's unlock mode still works.
+- Round and rounded icons: the Rip, Rake, Lacerate and other timers now darken in the icon's
+  shape instead of a square (after a /reload).
+
 ## 1.7.12
 
 - Every file of the addon now starts with its licence (GPL version 2), the author's name and the

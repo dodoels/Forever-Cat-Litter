@@ -313,6 +313,7 @@ ns.DEFAULTS = {
         swipeAlpha = 0.7, -- darkness of the cooldown swipe
         showNumbers = true, -- Blizzard's countdown numbers on the swipe
         tenthsBelow = 0, -- seconds left below which the numbers show one decimal (0: the game's own)
+        countdownSize = 0, -- size of the countdown numbers (0: the game's own)
         showSwipe = true,
         desaturate = true, -- grey while on cooldown
         cooldownAlpha = 1,

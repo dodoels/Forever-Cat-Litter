@@ -245,6 +245,13 @@ function Frame:SetScrollChild(child) self.__scrollChild = child end
 function Frame:IsMouseOver() return false end
 function Frame:StartMoving() end
 function Frame:SetSwipeTexture(texture) self.__swipe = texture end
+function Frame:GetCountdownFontString()
+    if not self.__countdown then
+        self.__countdown = NewObject("FontString", self)
+        self.__countdown:SetFont("Fonts/FRIZQT__.TTF", 16, "OUTLINE")
+    end
+    return self.__countdown
+end
 function Frame:SetUseCircularEdge(on) self.__circular = on end
 function Frame:StopMovingOrSizing() end
 -- AuraContainer

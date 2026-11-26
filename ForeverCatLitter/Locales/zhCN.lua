@@ -676,4 +676,7 @@ ns.RegisterLocale("zhCN", {
     ["Top right"] = "右上",
     ["Bottom left"] = "左下",
     ["Bottom right"] = "右下",
+    ["Countdown text size"] = "冷却数字大小",
+    ["0: the game's own size. The aura timers take it after a /reload."] = "0：用游戏自己的大小。光环计时要 /reload 后才会变。",
+    ["Long keys are shortened (sSp for Shift-Space) and made smaller if they still don't fit."] = "长按键会缩写（Shift-空格显示为 sSp），还放不下会自动缩小。",
 })

@@ -211,6 +211,28 @@ function Style.ApplyTenths(cooldown)
     pcall(cooldown.SetCountdownMillisecondsThreshold, cooldown, below > 0 and below or cooldown.__ownTenths)
 end
 
+-- The countdown numbers' size (icons.countdownSize, owner 2026-11-26). The game's own font and
+-- outline are kept; 0 puts its own size back.
+function Style.ApplyCountdownSize(cooldown)
+    if not (cooldown and cooldown.GetCountdownFontString) then
+        return
+    end
+    local ok, fontString = pcall(cooldown.GetCountdownFontString, cooldown)
+    if not (ok and fontString and fontString.GetFont) then
+        return
+    end
+    if cooldown.__ownFont == nil then
+        local path, size, flags = fontString:GetFont()
+        cooldown.__ownFont = path and { path, size, flags } or false
+    end
+    local own = cooldown.__ownFont
+    if not own then
+        return
+    end
+    local size = tonumber(ns.db.icons.countdownSize) or 0
+    pcall(fontString.SetFont, fontString, own[1], size > 0 and size or own[2], own[3] or "")
+end
+
 function Style.ApplyIconLook(frame, extra)
     local cfg = ns.db.icons
     local style = ns.db.style

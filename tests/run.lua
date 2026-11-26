@@ -1618,7 +1618,7 @@ local function section_keybinds()
     state.target = nil
     state.bonusBar = 1 -- Cat Form: Action Bar 1 shows page 7 (slots 73-84)
     state.actionSlots = { [1822] = { 75 } }
-    state.bindings = { ACTIONBUTTON3 = "3", MULTIACTIONBAR1BUTTON1 = "S-1" }
+    state.bindings = { ACTIONBUTTON3 = "3", MULTIACTIONBAR1BUTTON1 = "SHIFT-1" }
     ns.RefreshAll()
     local top = CD.rows.cdTop
     local index
@@ -1632,11 +1632,22 @@ local function section_keybinds()
     check(icon.keyText:IsShown() and icon.keyText:GetText() == "3", "keybinds: the main bar's key for the form's page")
     state.actionSlots = { [1822] = { 61, 99 } } -- Bottom Left bar, and Bear's page
     ns.RefreshAll()
-    check(icon.keyText:GetText() == "S-1", "keybinds: a side bar beats another form's page")
+    check(icon.keyText:GetText() == "s1", "keybinds: a side bar beats another form's page")
     state.bindings.MULTIACTIONBAR1BUTTON1 = "CTRL-Q"
     Mock.Fire("UPDATE_BINDINGS")
     Mock.Advance(0.05)
-    check(icon.keyText:GetText() == "CTRL-Q", "keybinds: follow a changed binding")
+    check(icon.keyText:GetText() == "cQ", "keybinds: follow a changed binding")
+    -- Short names (owner, 2026-11-26: "s-空格键" overflowed the icon).
+    check(CD.ShortKey("SHIFT-SPACE") == "sSp" and CD.ShortKey("CTRL-ALT-BUTTON4") == "caM4"
+        and CD.ShortKey("NUMPAD5") == "N5" and CD.ShortKey("MOUSEWHEELUP") == "WU" and CD.ShortKey("-") == "-",
+        "keybinds: long keys shortened")
+    -- Still too wide: smaller, down to 6 (the mock's text is 40 wide).
+    icon:SetSize(30, 30)
+    ns.db.icons.keybindSize = 14
+    CD.ApplyKeybinds()
+    local _, fitted = icon.keyText:GetFont()
+    check(fitted == 6, "keybinds: too wide text made smaller")
+    ns.db.icons.keybindSize = 11
     state.actionSlots = {}
     Mock.Fire("ACTIONBAR_SLOT_CHANGED", 61)
     Mock.Advance(0.05)
@@ -1647,6 +1658,23 @@ local function section_keybinds()
     clean("keybinds")
 end
 section_keybinds()
+
+local function section_countdown_size()
+    -- Owner, 2026-11-26: the countdown numbers' size; 0 keeps the game's own.
+    local icon = ns.modules.Cooldowns.rows.cdTop.icons[1]
+    local fontString = icon and icon.cooldown:GetCountdownFontString()
+    local _, own = fontString:GetFont()
+    ns.db.icons.countdownSize = 20
+    ns.RefreshAll()
+    local _, size = fontString:GetFont()
+    check(size == 20, "countdown: numbers take the size")
+    ns.db.icons.countdownSize = 0
+    ns.RefreshAll()
+    _, size = fontString:GetFont()
+    check(size == own, "countdown: 0 puts the game's size back")
+    clean("countdown")
+end
+section_countdown_size()
 
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).

@@ -601,6 +601,8 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
     page:Toggle(L["Countdown numbers"], "icons.showNumbers")
     page:Slider(L["One decimal below (seconds)"], "icons.tenthsBelow", 0, 60, 1, "%d",
         L["Cooldowns and time left show tenths of a second (8.7) below this many seconds. 0: as the game shows them. The aura timers take it after a /reload."])
+    page:Slider(L["Countdown text size"], "icons.countdownSize", 0, 30, 1, "%d",
+        L["0: the game's own size. The aura timers take it after a /reload."])
     page:Toggle(L["Cooldown swipe"], "icons.showSwipe")
     page:Toggle(L["Grey out while on cooldown"], "icons.desaturate")
     page:Toggle(L["Tint when not usable"], "icons.dimUnusable")
@@ -608,7 +610,7 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
     page:Slider(L["Opacity when ready"], "icons.readyAlpha", 0, 1, 0.05, "%.2f")
     page:Slider(L["Opacity on cooldown"], "icons.cooldownAlpha", 0, 1, 0.05, "%.2f")
     page:Toggle(L["Show keybinds"], "icons.keybind", L["The key bound to the ability on your action bars (the game's or EllesmereUI's). An ability that isn't on a bar, or is on another addon's bar, shows none."])
-    page:Slider(L["Keybind text size"], "icons.keybindSize", 6, 24, 1, "%d")
+    page:Slider(L["Keybind text size"], "icons.keybindSize", 6, 24, 1, "%d", L["Long keys are shortened (sSp for Shift-Space) and made smaller if they still don't fit."])
     page:Dropdown(L["Keybind position"], "icons.keybindAnchor", Choices("TOPLEFT", "Top left", "TOPRIGHT", "Top right", "BOTTOMLEFT", "Bottom left", "BOTTOMRIGHT", "Bottom right", "CENTER", "Centre"))
     page:Color(L["Keybind colour"], "icons.keybindColor", true)
     RowSection(page, "cdTop", L["TOP ROW (ESSENTIAL)"], true)

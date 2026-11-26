@@ -1,11 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.7.13
 
 - With EllesmereUI, the HUD no longer goes back to its default place after a loading screen or
   a relog when you moved it with /miao unlock. Moving it in EllesmereUI's unlock mode still works.
 - Round and rounded icons: the Rip, Rake, Lacerate and other timers now darken in the icon's
   shape instead of a square (after a /reload).
+- Keybinds on the icons: long keys are shortened (sSp for Shift-Space, M4 for mouse button 4)
+  and made smaller if they still don't fit, so they stay on the icon.
+- Cooldowns > Both rows: "Countdown text size" for the numbers on the icons and the aura timers
+  (the timers after a /reload). 0 keeps the game's size, as before.
 
 ## 1.7.12
 

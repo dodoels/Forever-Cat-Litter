@@ -266,10 +266,38 @@ local function SpellKey(spellID, mainPage)
     if not best then
         return nil
     end
-    local okText, text = pcall(GetBindingText, best, true)
-    return (okText and type(text) == "string" and text ~= "") and text or best
+    return CD.ShortKey(best)
 end
 CD.SpellKey = SpellKey
+
+-- Short key names, so "SHIFT-SPACE" fits on an icon (owner, 2026-11-26: "s-空格键" overflowed).
+-- Modifiers as one lower-case letter, the long keys by hand, the rest as the game abbreviates.
+local MODIFIERS = { SHIFT = "s", CTRL = "c", ALT = "a", META = "m" }
+local LONG_KEYS = {
+    SPACE = "Sp", MOUSEWHEELUP = "WU", MOUSEWHEELDOWN = "WD", BACKSPACE = "Bs", ESCAPE = "Esc",
+    CAPSLOCK = "Cap", INSERT = "Ins", DELETE = "Del", HOME = "Hm", END = "End", PAGEUP = "PU",
+    PAGEDOWN = "PD", ENTER = "Ent", TAB = "Tab", UP = "Up", DOWN = "Dn", LEFT = "Lt", RIGHT = "Rt",
+    NUMPADPLUS = "N+", NUMPADMINUS = "N-", NUMPADMULTIPLY = "N*", NUMPADDIVIDE = "N/",
+    NUMPADDECIMAL = "N.", NUMPADENTER = "NEn",
+}
+function CD.ShortKey(key)
+    local prefix, base = "", key
+    while true do
+        local mod, rest = base:match("^(%u+)%-(.+)$")
+        if not (mod and MODIFIERS[mod]) then
+            break
+        end
+        prefix, base = prefix .. MODIFIERS[mod], rest
+    end
+    local short = LONG_KEYS[base]
+        or (base:match("^BUTTON(%d+)$") and "M" .. base:match("^BUTTON(%d+)$"))
+        or (base:match("^NUMPAD(%d)$") and "N" .. base:match("^NUMPAD(%d)$"))
+    if not short then
+        local ok, text = pcall(GetBindingText, base, true)
+        short = (ok and type(text) == "string" and text ~= "") and text or base
+    end
+    return prefix .. short
+end
 
 local function ApplyKeybinds()
     local cfg = ns.db.icons
@@ -288,6 +316,14 @@ local function ApplyKeybinds()
                 local y = anchor:find("TOP") and -2 or (anchor:find("BOTTOM") and 2 or 0)
                 icon.keyText:SetPoint(anchor, icon, anchor, x, y)
                 icon.keyText:SetText(text)
+                -- Still too wide (a long localised name): smaller, down to 6, so it stays on the icon.
+                local room = (icon:GetWidth() or 0) - 3
+                local size = cfg.keybindSize
+                while room > 0 and size > 6 and (icon.keyText:GetStringWidth() or 0) > room do
+                    size = size - 1
+                    Style.SetFont(icon.keyText, size)
+                    icon.keyText:SetTextColor(Style.Color(cfg.keybindColor))
+                end
                 icon.keyText:Show()
             else
                 icon.keyText:Hide()
@@ -569,6 +605,7 @@ local function BuildRow(rowKey)
             icon.cooldown:SetHideCountdownNumbers(not ns.db.icons.showNumbers)
         end
         Style.ApplyTenths(icon.cooldown)
+        Style.ApplyCountdownSize(icon.cooldown)
         if icon.cooldown.SetDrawSwipe then
             icon.cooldown:SetDrawSwipe(ns.db.icons.showSwipe)
         end

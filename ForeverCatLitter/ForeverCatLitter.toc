@@ -10,7 +10,7 @@
 ## X-License: GPL-2.0-only
 ## X-Notice: Miao Litter by Elspeth (@SOSO财高八抖), GPL-2.0-only; modified copies must keep this licence and credit the author. For Kuron.
 ## X-Curse-Project-ID: 1810878
-## Version: 1.7.12
+## Version: 1.7.13
 ## SavedVariables: ForeverCatLitterDB
 ## OptionalDeps: EllesmereUI, LibSharedMedia-3.0
 ## IconTexture: Interface\AddOns\ForeverCatLitter\Media\Textures\logo

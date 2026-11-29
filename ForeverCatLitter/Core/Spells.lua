@@ -135,6 +135,9 @@ S.COOLDOWNS = {
     { id = 16914, row = "bottom", forms = "caster" }, -- Hurricane
     { id = 408120, row = "bottom", forms = "caster" }, -- Wild Growth
     { id = 417157, row = "top", forms = "caster" }, -- Starsurge
+    -- Starfire has no cooldown, so the Cooldown Manager doesn't offer it, and Eclipse's border and
+    -- charges had no icon to show on (Pelluma, 2026-11-28). In the list only, never a default.
+    { id = 2912, forms = "caster" }, -- Starfire
     { id = 20580, row = "bottom", forms = "any" }, -- Shadowmeld
 }
 

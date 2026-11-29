@@ -1762,6 +1762,20 @@ local function section_roar_in_list()
 end
 section_roar_in_list()
 
+local function section_starfire_in_list()
+    -- Pelluma, 2026-11-28: Eclipse's border needs a Starfire icon; the Cooldown Manager has none.
+    local entry = ns.Spells.CatalogueEntry(2912)
+    check(entry ~= nil and entry.row == nil and entry.forms == "caster", "starfire: in the druid list, no default row")
+    local inRow = false
+    for _, rowKey in ipairs({ "cdTop", "cdBottom" }) do
+        for _, e in ipairs(ns.modules.Cooldowns.rows[rowKey].entries) do
+            if e.id == 2912 then inRow = true end
+        end
+    end
+    check(not inRow, "starfire: not in a row unless the player adds it")
+end
+section_starfire_in_list()
+
 local function section_clearcast_sound()
     -- Owner, 2026-11-22: a fixed sound of the player's own on Clearcasting's proc.
     local played = {}

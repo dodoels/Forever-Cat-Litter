@@ -434,7 +434,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
 
     page:Header(L["MOONKIN ROTATION HINTS"])
     page:Toggle(L["Enable hints (Moonkin Form)"], "hints.moonkin.enabled")
-    page:Toggle(L["Eclipse: gold border on Starfire while charges are up"], "hints.moonkin.eclipse")
+    page:Toggle(L["Eclipse: gold border on Starfire while charges are up"], "hints.moonkin.eclipse", L["Needs Starfire in a cooldown row: Cooldowns, Add from the druid list."])
     page:Toggle(L["Innervate: gold border when ready and mana is low"], "hints.moonkin.innervate")
     page:Slider(L["Innervate at or below (mana %)"], "hints.moonkin.innervateMana", 10, 90, 5, "%d")
     page:Toggle(L["Mark on the mana bar"], "hints.moonkin.ticks", L["Innervate's mana threshold."])

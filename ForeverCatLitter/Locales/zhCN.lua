@@ -684,4 +684,5 @@ ns.RegisterLocale("zhCN", {
     ["A row can have its own: its page, Own opacity for this row."] = "每一排也可以单独设：在那一排的页面打开「这一排单独设透明度」。",
     ["Timers and hint borders fade with the icon"] = "计时和提示边框跟着图标淡出",
     ["Off: the aura timers and rotation hint borders stay fully shown on a faded or hidden icon."] = "关：图标变淡或隐藏时，光环计时和循环提示边框照常完整显示。",
+    ["Needs Starfire in a cooldown row: Cooldowns, Add from the druid list."] = "冷却栏里要有星火术：冷却 → 从德鲁伊列表添加。",
 })

@@ -18,7 +18,6 @@ Prints a summary of what changed. The generated files carry the sim's commit, no
 re-run with no upstream change leaves git clean.
 """
 import argparse
-import json
 import os
 import re
 import subprocess
@@ -43,18 +42,21 @@ SPELLS = [
 # Rotation numbers: (APL file, variable name in the APL) per addon setting. Seconds and percent
 # signs are stripped. These names are the wowsims author's; when one disappears the run stops and
 # the mapping must be revisited by hand against the new APL (see docs/game-data.md).
-CAT = "ui/specs/druid/feralcat/apls/adaptive.apl.json"
-BEAR = "ui/specs/druid/feralbear/apls/adaptive.apl.json"
-BALANCE = "ui/specs/druid/balance/apls/default.apl.json"
-# Since "Simplify single-target Cat and Bear APLs" (wowsims 513fc9b9dd, 2026-11-17) the cat APL
-# branches on Blood Frenzy (16958), which the addon can't read (passive talent, docs/api-notes.md).
-# The two presets stay keyed on Shredding Attacks, which it can read: Cat / Shred is the build with
-# Blood Frenzy, Hybrid / Claw the one without (as the presets were before).
+CAT = "ui/specs/druid/feralcat/apls/adaptive.apl.siml"
+BEAR = "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
+BALANCE = "ui/specs/druid/balance/defaults.siml"
+# The APLs are siml text since wowsims moved off JSON (2026-11): `var ${Name} = value` lines, then
+# the priority list. The cat APL branches on Blood Frenzy (16958), which the addon can't read
+# (passive talent, docs/api-notes.md). The two presets stay keyed on Shredding Attacks, which it can
+# read, and take the numbers of the sim's two default builds (feralcat/presets.ts):
+#   Cat / Shred    = "Cat" talents: Shredding Attacks 3, Blood Frenzy 2
+#   Hybrid / Claw  = "Hybrid" talents: neither
 #   Bite needs: CP >= minimum (4 with Blood Frenzy, 5 without), Rip >= its minimum, and energy
-#   >= 45 with Clearcasting, else >= 75, or >= 60 ("Reduced") at 5 CP.
+#   >= 45 with Clearcasting, else >= the target for the Blood Frenzy rank (75 / 85 / 65 at 0 / 1 /
+#   2 points), or >= 60 ("Reduced") at 5 CP.
 MAPPING = {
     "cat.shred.biteMinPoints": (CAT, "Bite minimum CP with Blood Frenzy"),
-    "cat.shred.bite4": (CAT, "Bite energy target"),
+    "cat.shred.bite4": (CAT, "Bite energy target with two Blood Frenzy points"),
     "cat.shred.bite4cc": (CAT, "Bite energy target with Clearcasting"),
     "cat.shred.bite5": (CAT, "Reduced Bite energy target"),
     "cat.shred.bite5cc": (CAT, "Bite energy target with Clearcasting"),
@@ -67,11 +69,15 @@ MAPPING = {
     "cat.claw.bite5cc": (CAT, "Bite energy target with Clearcasting"),
     "cat.claw.power": (CAT, "Shifting Power energy ceiling"),
     "cat.claw.ripWindow": (CAT, "Bite minimum Rip remaining without Blood Frenzy"),
-    "bear.maulRage": (BEAR, "Maul minimum rage"),
     "bear.barkskinHealth": (BEAR, "Barkskin health threshold"),
 }
-FRENZIED = 22842  # bear: the "currentHealthPercent < N%" in Frenzied Regeneration's condition
-INNERVATE = 29166  # balance: the lowest "currentManaPercent < N%" in Innervate's condition
+# Literals inside a priority line: (key, file, the action the line starts with, the comparison).
+# The first match after the action is taken; a changed operator fails loudly, since the hint's
+# band ("below" / "at or below") depends on it.
+LITERALS = [
+    ("bear.frenziedHealth", BEAR, "cast frenzied_regeneration", r"current_health_percent <= (\d+)%"),
+    ("moonkin.innervateMana", BALANCE, "cast innervate", r"current_mana_percent < (\d+)%"),
+]
 
 
 def git_head(path):
@@ -147,68 +153,54 @@ def number(text):
 
 
 def apl_variables(path):
-    data = json.load(open(path, encoding="utf-8"))
+    """The numeric `var ${Name} = value` lines of a siml file."""
     out = {}
-    for variable in data.get("valueVariables", []):
-        const = variable.get("value", {}).get("const")
-        if const is not None:
+    for line in open(path, encoding="utf-8"):
+        match = re.match(r"\s*var \$\{(.+?)\} = (\S+)\s*$", line)
+        if match:
             try:
-                out[variable["name"]] = number(const["val"])
+                out[match.group(1)] = number(match.group(2))
             except ValueError:
                 pass
-    return data, out
+    return out
 
 
-def find_mana_threshold(node, reading="currentManaPercent"):
-    """Lowest N in any `<reading> < N%` under a condition tree."""
-    found = []
-
-    def walk(value):
-        if isinstance(value, dict):
-            cmp = value.get("cmp")
-            if cmp and reading in cmp.get("lhs", {}) and cmp.get("op") in ("OpLt", "OpLe"):
-                const = cmp.get("rhs", {}).get("const")
-                if const:
-                    found.append(number(const["val"]))
-            for child in value.values():
-                walk(child)
-        elif isinstance(value, list):
-            for child in value:
-                walk(child)
-
-    walk(node)
-    return min(found) if found else None
+def apl_literal(path, action, pattern):
+    """The number in the first `pattern` of the priority line that starts with `action`."""
+    lines = open(path, encoding="utf-8").read().splitlines()
+    for index, line in enumerate(lines):
+        if line.strip().startswith(action):
+            block = [line]
+            for more in lines[index + 1:]:
+                stripped = more.strip()
+                if not stripped or stripped.startswith(("///", "cast ", "group ", "#")):
+                    break
+                block.append(more)
+            match = re.search(pattern, " ".join(block))
+            if match:
+                return number(match.group(1))
+    return None
 
 
-def rotation_numbers(sims):
+def rotation_numbers(sims, apls):
+    def path(rel):
+        own = os.path.join(apls, rel) if apls else None
+        return own if own and os.path.exists(own) else os.path.join(sims, rel)
+
     cache, out, missing = {}, {}, []
     for key, (rel, name) in MAPPING.items():
         if rel not in cache:
-            cache[rel] = apl_variables(os.path.join(sims, rel))[1]
+            cache[rel] = apl_variables(path(rel))
         if name not in cache[rel]:
             missing.append("%s: variable '%s' not in %s" % (key, name, rel))
             continue
         out[key] = cache[rel][name]
-    data = json.load(open(os.path.join(sims, BALANCE), encoding="utf-8"))
-    threshold = None
-    for item in data.get("priorityList", []):
-        action = item.get("action", {})
-        if action.get("castSpell", {}).get("spellId", {}).get("spellId") == INNERVATE:
-            threshold = find_mana_threshold(action.get("condition", {}))
-    if threshold is None:
-        missing.append("moonkin.innervateMana: no Innervate mana condition in " + BALANCE)
-    else:
-        out["moonkin.innervateMana"] = threshold
-    data = json.load(open(os.path.join(sims, BEAR), encoding="utf-8"))
-    health = None
-    for item in data.get("priorityList", []):
-        action = item.get("action", {})
-        if action.get("castSpell", {}).get("spellId", {}).get("spellId") == FRENZIED:
-            health = find_mana_threshold(action.get("condition", {}), "currentHealthPercent")
-    if health is None:
-        missing.append("bear.frenziedHealth: no Frenzied Regeneration health condition in " + BEAR)
-    else:
-        out["bear.frenziedHealth"] = health
+    for key, rel, action, pattern in LITERALS:
+        value = apl_literal(path(rel), action, pattern)
+        if value is None:
+            missing.append("%s: no `%s ... %s` in %s" % (key, action, pattern, rel))
+        else:
+            out[key] = value
     if missing:
         raise SystemExit("The APLs changed shape; update MAPPING in tools/sync_wowsims.py:\n  " + "\n  ".join(missing))
     return out
@@ -267,6 +259,9 @@ def main():
     parser.add_argument("--sims", required=True, help="a wowsims Forever checkout")
     parser.add_argument("--game", default=os.environ.get("WOW_DIR", ""), help="the WoW folder holding .build.info")
     parser.add_argument("--check", action="store_true", help="report only; exit 1 if anything would change")
+    parser.add_argument("--apls", help="a folder holding APL files at their repository paths, read before --sims "
+                                       "(an unmerged upstream change, or upstream's balance file)")
+    parser.add_argument("--apls-label", help="what --apls holds, for the source line")
     args = parser.parse_args()
     write = not args.check
 
@@ -280,7 +275,9 @@ def main():
 
     # Named after the checkout (wowsimscn-forever is the reference, with our own changes).
     source = os.path.basename(os.path.normpath(args.sims)) + " " + git_head(args.sims)
-    text = render(source, spell_ranks(args.sims), rotation_numbers(args.sims))
+    if args.apls:
+        source += "; " + (args.apls_label or "APLs from " + os.path.basename(os.path.normpath(args.apls)))
+    text = render(source, spell_ranks(args.sims), rotation_numbers(args.sims, args.apls))
     old = open(GAMEDATA, encoding="utf-8").read() if os.path.exists(GAMEDATA) else ""
     # The source line changes with every upstream commit; only report real data changes.
     strip = lambda s: "\n".join(l for l in s.splitlines() if "source" not in l and "Generated by" not in l)

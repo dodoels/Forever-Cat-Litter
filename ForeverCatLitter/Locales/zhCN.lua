@@ -460,7 +460,7 @@ ns.RegisterLocale("zhCN", {
     ["Faerie Fire / Demoralizing Roar warning (seconds left)"] = "精灵之火 / 挫志咆哮提醒（剩余秒数）",
     ["Barkskin and Frenzied Regeneration when health is low"] = "血量低时提示树皮术和狂暴回复",
     ["Barkskin at or below (health %)"] = "树皮术：血量不高于（%）",
-    ["Frenzied Regeneration below (health %)"] = "狂暴回复：血量低于（%）",
+    ["Frenzied Regeneration at or below (health %)"] = "狂暴回复：生命值不高于（%）",
     ["Marks on the rage bar"] = "怒气条上的刻度",
     ["The Maul threshold and Primal Bite's cost."] = "槌击门槛和原始撕咬的消耗。",
     ["MOONKIN ROTATION HINTS"] = "枭兽形态提示",
@@ -685,4 +685,6 @@ ns.RegisterLocale("zhCN", {
     ["Timers and hint borders fade with the icon"] = "计时和提示边框跟着图标淡出",
     ["Off: the aura timers and rotation hint borders stay fully shown on a faded or hidden icon."] = "关：图标变淡或隐藏时，光环计时和循环提示边框照常完整显示。",
     ["Needs Starfire in a cooldown row: Cooldowns, Add from the druid list."] = "冷却栏里要有星火术：冷却 → 从德鲁伊列表添加。",
+    ["0: as soon as Maul is affordable. With Primal Bite ready, the border always waits for enough rage for both."] = "0：怒气够槌击就亮。原始撕咬就绪时，金边总是等到两个技能的怒气都够。",
+    ["Off by default: the wowsims bear rotation only uses Enrage before the pull."] = "默认关：wowsims 的熊循环现在只在开怪前用激怒。",
 })

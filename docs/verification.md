@@ -56,6 +56,9 @@ hints sat in their own row; paw combo points were tiny and bunched.
       rage for both while Primal Bite is ready.
 - [ ] Bear: Lacerate, Faerie Fire, Demoralizing Roar timers sit on their icons; red near the end.
 - [ ] Bear: Barkskin / Frenzied Regeneration light at low health (`UnitHealthPercent` curve).
+- [ ] Bear (PR 1256 sync, 2026-11-29): Maul border as soon as Maul is affordable (not waiting
+      for 20 rage); Frenzied Regeneration border at 28% health; no Enrage border by default.
+- [ ] Cat / Shred (same sync): Bite border at 4 points from 65 energy.
 - [ ] Moonkin: Moonfire / Insect Swarm timers; gold border on Starfire while Eclipse is up;
       Innervate at ≤ 40% mana.
 - [ ] Rage bar marks (Maul, Primal Bite) and the mana bar mark (Innervate) sit where expected.

@@ -43,7 +43,7 @@ if not ns.isDruid then
     return
 end
 
-local DB_VERSION = 11
+local DB_VERSION = 12
 local DEFAULT_PROFILE = "Default"
 
 -- Prowl and Pounce, which 1.7.1 put in the top row and 1.7.3 takes out again (owner, 2026-11-21:
@@ -283,9 +283,12 @@ ns.DEFAULTS = {
         bear = {
             enabled = true,
             primalBite = true, -- gold: ready and enough rage
-            maul = true, -- gold: rage at the Maul threshold (more when Primal Bite is ready)
-            maulRage = GD.bear.maulRage,
-            enrage = true, -- gold: ready and too little rage for the next attack
+            maul = true, -- gold: Maul affordable (with Primal Bite ready, enough rage for both)
+            -- The player's own extra floor. 0: as soon as Maul is affordable, as the APL has it
+            -- since upstream PR 1256 dropped "Maul minimum rage" (20).
+            maulRage = 0,
+            -- Off by default: the same change took Enrage out of the priority list (prepull only).
+            enrage = false, -- gold: ready and too little rage for Lacerate
             lacerate = true, -- timer, red border when about to expire
             lacerateWindow = 3, -- the addon's own: the APL no longer refreshes Lacerate on a window
             faerieFire = true, -- timer on the target (anyone's), red border when about to expire
@@ -393,6 +396,24 @@ local function ToV11(profile)
         if omen.sideColor == nil and type(omen.glowColor) == "table" then
             omen.sideColor = ns.DeepCopy(omen.glowColor)
         end
+    end
+end
+
+-- v12 (upstream PR 1256, 2026-11): the bear numbers left at their old defaults follow the new
+-- rotation; a value the player chose stays. Not for imports: a string has no version to tell by.
+local function ToV12(profile)
+    local bear = type(profile.hints) == "table" and profile.hints.bear
+    if type(bear) ~= "table" then
+        return
+    end
+    if bear.maulRage == 20 then
+        bear.maulRage = 0 -- "Maul minimum rage" is gone
+    end
+    if bear.frenziedHealth == 25 then
+        bear.frenziedHealth = 28 -- "below 25%" became "at or below 28%"
+    end
+    if bear.enrage == true then
+        bear.enrage = false -- no longer in the priority list
     end
 end
 
@@ -517,6 +538,13 @@ local function Migrate(root)
         for _, profile in pairs(root.profiles) do
             if type(profile) == "table" then
                 ToV11(profile)
+            end
+        end
+    end
+    if from < 12 and type(root.profiles) == "table" then
+        for _, profile in pairs(root.profiles) do
+            if type(profile) == "table" then
+                ToV12(profile)
             end
         end
     end

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Rotation hints follow the latest wowsims feral rotations (an upstream change still in review):
+  - Cat / Shred: Ferocious Bite at 4 points from 65 energy (was 75), and with 4 seconds of Rip
+    left (was 3).
+  - Bear: Frenzied Regeneration at 28% health or lower (was below 25%). Maul lights as soon as
+    it is affordable, still keeping rage for a ready Primal Bite; "Maul rage threshold" is now
+    your own extra floor (0 by default). The Enrage hint is off by default, since the rotation
+    only uses Enrage before the pull; turn it back on under Rotation hints if you want it.
+  - If you had changed the bear numbers yourself, yours are kept.
+  - Moonkin: no change.
+
 ## 1.7.15
 
 - With Show set to "In combat" (or "In combat or with a target"), the HUD now appears as soon as

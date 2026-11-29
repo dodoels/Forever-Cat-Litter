@@ -35,12 +35,13 @@
 --
 --   Bear
 --     Primal Bite   ready and rage at its cost
---     Maul          rage at the Maul threshold (20); while Primal Bite is ready, enough for both
---                   ("Maul leaves rage for a nearby Primal Bite")
---     Enrage        ready and too little rage for Lacerate (wowsims 513fc9b9dd dropped the
---                   Primal Bite branch)
+--     Maul          affordable; while Primal Bite is ready, enough rage for both ("Maul leaves
+--                   rage for a nearby Primal Bite"). Upstream PR 1256 dropped the 20 rage
+--                   minimum; hints.bear.maulRage is the player's own extra floor (0 by default).
+--     Enrage        ready and too little rage for Lacerate. Off by default: PR 1256 took Enrage
+--                   out of the priority list (prepull only).
 --     Barkskin      ready and health at or below 60%
---     Frenzied Reg. ready and health below 25%
+--     Frenzied Reg. ready and health at or below 28%
 --     marks         Maul threshold and Primal Bite's cost on the rage bar
 --   Moonkin
 --     Innervate     ready and mana at or below 40%
@@ -110,9 +111,10 @@ local function Ready(spell)
 end
 
 local function MaulRage()
-    local threshold = Bear().maulRage
+    local maul = Cost(MAUL, RAGE)
+    local threshold = math.max(Bear().maulRage or 0, maul or 0)
     if Ready(PRIMAL_BITE) then
-        local maul, bite = Cost(MAUL, RAGE), Cost(PRIMAL_BITE, RAGE)
+        local bite = Cost(PRIMAL_BITE, RAGE)
         if maul and bite then
             threshold = math.max(threshold, maul + bite)
         end
@@ -137,7 +139,7 @@ local DEFS = {
     { key = "barkskin", form = "bear", spell = BARKSKIN, on = function() return Bear().defensives end, health = true,
         band = function() return 0, Bear().barkskinHealth + 0.5 end }, -- "at or below"
     { key = "frenzied", form = "bear", spell = FRENZIED, on = function() return Bear().defensives end, health = true,
-        band = function() return 0, Bear().frenziedHealth end }, -- "below"
+        band = function() return 0, Bear().frenziedHealth + 0.5 end }, -- "at or below"
     { key = "innervate", form = "moonkin", spell = INNERVATE, on = function() return Moonkin().innervate end, power = MANA,
         band = function() return 0, Moonkin().innervateMana + 0.5 end, percent = true },
 }
@@ -299,7 +301,7 @@ local function PlaceTicks()
     local preview = ns.Forms.IsPreview()
     if kind == "bear" then
         local rage = MaxPower(RAGE)
-        local maul = Bear().maulRage
+        local maul = math.max(Bear().maulRage or 0, Cost(MAUL, RAGE) or (preview and 15) or 0)
         local bite = Cost(PRIMAL_BITE, RAGE) or (preview and 15) or nil
         Hints.PlaceTick(ticks.maul, bar, maul / rage, cfg.tickColor, Bear().maul)
         Hints.PlaceTick(ticks.primalBite, bar, (bite or 0) / rage, cfg.tick5Color, Bear().primalBite and bite ~= nil)

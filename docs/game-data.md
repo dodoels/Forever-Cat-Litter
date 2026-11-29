@@ -76,18 +76,51 @@ from `sim/druid/spell_data_auto_gen.go`).
 
 ## Bear and balance rotations (hint defaults)
 
-Bear (wowsimscn-forever `feralbear/apls/adaptive.apl.json`, since "Simplify single-target Cat
-and Bear APLs", 513fc9b9dd, 2026-11-17; one list, no target-count groups): Faerie Fire when it is
-not on the target; Demoralizing Roar unless the attack-power reduction is covered; Primal Bite;
-Lacerate (no refresh window any more); Maul when rage ≥ 20 and, with Primal Bite ready within
-1.5 s, rage ≥ Maul + Primal Bite. Off the GCD: Barkskin at ≤ 60% health, Frenzied Regeneration
-below 25% (a literal in its condition, read by the sync tool), Enrage when Lacerate is known and
-rage is short of Lacerate's cost (the Primal Bite branch was dropped). The Lacerate warning (3 s)
-is now the addon's own default.
+**Source since 2026-11-29: upstream PR 1256** ("[Druid] Consolidate Feral rotations, weights and
+default presets", head 829fd7932d, **not merged yet**: the numbers may still move before it
+lands) for cat and bear, upstream master 9b01078257 for balance. The APLs are siml text now
+(`feralcat/apls/adaptive.apl.siml`, `feralbear/apls/adaptive.apl.siml`, `balance/defaults.siml`);
+`tools/sync_wowsims.py` reads the `var ${Name} = value` lines and two literals, with `--apls`
+pointing at a folder holding the PR's files. Re-run it against `origin/cn` once the PR is merged
+and pulled there.
 
-Balance (`balance/apls/default.apl.json`): Innervate below 40% mana (or 70% with more than 380 s
-left); Moonfire and Insect Swarm when not on the target; Hurricane at 4+ targets; Starfire while
-Eclipse (408255) has charges (more than one, or not already casting Starfire); Wrath.
+Cat (`var` names in the APL; the two presets are the sim's default builds, `feralcat/presets.ts`:
+"Cat" = Shredding Attacks 3 + Blood Frenzy 2, "Hybrid" = neither):
+
+| Number | Cat / Shred | Hybrid / Claw | APL variable |
+|---|---|---|---|
+| Bite from | 4 points | 5 points | Bite minimum CP with / without Blood Frenzy |
+| Bite energy | 65 (was 75) | 75 (unused at 5 points) | Bite energy target with two Blood Frenzy points / Bite energy target |
+| Bite energy at 5 points | 60 | 60 | Reduced Bite energy target |
+| Bite energy with Clearcasting | 45 | 45 | Bite energy target with Clearcasting |
+| Bite needs Rip left | 4 s (was 3) | 4 s | Bite minimum Rip remaining with / without Blood Frenzy |
+| Shifting Power at or below | 53 | 53 | Shifting Power energy ceiling |
+
+In the APL and not modelled (the addon can't read the talent rank, the fight length or the gear):
+one Blood Frenzy point (Bite at 85); Hybrid with Howling gear (Shifting Power at 48 when its
+cooldown is under 8 s, paid builders from 70 energy); Ferocity Hybrid (builders from 65); fights
+of 60 s or less (Claw Bite with 2 s of Rip left); Rip at 4 points only with Blood Frenzy 2 and
+no Shifting Power; Rake while more than 3 s of fight remain; Bite at 5 points and 95 energy on a
+bleed-immune target; Thistle Tea at 15 energy; the Ravage opener distances.
+
+Bear: Faerie Fire when it is not on the target; Demoralizing Roar unless the attack-power
+reduction is covered; Primal Bite; Lacerate; Swipe when Lacerate isn't known or the target is
+bleed-immune with 30 rage (no hint); Maul whenever affordable, leaving rage for a Primal Bite
+ready within 1.5 s ("Maul minimum rage" 20 is gone: `hints.bear.maulRage` is now the player's own
+floor, 0 by default). Off the GCD: Barkskin at ≤ 60% health, Frenzied Regeneration at ≤ 28% (was
+< 25%; a literal in its line, read by the sync tool). Enrage left the priority list (prepull
+only): its hint is off by default. New and not modelled: reactive trinkets (Vigilance Charm ≤ 40%,
+Defiler's / Arathor's Talisman ≤ 50%, both ≤ 30% while Barkskin is up; Adaptive Combat Assistant
+≤ 20%). DB v12 moves `maulRage` 20 -> 0, `frenziedHealth` 25 -> 28 and turns the Enrage hint off
+for profiles that still had the old defaults.
+
+Balance (upstream master 9b01078257, `balance/defaults.siml`; no number the hints use changed):
+Innervate below 40% mana with more than 30 s left (or below 10%), or with 380 s or more left when
+100 s of regeneration would not cap mana; Moonfire and Insect Swarm when not on the target (up to
+4 targets, more than 8 s left); Starfire while Eclipse (408255) has charges (more than one, or not
+already casting Starfire); Wrath. New and not modelled: Revelation (aura 1323400, a proc) spent on
+Starfire, or on Hurricane at 3+ targets; Wrath when a dot would fall during the cast; Hurricane
+at 5+ targets.
 
 Other IDs used: Ferocious Bite 22568 (ranks 1328618, 22568, 22827, 22828, 22829, 31018), Shred
 5221, Claw 1082, Maul 6807, Swipe 779, Wrath 5176, Moonfire 8921, Healing Touch 5185, GCD 29515.

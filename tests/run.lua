@@ -243,7 +243,7 @@ section_4()
 local function section_5()
     -- Hints live on the cooldown icons.
     check(hints.DetectBuild() == "shred", "hints: Shred at 42 energy means the Cat / Shred build")
-    check(hints.Numbers().bite4 == 75, "hints: Cat / Shred numbers in force")
+    check(hints.Numbers().bite4 == 65, "hints: Cat / Shred numbers in force")
     biteIcon = cooldowns.FindIcon("Spell 22568")
     check(biteIcon ~= nil and hints.bite.at4.icon == biteIcon and hints.bite.at4:IsShown(), "hints: Bite ring sits on Bite's icon")
     check(hints.power.afford.icon == cooldowns.FindIcon("Spell 1322605"), "hints: Shifting Power ring sits on its icon")
@@ -253,7 +253,7 @@ local function section_5()
     state.comboPoints = 4
     setPower(ENERGY, 80, "ENERGY")
     Mock.Fire("UNIT_POWER_FREQUENT", "player", "COMBO_POINTS")
-    check(alphaOf(hints.bite.at4) == 1 and alphaOf(hints.bite.pool) == 0, "hints: Bite lit at 80 energy (4-point number 75)")
+    check(alphaOf(hints.bite.at4) == 1 and alphaOf(hints.bite.pool) == 0, "hints: Bite lit at 80 energy (4-point number 65)")
     check(issecretvalue(hints.bite.at4.bar:GetValue()), "hints: combo points reach the gate as a secret")
     setPower(ENERGY, 50, "ENERGY")
     check(alphaOf(hints.bite.at4) == 0 and alphaOf(hints.bite.pool) == 1, "hints: pool lit at 50 energy")
@@ -405,7 +405,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         local p = old.profiles.Default
-        check(old.version == 11 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
+        check(old.version == 12 and p.hud.order[2] == "combo" and p.hud.order[4] == "secondary", "migration: block order reset")
         check(p.cdTop.offForm == "hide" and p.omen.sides and not p.omen.glow and p.hints.preset == "auto", "migration: new defaults taken")
         check(p.secondary.height == 9 and p.blizzard == nil, "migration: row height carried over, dead settings dropped")
         -- A 1.0.0 profile: per-row icon behaviour and the second row's master switches.
@@ -415,7 +415,7 @@ local function section_13()
         ForeverCatLitterDB = old
         ns.InitDatabase()
         p = old.profiles.Default
-        check(old.version == 11 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
+        check(old.version == 12 and p.icons.hideReady == true and p.icons.readyAlpha == 0.5, "migration: icon behaviour taken from the top row")
         -- 1.7.3: Prowl and Pounce out of the top row again (owner, 2026-11-21); older saves get none.
         old = { version = 8, profiles = { A = { cdTop = { extra = {} } } } }
         ForeverCatLitterDB = old
@@ -669,6 +669,8 @@ local function section_bear_moonkin()
     ns.db.cdTop.enabled, ns.db.cdBottom.enabled = true, true
     Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
     Mock.Advance(0.5)
+    check(ns.db.hints.bear.enrage == false and ns.db.hints.bear.maulRage == 0, "bear: Enrage hint off and no Maul floor by default (upstream PR 1256)")
+    ns.db.hints.bear.enrage = true -- the player's own choice: the hint itself still works
     setForm(8)
     local defs = HF.defs
     check(defs.primalBite.frame.icon ~= nil and defs.primalBite.frame.icon == cooldowns.FindIcon("Primal Bite"), "bear: Primal Bite ring on its icon")
@@ -687,11 +689,18 @@ local function section_bear_moonkin()
     state.cooldowns[407995] = { isActive = true, isOnGCD = false }
     Mock.Fire("SPELL_UPDATE_COOLDOWN")
     Mock.Advance(0.05)
-    check(not defs.primalBite.frame:IsShown() and HF.MaulRage() == 20, "bear: Primal Bite on cooldown: its ring goes, Maul back to 20")
+    check(not defs.primalBite.frame:IsShown() and HF.MaulRage() == 15, "bear: Primal Bite on cooldown: its ring goes, Maul back to its cost")
+    ns.db.hints.bear.maulRage = 40
+    check(HF.MaulRage() == 40, "bear: the player's own Maul floor still counts")
+    ns.db.hints.bear.maulRage = 0
     state.cooldowns[407995] = nil
-    state.health = 20
+    state.health = 28
     Mock.Fire("UNIT_HEALTH", "player")
-    check(alphaOf(defs.frenzied.frame.ring) == 1, "bear: Frenzied Regeneration lit below 25% health")
+    check(alphaOf(defs.frenzied.frame.ring) == 1, "bear: Frenzied Regeneration lit at 28% health")
+    state.health = 29
+    Mock.Fire("UNIT_HEALTH", "player")
+    check(alphaOf(defs.frenzied.frame.ring) == 0, "bear: Frenzied Regeneration dark at 29% health")
+    ns.db.hints.bear.enrage = false
     state.health = 100
     Mock.Fire("UNIT_HEALTH", "player")
     check(alphaOf(defs.frenzied.frame.ring) == 0, "bear: Frenzied Regeneration dark at full health")
@@ -854,8 +863,12 @@ local function section_game_data()
     local GD = ns.GameData
     check(type(GD) == "table" and GD.source:find("forever", 1, true) ~= nil, "game data: generated file loaded")
     check(ns.HINT_PRESETS == GD.cat and GD.cat.shred.bite4 > 0 and GD.cat.claw.power > 0, "game data: cat presets come from the APL")
-    check(ns.DEFAULTS.hints.bear.maulRage == GD.bear.maulRage and ns.DEFAULTS.hints.moonkin.innervateMana == GD.moonkin.innervateMana,
+    check(ns.DEFAULTS.hints.bear.frenziedHealth == GD.bear.frenziedHealth and ns.DEFAULTS.hints.moonkin.innervateMana == GD.moonkin.innervateMana,
         "game data: bear and moonkin defaults come from the APL")
+    -- Upstream PR 1256 (head 829fd7932d): the numbers the hints take from it.
+    check(GD.cat.shred.bite4 == 65 and GD.cat.shred.ripWindow == 4 and GD.cat.claw.bite4 == 75 and GD.cat.claw.ripWindow == 4
+        and GD.cat.shred.power == 53 and GD.cat.shred.bite5 == 60 and GD.cat.shred.bite4cc == 45 and GD.bear.frenziedHealth == 28
+        and GD.bear.barkskinHealth == 60 and GD.moonkin.innervateMana == 40, "game data: numbers of upstream PR 1256")
     local ok = true
     for name, ranks in pairs(GD.ranks) do
         if type(ranks) ~= "table" or #ranks == 0 then

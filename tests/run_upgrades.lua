@@ -112,6 +112,8 @@ local MOVED = {
     ["cdTop.extra"] = true, -- v10: Prowl and Pounce (added by v9) taken out of the top row
     ["colors.combo"] = true, ["colors.comboLast"] = true, ["combo.useLastColor"] = true, -- v11: a colour per point
     ["omen.sideScale"] = true, -- v11: the arcs' width and height
+    -- v12: bear numbers left at the old defaults follow the rotation (checked below)
+    ["hints.bear.maulRage"] = true, ["hints.bear.frenziedHealth"] = true, ["hints.bear.enrage"] = true,
 }
 local changed = {}
 local function compare(old, new, prefix)
@@ -160,6 +162,15 @@ if fromVersion < 11 and type(old.colors) == "table" and type(old.colors.combo) =
 end
 if fromVersion < 11 and type(old.omen) == "table" and type(old.omen.sideScale) == "number" then
     check(p.omen.sideWidth == old.omen.sideScale and p.omen.sideHeight == old.omen.sideScale, "v11: arc size became width and height")
+end
+if fromVersion < 12 and type(old.hints) == "table" and type(old.hints.bear) == "table" then
+    local was = old.hints.bear
+    check(was.maulRage == nil or p.hints.bear.maulRage == (was.maulRage == 20 and 0 or was.maulRage), "v12: Maul floor: the old default goes, a chosen value stays")
+    check(was.frenziedHealth == nil or p.hints.bear.frenziedHealth == (was.frenziedHealth == 25 and 28 or was.frenziedHealth), "v12: Frenzied Regeneration: 25 becomes 28, a chosen value stays")
+    check(p.hints.bear.enrage == false, "v12: Enrage hint off")
+elseif type(old.hints) == "table" and type(old.hints.bear) == "table" then
+    local was = old.hints.bear
+    check(p.hints.bear.maulRage == was.maulRage and p.hints.bear.frenziedHealth == was.frenziedHealth and p.hints.bear.enrage == was.enrage, "v12 and later: bear numbers untouched")
 end
 if fromVersion < 8 then
     check(p.castbar.enabled == false, "v8: cast bar off")

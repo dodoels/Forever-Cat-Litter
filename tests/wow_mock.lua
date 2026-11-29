@@ -332,6 +332,7 @@ function UnitCanAttack() return state.target end
 function UnitIsDead() return false end
 function InCombatLockdown() return state.combat end
 function IsMounted() return false end
+function UnitAffectingCombat(unit) return state.unitCombat or state.combat or false end
 function IsLoggedIn() return true end
 function GetPhysicalScreenSize() return 1920, 1080 end
 function GetCursorPosition() return 0, 0 end

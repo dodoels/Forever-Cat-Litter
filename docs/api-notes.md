@@ -290,6 +290,11 @@ only, no Blizzard menu templates. *assumed available as in retail.* A 1px textur
 pixel snapping: borders use `SetSnapToPixelGrid(false)` + `SetTexelSnappingBias(0)` (*reported,
 Catnip 2026-10-09*).
 
+`InCombatLockdown()` is still false inside the `PLAYER_REGEN_DISABLED` handler (lockdown starts
+after the event) and already false inside `PLAYER_REGEN_ENABLED`. Anything that *shows* by combat
+state keeps its own flag from the two events (`Modules/Hud.lua`); `ns.InCombat()` is for lockdown
+guards only. *reported (Nidjo, 1.7.14, 2026-11-28: HUD hidden until a target change).*
+
 ## EllesmereUI (v9.8.x)
 
 `EllesmereUI.GetAccentColor()`; `EllesmereUI.RegisterPlugin(id, spec)` (PLUGINS_API.md, API

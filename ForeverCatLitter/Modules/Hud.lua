@@ -51,6 +51,21 @@ function ns.RegisterBlock(key, frame, heightFn, widthFn)
     ns.blocks[key] = { frame = frame, Height = heightFn, Width = widthFn }
 end
 
+-- Combat state for the show/fade rules (Nidjo's report and fix, 2026-11-28). InCombatLockdown()
+-- is still false while PLAYER_REGEN_DISABLED is being handled (lockdown starts right after the
+-- event), so reading it there kept the HUD hidden on combat start until some later event (a target
+-- change) looked again. The event itself is the authority: set on REGEN_DISABLED, cleared on
+-- REGEN_ENABLED, read from the unit on entering the world (a /reload in combat).
+-- ns.InCombat() stays the lockdown guard everywhere else.
+local function UnitInCombat()
+    return UnitAffectingCombat and UnitAffectingCombat("player") and true or false
+end
+local regenDisabled = UnitInCombat()
+
+local function PlayerInCombat()
+    return regenDisabled or ns.InCombat()
+end
+
 local function ShouldShow()
     local db = ns.db
     if not ns.isDruid or not db.enabled then
@@ -66,7 +81,7 @@ local function ShouldShow()
     if mode == "always" then
         return true
     end
-    local combat = ns.InCombat()
+    local combat = PlayerInCombat()
     local target = UnitExists and UnitExists("target") and true or false
     if mode == "combat" then
         return combat
@@ -78,7 +93,14 @@ local function ShouldShow()
     return true
 end
 
-local function UpdateVisibility()
+local function UpdateVisibility(event)
+    if event == "PLAYER_REGEN_DISABLED" then
+        regenDisabled = true
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        regenDisabled = false
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        regenDisabled = UnitInCombat()
+    end
     if not ns.ready then
         return
     end
@@ -86,7 +108,7 @@ local function UpdateVisibility()
     root:SetShown(show)
     if show then
         local db = ns.db.hud
-        local alpha = ns.InCombat() and db.alphaCombat or db.alphaIdle
+        local alpha = PlayerInCombat() and db.alphaCombat or db.alphaIdle
         if ns.unlocked or ns.Forms.IsPreview() then
             alpha = 1
         end

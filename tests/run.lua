@@ -1710,6 +1710,33 @@ local function section_row_opacity()
 end
 section_row_opacity()
 
+local function section_combat_start()
+    -- Nidjo, 2026-11-28: on PLAYER_REGEN_DISABLED the lockdown flag is still false, so the HUD
+    -- stayed hidden (and kept the idle opacity) until a target change.
+    local saved = { ns.db.hud.visibility, ns.db.hud.alphaCombat, ns.db.hud.alphaIdle }
+    ns.db.hud.visibility = "combat"
+    ns.db.hud.alphaCombat, ns.db.hud.alphaIdle = 1, 0.3
+    state.combat = false
+    ns.RefreshAll()
+    check(not ns.hud:IsShown(), "combat start: (setup) hidden out of combat")
+    Mock.Fire("PLAYER_REGEN_DISABLED") -- lockdown not on yet
+    check(ns.hud:IsShown() and ns.hud:GetAlpha() == 1, "combat start: shown with the combat opacity on the event itself")
+    Mock.Fire("PLAYER_REGEN_ENABLED")
+    check(not ns.hud:IsShown(), "combat start: hidden again when combat ends")
+    ns.db.hud.visibility = "always"
+    ns.RefreshAll()
+    check(ns.hud:GetAlpha() == 0.3, "combat start: idle opacity out of combat")
+    state.unitCombat = true -- a /reload in combat
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    check(ns.hud:GetAlpha() == 1, "combat start: entering the world in combat takes the combat opacity")
+    state.unitCombat = nil
+    Mock.Fire("PLAYER_ENTERING_WORLD")
+    ns.db.hud.visibility, ns.db.hud.alphaCombat, ns.db.hud.alphaIdle = saved[1], saved[2], saved[3]
+    ns.RefreshAll()
+    clean("combat start")
+end
+section_combat_start()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

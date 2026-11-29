@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.15
+
+- With Show set to "In combat" (or "In combat or with a target"), the HUD now appears as soon as
+  combat starts; it used to wait for a target change. The combat opacity switches at once too.
+  Thanks to Nidjo for the report and the fix.
+
 ## 1.7.14
 
 - Each cooldown row can have its own opacity: "Own opacity for this row" on the row's page, with

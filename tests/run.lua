@@ -1750,6 +1750,27 @@ local function section_combat_start()
 end
 section_combat_start()
 
+local function section_combo_target()
+    -- Player report, 2026-11-29: after a target swap, a Rake on the new target showed no point
+    -- when the count was the same as on the old target (no power event; COMBO_TARGET_CHANGED).
+    local combo = ns.modules.ComboPoints
+    setCombat(false)
+    setForm(1)
+    state.comboPoints = 0 -- read on the swap: nothing on the new target yet
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check(combo.segments[1].bar:GetValue() == 0, "combo target: (setup) no points on the new target")
+    state.comboPoints = 1 -- the Rake landed; the power value itself did not change
+    Mock.Fire("COMBO_TARGET_CHANGED")
+    check(combo.segments[1].bar:GetValue() == 1, "combo target: the point on the new target shows")
+    state.comboPoints = 2
+    Mock.Fire("UNIT_POWER_UPDATE", "player", "COMBO_POINTS")
+    check(combo.segments[2].bar:GetValue() == 2, "combo target: the slower power event updates the row too")
+    state.comboPoints = 0
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    clean("combo target")
+end
+section_combo_target()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

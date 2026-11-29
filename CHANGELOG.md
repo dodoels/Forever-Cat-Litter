@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.17
+
+- Combo points: after switching targets, a point from the first attack on the new target now
+  shows. It could stay hidden when you had the same number of points on the old target.
+
 ## 1.7.16
 
 - Rotation hints follow the latest wowsims feral rotations (an upstream change still in review):

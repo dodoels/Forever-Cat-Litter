@@ -48,6 +48,7 @@ Step semantics used here: a point `(x, v)` means "from fraction x upward the val
 | `GetComboPoints("player", "target")` is the right read; secret in combat | source + reported |
 | A StatusBar with range `i-1..i` fed the raw count is full from `i` points | reported (EllesmereUI, Catnip) |
 | `UNIT_COMBO_POINTS` exists | assumed (registration is guarded) |
+| `COMBO_TARGET_CHANGED` fires when the points move to another target; needed because the same count on the old and the new target changes no power value | source (Blizzard `TargetBoundComboPointBar.lua`, forever branch c01a87b, registers it next to `PLAYER_TARGET_CHANGED`); the missing update itself *reported* (player, 2026-11-29). Not yet seen in game |
 
 ## Shapeshift cost
 

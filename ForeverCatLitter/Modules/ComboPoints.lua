@@ -180,8 +180,14 @@ function Combo:OnEnable()
         return ns.db.combo.enabled and ns.db.combo.height or 0
     end)
     ns.OnUnit("UNIT_POWER_FREQUENT", OnPower)
+    ns.OnUnit("UNIT_POWER_UPDATE", OnPower)
     ns.OnUnit("UNIT_COMBO_POINTS", Update)
     ns.On("PLAYER_TARGET_CHANGED", Update)
+    -- The points moved to another target. With the same count on both (1 on the old target, a
+    -- Rake on the new one) the power value doesn't change, so no power event comes and the row
+    -- stayed at the 0 read on the target change (player report, 2026-11-29). Blizzard's
+    -- TargetBoundComboPointBar listens to the same event.
+    ns.On("COMBO_TARGET_CHANGED", Update)
     ns.On("PLAYER_ENTERING_WORLD", Update)
     ns.Listen("FORM_CHANGED", ApplyForm)
 end

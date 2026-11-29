@@ -218,8 +218,42 @@ local function ColorRing(ring, color)
 end
 Hints.ColorRing = ColorRing
 
+-- Lets a frame on an icon fade with it (icons.overlaysFollow, HORSE 2026-11-28) without touching
+-- the frame's own alpha, which the energy curves drive: the frame moves into a wrapper on its
+-- old parent, and Cooldowns sets the wrapper's alpha with the icon's. Not in combat (reparent).
+local function Follow(frame, icon)
+    local wrap = frame.fclWrap
+    if not wrap then
+        if ns.InCombat() then
+            return
+        end
+        local parent = frame:GetParent()
+        local level = frame:GetFrameLevel()
+        wrap = CreateFrame("Frame", nil, parent)
+        wrap:SetAllPoints(parent)
+        wrap:SetFrameLevel(parent:GetFrameLevel())
+        frame:SetParent(wrap)
+        frame:SetFrameLevel(level)
+        frame.fclWrap = wrap
+    end
+    local old = wrap.fclIcon
+    if old ~= icon then
+        if old and old.fclFollowers then
+            old.fclFollowers[wrap] = nil
+        end
+        wrap.fclIcon = icon
+        if icon then
+            icon.fclFollowers = icon.fclFollowers or {}
+            icon.fclFollowers[wrap] = true
+        end
+    end
+    wrap:SetAlpha(icon and ns.db.icons.overlaysFollow and (icon:GetAlpha() or 1) or 1)
+end
+Hints.Follow = Follow
+
 -- Puts a ring around an icon (or hides it when the icon isn't in a row).
 local function Attach(frame, icon)
+    Follow(frame, icon)
     frame.icon = icon
     if not icon then
         frame:Hide()
@@ -991,6 +1025,7 @@ local function AnchorDebuffs()
                 else
                     debuff.holder:ClearAllPoints()
                     debuff.holder:SetAllPoints(icon)
+                    Follow(debuff.holder, icon)
                     debuff.anchoredTo = icon
                 end
             end
@@ -1014,6 +1049,7 @@ local function UpdateImmune()
     for key, frame in pairs(immune) do
         local bleed = BLEEDS[key]
         local icon = on and bleed.form == kind and FindIcon(bleed.spells) or nil
+        Follow(frame, icon)
         if icon then
             frame:ClearAllPoints()
             frame:SetAllPoints(icon)

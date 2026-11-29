@@ -499,7 +499,7 @@ local function UpdateItem(icon, entry)
     return onCooldown
 end
 
-local function UpdateIcon(icon, entry, cfg)
+local function UpdateIcon(icon, entry, cfg, look)
     local onCooldown
     if ns.Forms.IsPreview() then
         onCooldown = icon.sampleCooldown and true or false
@@ -512,16 +512,24 @@ local function UpdateIcon(icon, entry, cfg)
     icon.texture:SetDesaturated(onCooldown and cfg.desaturate or false)
     local alpha
     if onCooldown then
-        alpha = cfg.cooldownAlpha
-    elseif cfg.hideReady then
+        alpha = look.cooldownAlpha
+    elseif look.hideReady then
         alpha = 0
     else
-        alpha = cfg.readyAlpha
+        alpha = look.readyAlpha
     end
     if entry.offForm then
         alpha = alpha * 0.35
     end
     icon:SetAlpha(alpha)
+    -- The timers and hint borders on this icon live on the hints' own layers (Hints.Follow);
+    -- with icons.overlaysFollow they fade with it.
+    if icon.fclFollowers then
+        local follow = cfg.overlaysFollow and alpha or 1
+        for wrap in pairs(icon.fclFollowers) do
+            wrap:SetAlpha(follow)
+        end
+    end
 end
 
 local function UpdateRow(rowKey)
@@ -530,10 +538,12 @@ local function UpdateRow(rowKey)
         return
     end
     local cfg = ns.db.icons -- what an icon shows is the same in both rows
+    local rowCfg = ns.db[rowKey]
+    local look = rowCfg.ownAlpha and rowCfg or cfg -- opacity: the row's own when it has one
     for index, entry in ipairs(row.entries) do
         local icon = row.icons[index]
         if icon then
-            UpdateIcon(icon, entry, cfg)
+            UpdateIcon(icon, entry, cfg, look)
         end
     end
 end

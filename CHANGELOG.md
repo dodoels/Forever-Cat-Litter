@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Each cooldown row can have its own opacity: "Own opacity for this row" on the row's page, with
+  its own "Opacity when ready", "Opacity on cooldown" and "Only show while on cooldown". Off by
+  default, so both rows keep following the settings under Both rows.
+- Cooldowns > Both rows: "Timers and hint borders fade with the icon". Off by default: the timers
+  and rotation hint borders stay fully shown on a faded or hidden icon, as before.
+
 ## 1.7.13
 
 - With EllesmereUI, the HUD no longer goes back to its default place after a loading screen or

@@ -64,6 +64,12 @@ local function Row(size, perRow, offForm)
         hidden = {}, -- native mode: [spellID] = true to leave out
         x = 0, -- moved from its place in the stack (player request, 2026-11-24); the room stays
         y = 0,
+        -- Its own opacity instead of the icons' (HORSE, 2026-11-28: hiding ready icons in the
+        -- bottom row hid the top row's too). Off: icons.readyAlpha / cooldownAlpha / hideReady.
+        ownAlpha = false,
+        readyAlpha = 1,
+        cooldownAlpha = 1,
+        hideReady = false,
     }
 end
 
@@ -314,6 +320,7 @@ ns.DEFAULTS = {
         showNumbers = true, -- Blizzard's countdown numbers on the swipe
         tenthsBelow = 0, -- seconds left below which the numbers show one decimal (0: the game's own)
         countdownSize = 0, -- size of the countdown numbers (0: the game's own)
+        overlaysFollow = false, -- aura timers and hint borders fade with their icon's opacity
         showSwipe = true,
         desaturate = true, -- grey while on cooldown
         cooldownAlpha = 1,

@@ -679,4 +679,9 @@ ns.RegisterLocale("zhCN", {
     ["Countdown text size"] = "冷却数字大小",
     ["0: the game's own size. The aura timers take it after a /reload."] = "0：用游戏自己的大小。光环计时要 /reload 后才会变。",
     ["Long keys are shortened (sSp for Shift-Space) and made smaller if they still don't fit."] = "长按键会缩写（Shift-空格显示为 sSp），还放不下会自动缩小。",
+    ["Own opacity for this row"] = "这一排单独设透明度",
+    ["Off: the opacity settings under Both rows. On: the three below, for this row only."] = "关：用「两排都适用」里的透明度设置。开：用下面三项，只管这一排。",
+    ["A row can have its own: its page, Own opacity for this row."] = "每一排也可以单独设：在那一排的页面打开「这一排单独设透明度」。",
+    ["Timers and hint borders fade with the icon"] = "计时和提示边框跟着图标淡出",
+    ["Off: the aura timers and rotation hint borders stay fully shown on a faded or hidden icon."] = "关：图标变淡或隐藏时，光环计时和循环提示边框照常完整显示。",
 })

@@ -1676,6 +1676,40 @@ local function section_countdown_size()
 end
 section_countdown_size()
 
+local function section_row_opacity()
+    -- HORSE, 2026-11-28: hiding ready icons under Both rows hid the top row too. A row can have
+    -- its own opacity; and the timers / hint borders on an icon can fade with it (off by default).
+    local CDm = ns.modules.Cooldowns
+    ns.RefreshAll()
+    local top, bottom = CDm.rows.cdTop.icons[1], CDm.rows.cdBottom.icons[1]
+    ns.db.icons.readyAlpha = 0
+    ns.RefreshAll()
+    CDm.UpdateAll()
+    check(top:GetAlpha() == 0 and (not bottom or bottom:GetAlpha() == 0), "row opacity: Both rows applies to both by default")
+    ns.db.cdTop.ownAlpha = true
+    CDm.UpdateAll()
+    check(top:GetAlpha() == 1 and (not bottom or bottom:GetAlpha() == 0), "row opacity: a row with its own keeps it")
+    ns.db.cdTop.ownAlpha = false
+
+    -- A frame on the top icon, as the hints attach them.
+    local hints = ns.modules.Hints
+    local parent = CreateFrame("Frame", nil, ns.hud)
+    local ring = CreateFrame("Frame", nil, parent)
+    hints.Follow(ring, top)
+    CDm.UpdateAll()
+    check(top:GetAlpha() == 0 and ring.fclWrap:GetAlpha() == 1, "row opacity: timers and borders stay shown by default")
+    ns.db.icons.overlaysFollow = true
+    CDm.UpdateAll()
+    check(ring.fclWrap:GetAlpha() == 0 and ring:GetParent() == ring.fclWrap, "row opacity: and fade with the icon when asked")
+    hints.Follow(ring, nil)
+    CDm.UpdateAll()
+    check(ring.fclWrap:GetAlpha() == 1 and not (top.fclFollowers or {})[ring.fclWrap], "row opacity: a frame moved off the icon stops following it")
+    ns.db.icons.overlaysFollow, ns.db.icons.readyAlpha = false, 1
+    ns.RefreshAll()
+    clean("row opacity")
+end
+section_row_opacity()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.16
 
 - Rotation hints follow the latest wowsims feral rotations (an upstream change still in review):
   - Cat / Shred: Ferocious Bite at 4 points from 65 energy (was 75), and with 4 seconds of Rip

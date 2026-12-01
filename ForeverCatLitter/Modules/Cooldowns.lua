@@ -431,6 +431,43 @@ local function SpellOnCooldown(spellID)
 end
 CD.SpellOnCooldown = SpellOnCooldown
 
+-- Held by the global cooldown right now: isActive and isOnGCD both plain and true. The engine
+-- decides which spells the GCD holds and whether it outlasts their own cooldown, so there is no
+-- spell list and no GCD length here; anything unreadable counts as no. SpellOnCooldown keeps its
+-- meaning ("a real cooldown"), which the hints rely on.
+local function SpellOnGCD(spellID)
+    local ok, info = pcall(C_Spell.GetSpellCooldown, spellID)
+    if not ok or type(info) ~= "table" or ns.IsSecret(info) then
+        return false
+    end
+    local active, onGCD = info.isActive, info.isOnGCD
+    if ns.IsSecret(active) or ns.IsSecret(onGCD) then
+        return false
+    end
+    return active == true and onGCD == true
+end
+CD.SpellOnGCD = SpellOnGCD
+
+-- The GCD's look: its own swipe colour, no numbers, no end flash. The cooldown look comes back
+-- when a real cooldown is next set, not when the GCD ends, so the end of a GCD never flashes.
+local function SetGCDLook(icon, gcd)
+    local cooldown, cfg = icon.cooldown, ns.db.icons
+    if cooldown.SetHideCountdownNumbers then
+        cooldown:SetHideCountdownNumbers(gcd or not cfg.showNumbers)
+    end
+    if cooldown.SetDrawBling then
+        cooldown:SetDrawBling(not gcd)
+    end
+    if cooldown.SetSwipeColor then
+        if gcd then
+            cooldown:SetSwipeColor(Style.Color(cfg.gcdSwipeColor or ns.DEFAULTS.icons.gcdSwipeColor))
+        else
+            cooldown:SetSwipeColor(0, 0, 0, cfg.swipeAlpha or 0.7)
+        end
+    end
+    icon.fclGCDLook = gcd or nil
+end
+
 local function UpdateSpell(icon, entry, cfg)
     local spellID = entry.id
     local onCooldown = SpellOnCooldown(spellID)
@@ -440,6 +477,9 @@ local function UpdateSpell(icon, entry, cfg)
     icon.onCooldown = onCooldown
     local cooldown = icon.cooldown
     if onCooldown then
+        if icon.fclGCDLook then
+            SetGCDLook(icon, false)
+        end
         local shown = false
         if C_Spell.GetSpellCooldownDuration and cooldown.SetCooldownFromDurationObject then
             local ok, duration = pcall(C_Spell.GetSpellCooldownDuration, spellID, true)
@@ -456,7 +496,22 @@ local function UpdateSpell(icon, entry, cfg)
             end
         end
     else
-        cooldown:Clear()
+        -- Not on a real cooldown: a spell the GCD holds sweeps for it (icons.gcdSwipe). Only the
+        -- swipe changes; onCooldown stays false, so grey, opacity, tint and hints don't.
+        local shown = false
+        if cfg.gcdSwipe and C_Spell.GetSpellCooldownDuration and cooldown.SetCooldownFromDurationObject
+            and SpellOnGCD(spellID) then
+            local ok, duration = pcall(C_Spell.GetSpellCooldownDuration, spellID, false)
+            if ok and duration then
+                if not icon.fclGCDLook then
+                    SetGCDLook(icon, true)
+                end
+                shown = pcall(cooldown.SetCooldownFromDurationObject, cooldown, duration, true)
+            end
+        end
+        if not shown then
+            cooldown:Clear()
+        end
     end
 
     local r, g, b = 1, 1, 1
@@ -614,6 +669,11 @@ local function BuildRow(rowKey)
         if icon.cooldown.SetHideCountdownNumbers then
             icon.cooldown:SetHideCountdownNumbers(not ns.db.icons.showNumbers)
         end
+        -- Icons are reused: drop a GCD look from the last build (ApplyIconLook set the colour).
+        if icon.cooldown.SetDrawBling then
+            icon.cooldown:SetDrawBling(true)
+        end
+        icon.fclGCDLook = nil
         Style.ApplyTenths(icon.cooldown)
         Style.ApplyCountdownSize(icon.cooldown)
         if icon.cooldown.SetDrawSwipe then

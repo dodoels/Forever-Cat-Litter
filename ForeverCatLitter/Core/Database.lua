@@ -325,6 +325,10 @@ ns.DEFAULTS = {
         countdownSize = 0, -- size of the countdown numbers (0: the game's own)
         overlaysFollow = false, -- aura timers and hint borders fade with their icon's opacity
         showSwipe = true,
+        -- Spell icons also sweep for the global cooldown, in their own colour, without numbers or
+        -- an end flash (Nidjo's suggestion, 2026-11-29). Needs showSwipe.
+        gcdSwipe = true,
+        gcdSwipeColor = { 0, 0, 0, 0.45 },
         desaturate = true, -- grey while on cooldown
         cooldownAlpha = 1,
         readyAlpha = 1,

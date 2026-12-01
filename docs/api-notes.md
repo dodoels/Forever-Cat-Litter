@@ -93,6 +93,7 @@ polled every 0.2 s while visible.
 | A real cooldown is `isActive and isOnGCD ~= true` (`isOnGCD` is nil for off-GCD spells) | reported (Catnip) |
 | `C_Spell.GetSpellCooldownDuration(id, ignoreGCD)` returns a duration object usable in combat | source + reported |
 | `C_Spell.GetSpellPowerCost` stays readable in combat | reported (Catnip, 2026-10-09) |
+| `isOnGCD` read the frame after `SPELL_UPDATE_COOLDOWN` (the rows' queued update) is still right; `C_Spell.GetSpellCooldownDuration(id, false)` on a spell the GCD holds gives the GCD's duration object (`true` leaves the GCD out); `Cooldown:SetDrawBling(false)` stops the end flash | reported (Nidjo, in game on 1.7.16, 2026-11-29: GCD swipe patch, 10 checks passed) |
 | `C_Spell.IsSpellUsable` returns plain booleans | reported (EllesmereUI; still guarded) |
 | Item / trinket cooldowns (`GetInventoryItemCooldown`, `C_Container.GetItemCooldown`) are plain | reported (EllesmereUI) |
 | The GCD is reported on spell 29515, not 61304 | reported (EllesmereUI PR 2240) |

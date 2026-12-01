@@ -608,6 +608,8 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
     page:Slider(L["Countdown text size"], "icons.countdownSize", 0, 30, 1, "%d",
         L["0: the game's own size. The aura timers take it after a /reload."])
     page:Toggle(L["Cooldown swipe"], "icons.showSwipe")
+    page:Toggle(L["Global cooldown swipe"], "icons.gcdSwipe", L["Spells held by the global cooldown sweep for it too, without numbers, unless their own cooldown lasts longer. Abilities off the global cooldown and items don't. Needs Cooldown swipe."])
+    page:Color(L["Global cooldown swipe colour"], "icons.gcdSwipeColor", true)
     page:Toggle(L["Grey out while on cooldown"], "icons.desaturate")
     page:Toggle(L["Tint when not usable"], "icons.dimUnusable")
     page:Toggle(L["Only show while on cooldown"], "icons.hideReady")

@@ -1771,6 +1771,46 @@ local function section_combo_target()
 end
 section_combo_target()
 
+local function section_gcd_swipe()
+    -- Nidjo's suggestion, 2026-11-29: spell icons sweep for the GCD (on by default), in their own
+    -- colour, without numbers or flash; a longer own cooldown wins; nothing else about the icon
+    -- changes.
+    local CDm = ns.modules.Cooldowns
+    setCombat(false)
+    ns.RefreshAll()
+    local icon, id
+    for index, entry in ipairs(CDm.rows.cdTop.entries) do
+        if entry.kind == "spell" and not id then
+            icon, id = CDm.rows.cdTop.icons[index], entry.id
+        end
+    end
+    local cd = icon.cooldown
+    check(ns.db.icons.gcdSwipe == true, "gcd swipe: on by default")
+    state.cooldowns[id] = { isActive = true, isOnGCD = true }
+    CDm.UpdateAll()
+    check(cd.__durationObject ~= nil and cd.__durationObject.ignoreGCD == false, "gcd swipe: a spell the GCD holds sweeps for it")
+    check(cd.__hideNumbers == true and cd.__bling == false and cd.__swipeColor[4] == ns.db.icons.gcdSwipeColor[4], "gcd swipe: own colour, no numbers, no flash")
+    check(icon.onCooldown == false and icon:GetAlpha() == ns.db.icons.readyAlpha, "gcd swipe: the icon still counts as ready")
+    check(CDm.SpellOnCooldown(id) == false, "gcd swipe: the hints' cooldown test is unchanged")
+    state.cooldowns[id] = { isActive = true, isOnGCD = false, start = Mock.time, duration = 30 }
+    CDm.UpdateAll()
+    check(cd.__durationObject.ignoreGCD == true and cd.__hideNumbers == (not ns.db.icons.showNumbers) and cd.__bling == true
+        and cd.__swipeColor[4] == ns.db.icons.swipeAlpha, "gcd swipe: a real cooldown gets its own look back")
+    state.cooldowns[id] = { isActive = false }
+    CDm.UpdateAll()
+    check(cd.__durationObject == nil, "gcd swipe: nothing on a ready spell off the GCD")
+    ns.db.icons.gcdSwipe = false
+    state.cooldowns[id] = { isActive = true, isOnGCD = true }
+    CDm.UpdateAll()
+    check(cd.__durationObject == nil, "gcd swipe: off by its switch")
+    ns.db.icons.gcdSwipe = true
+    state.cooldowns[id] = nil
+    ns.RefreshAll()
+    check(cd.__bling == true and icon.fclGCDLook == nil, "gcd swipe: a rebuild drops the GCD look")
+    clean("gcd swipe")
+end
+section_gcd_swipe()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

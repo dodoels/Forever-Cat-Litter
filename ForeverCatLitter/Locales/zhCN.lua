@@ -687,4 +687,7 @@ ns.RegisterLocale("zhCN", {
     ["Needs Starfire in a cooldown row: Cooldowns, Add from the druid list."] = "冷却栏里要有星火术：冷却 → 从德鲁伊列表添加。",
     ["0: as soon as Maul is affordable. With Primal Bite ready, the border always waits for enough rage for both."] = "0：怒气够槌击就亮。原始撕咬就绪时，金边总是等到两个技能的怒气都够。",
     ["Off by default: the wowsims bear rotation only uses Enrage before the pull."] = "默认关：wowsims 的熊循环现在只在开怪前用激怒。",
+    ["Global cooldown swipe"] = "公共冷却转圈",
+    ["Spells held by the global cooldown sweep for it too, without numbers, unless their own cooldown lasts longer. Abilities off the global cooldown and items don't. Needs Cooldown swipe."] = "受公共冷却影响的技能也转一圈公共冷却，不显示数字；技能自己的冷却更长时显示它自己的冷却。不受公共冷却影响的技能和物品不转。要先打开「冷却转圈」。",
+    ["Global cooldown swipe colour"] = "公共冷却转圈颜色",
 })

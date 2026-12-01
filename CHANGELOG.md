@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Cooldown icons sweep for the global cooldown too, like the game's action bars: Cooldowns >
+  Both rows > "Global cooldown swipe", on by default, with its own colour (lighter than a
+  cooldown's) and no numbers. A spell whose own cooldown is longer keeps its own swipe;
+  abilities off the global cooldown (Maul) and items don't sweep. Idea and first version by
+  Nidjo.
+
 ## 1.7.17
 
 - Combo points: after switching targets, a point from the first attack on the new target now

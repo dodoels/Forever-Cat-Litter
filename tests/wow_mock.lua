@@ -238,7 +238,11 @@ function Frame:SetCooldown(start, duration)
     end
     self.__cooldown = { start, duration }
 end
-function Frame:Clear() self.__cooldown = nil end
+function Frame:Clear() self.__cooldown, self.__durationObject = nil, nil end
+function Frame:SetCooldownFromDurationObject(duration) self.__durationObject = duration end
+function Frame:SetHideCountdownNumbers(hide) self.__hideNumbers = hide end
+function Frame:SetDrawBling(on) self.__bling = on end
+function Frame:SetSwipeColor(r, g, b, a) self.__swipeColor = { r, g, b, a } end
 function Frame:HasFocus() return false end
 function Frame:SetVerticalScroll(v) self.__scroll = v end
 function Frame:SetScrollChild(child) self.__scrollChild = child end
@@ -525,7 +529,7 @@ function Duration:EvaluateRemainingDuration(curve)
     end
     return MaybeSecret(curve:Evaluate(remaining))
 end
-function C_Spell.GetSpellCooldownDuration(id) return setmetatable({ spell = id }, Duration) end
+function C_Spell.GetSpellCooldownDuration(id, ignoreGCD) return setmetatable({ spell = id, ignoreGCD = ignoreGCD }, Duration) end
 function C_Spell.IsSpellUsable() return true, false end
 -- Range: state.outOfRange[id] = true; state.rangeArmed[id] holds EnableSpellRangeCheck's calls.
 function C_Spell.IsSpellInRange(id)

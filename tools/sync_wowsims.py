@@ -3,6 +3,8 @@
     python tools/sync_wowsims.py --sims "<path to a wowsims Forever checkout>"
                                  [--game "<World of Warcraft folder>"] [--check]
 
+--game defaults to the WOW_DIR environment variable; without either the interface step is skipped.
+
 What it does:
   1. Game version. Reads the launcher's .build.info (product "wowf"), turns the client version
      (1.60.1) into the interface number (16001 = major * 10000 + minor * 100 + patch) and writes
@@ -120,6 +122,8 @@ def sync_interface(game, write):
             toc = re.sub(r"^## Interface: \d+", "## Interface: %d" % interface, toc, flags=re.M)
             open(TOC, "w", encoding="utf-8", newline="\n").write(toc)
     for path, pattern in QUOTES:
+        if not os.path.exists(path):  # a quoted file may be absent
+            continue
         text = open(path, encoding="utf-8").read()
         new = re.sub(pattern, lambda m: m.group(1) + str(interface), text, count=1)
         if new != text:
@@ -257,7 +261,7 @@ def render(source, ranks, numbers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--sims", required=True, help="a wowsims Forever checkout")
-    parser.add_argument("--game", default=os.environ.get("WOW_DIR", ""), help="the WoW folder holding .build.info")
+    parser.add_argument("--game", default=os.environ.get("WOW_DIR", ""), help="the WoW folder holding .build.info (default: $WOW_DIR)")
     parser.add_argument("--check", action="store_true", help="report only; exit 1 if anything would change")
     parser.add_argument("--apls", help="a folder holding APL files at their repository paths, read before --sims "
                                        "(an unmerged upstream change, or upstream's balance file)")

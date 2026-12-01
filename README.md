@@ -174,8 +174,8 @@ python tools/make_textures.py   # regenerate textures and the logo
 python tools/mockup.py          # redraw the theme picture
 ```
 
-Start with [`docs/spec.md`](docs/spec.md),
-[`docs/architecture.md`](docs/architecture.md) and [`docs/api-notes.md`](docs/api-notes.md).
+Start with [`docs/spec.md`](docs/spec.md), [`docs/architecture.md`](docs/architecture.md) and
+[`docs/api-notes.md`](docs/api-notes.md).
 
 ## 👤 Author
 

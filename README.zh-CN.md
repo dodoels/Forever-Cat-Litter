@@ -154,8 +154,8 @@ python tools/make_textures.py   # 重新生成材质和图标
 python tools/mockup.py          # 重画主题示意图
 ```
 
-先读 [`docs/spec.md`](docs/spec.md)、
-[`docs/architecture.md`](docs/architecture.md) 和 [`docs/api-notes.md`](docs/api-notes.md)。
+先读 [`docs/spec.md`](docs/spec.md)、[`docs/architecture.md`](docs/architecture.md) 和
+[`docs/api-notes.md`](docs/api-notes.md)。
 
 ## 👤 作者
 

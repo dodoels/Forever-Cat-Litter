@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.18
 
 - Cooldown icons sweep for the global cooldown too, like the game's action bars: Cooldowns >
   Both rows > "Global cooldown swipe", on by default, with its own colour (lighter than a

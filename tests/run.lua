@@ -1811,6 +1811,39 @@ local function section_gcd_swipe()
 end
 section_gcd_swipe()
 
+local function section_five_second()
+    -- Player request, 2026-12-01: the bar showing mana is shaded for five seconds after mana is
+    -- spent, the shade withdrawing as the time passes.
+    local rule, bars = ns.modules.FiveSecond, ns.modules.ResourceBars
+    local MANA_TYPE, ENERGY_TYPE = Enum.PowerType.Mana, Enum.PowerType.Energy
+    local shade = rule.shade
+    setCombat(false)
+    setForm(1) -- Cat: mana is the second row's bar
+    ns.RefreshAll()
+    check(ns.db.fiveSecond.enabled and not shade:IsShown(), "five-second rule: on by default, nothing shown at rest")
+    state.costs[5221] = { { type = ENERGY_TYPE, cost = 60 } }
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-5sr-1", 5221)
+    check(not shade:IsShown(), "five-second rule: an energy ability starts nothing")
+    state.costs[768] = { { type = MANA_TYPE, cost = 300 } }
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-5sr-2", 768)
+    check(shade:IsShown() and shade:GetParent() == bars.mana and shade:GetValue() == 1, "five-second rule: a mana cost shades the mana bar")
+    Mock.Advance(2.5)
+    check(math.abs(shade:GetValue() - 0.5) < 0.01, "five-second rule: half gone after 2.5 s")
+    setForm(nil) -- caster: mana is the main bar; the time carries over
+    check(shade:IsShown() and shade:GetParent() == bars.primary, "five-second rule: follows mana to the main bar on a shapeshift")
+    Mock.Advance(3)
+    check(not shade:IsShown() and shade:GetScript("OnUpdate") == nil, "five-second rule: gone and idle after five seconds")
+    ns.db.fiveSecond.enabled = false
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-5sr-3", 768)
+    check(not shade:IsShown(), "five-second rule: off by its switch")
+    ns.db.fiveSecond.enabled = true
+    state.costs[5221], state.costs[768] = nil, nil
+    setForm(1)
+    ns.RefreshAll()
+    clean("five-second rule")
+end
+section_five_second()
+
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).
     local CD = ns.modules.Cooldowns

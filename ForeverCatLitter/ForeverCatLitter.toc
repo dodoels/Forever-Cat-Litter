@@ -36,6 +36,7 @@ Core\Style.lua
 # Modules
 Modules\Hud.lua
 Modules\ResourceBars.lua
+Modules\FiveSecond.lua
 Modules\HealthBar.lua
 Modules\ComboPoints.lua
 Modules\ShiftCounter.lua

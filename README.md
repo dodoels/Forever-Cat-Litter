@@ -45,6 +45,9 @@ waiting for you back in Cat Form) as a caster, and both stacked as a bear.
 **Nothing jumps when you shapeshift.** The bars, the combo row and the badges keep their place and
 size in every form; only what's inside them changes.
 
+- 🌙 **Five-second rule:** the mana bar is shaded for five seconds after you spend mana (a
+  shapeshift counts), and lights up again as full regeneration comes back.
+
 ### 🔴 Combo points
 Five points spread across the bar, following your target the way Forever counts them. Squares,
 soft squares, circles, diamonds… or big **paw prints** 🐾.
@@ -115,6 +118,17 @@ and give them their own border.
 Follows its accent colour, adds a page to its options, joins its unlock mode, and keeps its hands
 off the game's cooldown bars when EllesmereUI's Cooldown Manager owns them. Works completely on
 its own too.
+
+## 🔭 Coming next
+
+![Layout](docs/mockup-layout.png)
+
+<sub>Every block of the HUD. The dashed ones are designed, not built yet.</sub>
+
+- **Tracked buffs:** the game's Cooldown Manager list of the same name as a line of small icons
+  above the cooldowns, with Eclipse and Nature's Grace and their charges, and your own additions
+  by spell ID (item procs). Off by default.
+- **Tracked bars:** the Cooldown Manager's timer bars, hanging under the HUD. Off by default.
 
 ## 📥 Install
 

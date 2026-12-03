@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Five-second rule: the bar that shows mana is shaded for five seconds after you spend mana (a
+  shapeshift counts), and the shade withdraws as the time passes. Resource Bars > Five-second
+  rule, on by default, with its own colour.
+
 ## 1.7.18
 
 - Cooldown icons sweep for the global cooldown too, like the game's action bars: Cooldowns >

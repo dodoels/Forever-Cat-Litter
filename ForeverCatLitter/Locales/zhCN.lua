@@ -690,4 +690,8 @@ ns.RegisterLocale("zhCN", {
     ["Global cooldown swipe"] = "公共冷却转圈",
     ["Spells held by the global cooldown sweep for it too, without numbers, unless their own cooldown lasts longer. Abilities off the global cooldown and items don't. Needs Cooldown swipe."] = "受公共冷却影响的技能也转一圈公共冷却，不显示数字；技能自己的冷却更长时显示它自己的冷却。不受公共冷却影响的技能和物品不转。要先打开「冷却转圈」。",
     ["Global cooldown swipe colour"] = "公共冷却转圈颜色",
+    ["FIVE-SECOND RULE"] = "五秒回蓝",
+    ["Spending mana holds back your spirit regeneration for five seconds. The bar that shows mana is shaded for that long; the shade withdraws as the time passes, and a fully lit bar means full regeneration is back. A shapeshift counts too."] = "消耗法力后的五秒内，精神回蓝会被压低。这段时间里显示法力的那条会变暗，暗的部分随时间退去，整条恢复正常颜色就表示完整回蓝回来了。变形也算消耗法力。",
+    ["Shade the mana bar after spending mana"] = "消耗法力后让法力条变暗",
+    ["Shade colour"] = "变暗的颜色",
 })

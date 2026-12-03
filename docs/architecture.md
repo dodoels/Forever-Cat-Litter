@@ -20,6 +20,7 @@ ForeverCatLitter/
                        (CreateIcon / ApplyIconLook: shape mask, plate, overlays, swipe), glow, shadow
   Modules/Hud.lua      root frame ForeverCatLitterHUD, position/scale/strata, show rules, blocks
   Modules/ResourceBars.lua   primary bar and the fixed second row (mana / background energy)
+  Modules/FiveSecond.lua     five-second rule: a shade over the bar showing mana, timed from the cast
   Modules/Swing.lua          swing timer line in the main bar (PLAYER_SWING)
   Modules/GcdBorder.lua      GCD trail around the main bar border
   Modules/CastBar.lua        player cast bar under / above the HUD (not a block)

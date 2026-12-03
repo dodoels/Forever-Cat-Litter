@@ -217,6 +217,11 @@ UI.RegisterPage("bars", function() return ns.L["Resource Bars"] end, function(pa
     page:Dropdown(L["Background energy style"], "energy.mode", Choices("bar", "In the second row", "underlay", "Behind the main bar"))
     page:Dropdown(L["Background energy text"], "energy.text", Choices("none", "None", "value", "Value"), L["On a low bar the text is smaller; shown from a height of 5."])
 
+    page:Header(L["FIVE-SECOND RULE"])
+    page:Note(L["Spending mana holds back your spirit regeneration for five seconds. The bar that shows mana is shaded for that long; the shade withdraws as the time passes, and a fully lit bar means full regeneration is back. A shapeshift counts too."])
+    page:Toggle(L["Shade the mana bar after spending mana"], "fiveSecond.enabled")
+    page:Color(L["Shade colour"], "fiveSecond.color", true)
+
     page:Header(L["SWING TIMER"])
     page:Note(L["A thin line inside the bottom of the main bar that fills until your next auto-attack. It turns orange while Maul is queued."])
     page:Toggle(L["Show the swing timer"], "swing.enabled")

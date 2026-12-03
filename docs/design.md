@@ -68,6 +68,58 @@ Why each choice:
   (scaled like the HUD), so it still shows when the HUD hides itself out of combat, without a
   target or while mounted: with "replace" it is the player's only cast bar (1.5.1).
 
+## Tracked buffs and tracked bars (designed 2026-12-03, not built)
+
+The game's Cooldown Manager has four lists: Essential and Utility (cooldown icons), **Tracked
+Buffs** (icons that show while an aura is up) and **Tracked Bars** (the same as timer bars). The
+HUD shows the first two as its cooldown rows. Players asked for Eclipse and Nature's Grace with
+their charges, and for item procs such as the Manual Crowd Pummeler's haste (2026-12-01); the
+owner's answer (2026-12-03): the other two lists become part of the HUD too, off by default, with
+their own settings. `docs/mockup-layout.png` shows where they go.
+
+Where they go, and why there:
+
+| Block | Place | Why |
+|---|---|---|
+| Tracked buffs (`buffs`) | one line of small icons **above the top cooldown row**: the outermost block at the top of `hud.order` | Buffs come and go, so the line is often partly empty. At the outer edge an empty line costs nothing and moves nothing; between the bars it would read as a hole. Smaller icons (26 against 36) keep the cooldown row the visual centre. |
+| Tracked bars (`bars`) | timer bars **hanging under the HUD**, below the bottom cooldown row and the cast bar's slot, growing downwards | The list has no fixed length. Like the cast bar it takes no room in the stack and grows away from the bars, so nothing above it moves. |
+
+Both can be moved: the buffs line anywhere in `hud.order` (General page, Block order), and both
+by their own horizontal and vertical offsets, as the cooldown rows can; the bars can also hang
+above the HUD and grow upwards. The sides of the bar group stay with the shapeshift badges and
+the Clearcasting arcs.
+
+What they show:
+
+- **The Cooldown Manager is the source** (the rule the cooldown rows follow): what the player
+  ticks under Tracked Buffs / Tracked Bars in the game's settings shows here, in that order.
+- **The druid's own procs** are offered on our page whether or not the Cooldown Manager lists
+  them: Eclipse (with its charges) and Nature's Grace, on by default once the block is on.
+- **Anything else is added by the player** by spell ID (an item's on-use or proc, such as the
+  Manual Crowd Pummeler), and can be removed on the same page. Nothing from items or trinkets is
+  built in: there are too many, and a profile string shares a list.
+
+Settings (a page of their own, "Buffs and bars", so the Cooldowns page stays readable):
+
+| Group | Settings |
+|---|---|
+| Tracked buffs | on / off (off); icon size, gap, alignment, most icons shown; time left, stack count, swipe; a border when about to expire, with its window; in which forms; hide an entry; offsets |
+| Tracked bars | on / off (off); bar height, gap, most bars shown; grow up or down; hang above or below; icon, name, time left, stack count each on / off; colour (one for all, or the spell's own); in which forms; hide an entry; offsets |
+| Both | the icon look (shape, border, overlay) follows the Appearance page, as the cooldown icons do |
+
+How it is built, and what must be seen in game first:
+
+- Auras are secret in combat, so each entry is an AuraContainer filtered to its spell, as the
+  timers on the target are (`Hints.lua`): the engine shows and times it, Lua never reads it.
+  Containers are created out of combat; a list changed in combat applies when combat ends.
+- A block's size never depends on what is up: the buffs line keeps its height, the bars hang
+  outside the stack.
+- To check before building: that the two lists read with the game's display switched off (the
+  cooldown lists do); that a player buff shows through an AuraContainer by spell ID in combat (the
+  Eclipse border on Starfire works this way and is not confirmed in game yet); that an item's
+  proc aura can be filtered the same way; whether the engine can drive a timer bar from an aura's
+  duration (`StatusBar:SetTimerDuration`, used by the cast bar) or the bar needs another widget.
+
 ## Themes
 
 | Theme | Idea |

@@ -351,6 +351,11 @@ ns.DEFAULTS = {
     cdTop = Row(36, 6, "hide"),
     cdBottom = Row(28, 8, "dim"),
     -- The game's own Cooldown Manager display next to our rows (Options/Conflict.lua).
+    -- The five-second rule: the bar showing mana is shaded for five seconds after mana is spent.
+    fiveSecond = {
+        enabled = true,
+        color = { 0, 0, 0, 0.5 }, -- the shade over the bar's fill
+    },
     native = {
         hide = false, -- switch the game's own display off on this character (Options/Onboarding.lua)
         setupReminder = true, -- remind at login when trackable hint abilities aren't tracked there

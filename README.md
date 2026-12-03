@@ -45,8 +45,8 @@ waiting for you back in Cat Form) as a caster, and both stacked as a bear.
 **Nothing jumps when you shapeshift.** The bars, the combo row and the badges keep their place and
 size in every form; only what's inside them changes.
 
-- 🌙 **Five-second rule:** the mana bar is shaded for five seconds after you spend mana (a
-  shapeshift counts), and lights up again as full regeneration comes back.
+- 🌙 **Five-second rule** (off by default): the mana bar is shaded for five seconds after you
+  spend mana (a shapeshift counts), and lights up again as full regeneration comes back.
 
 ### 🔴 Combo points
 Five points spread across the bar, following your target the way Forever counts them. Squares,
@@ -106,6 +106,13 @@ and give them their own border.
 > 💡 Switch the game's own Cooldown Manager *display* off in the game settings so you don't see
 > everything twice. Miao Litter still reads your list.
 
+### 🧿 Tracked buffs and tracked bars
+The game's Cooldown Manager has two more lists, **Tracked Buffs** and **Tracked Bars**. Switch
+them on and Miao Litter shows them too: your buffs as a line of small icons above the cooldowns,
+or as timer bars under the HUD, with time left and stacks. Eclipse (with its charges) and Nature's
+Grace are built in, and you can add any buff by spell ID, such as an item's effect. Both are off
+by default.
+
 ### 🎨 Make it yours
 - **6 themes** — Feral, Ellesmere, Blizzard, Midnight, Kitten, Mono
 - **5 layouts** — Classic, Compact, Wide, Stacked, Underlay
@@ -119,16 +126,11 @@ Follows its accent colour, adds a page to its options, joins its unlock mode, an
 off the game's cooldown bars when EllesmereUI's Cooldown Manager owns them. Works completely on
 its own too.
 
-## 🔭 Coming next
+## 🧩 Every block
 
 ![Layout](docs/mockup-layout.png)
 
-<sub>Every block of the HUD. The dashed ones are designed, not built yet.</sub>
-
-- **Tracked buffs:** the game's Cooldown Manager list of the same name as a line of small icons
-  above the cooldowns, with Eclipse and Nature's Grace and their charges, and your own additions
-  by spell ID (item procs). Off by default.
-- **Tracked bars:** the Cooldown Manager's timer bars, hanging under the HUD. Off by default.
+<sub>Every block of the HUD. The dashed ones are off until you switch them on.</sub>
 
 ## 📥 Install
 

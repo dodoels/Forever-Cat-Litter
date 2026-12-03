@@ -1,5 +1,5 @@
 """Draws docs/mockup.png: what the HUD's geometry and colours give for each theme, in Cat Form,
-and docs/mockup-layout.png: every block of the HUD with its name, the planned ones dashed.
+and docs/mockup-layout.png: every block of the HUD with its name, the ones off by default dashed.
 
 A drawing from the same numbers the addon uses (theme colours, the Classic layout), not a
 screenshot: spell icons are placeholders and the bar textures are flat. It exists so layout and
@@ -97,7 +97,7 @@ def hud(draw, cx, top, theme):
 
 
 def dashed(draw, x, y, w, h, colour):
-    """A dashed outline: a block that is designed but not built yet."""
+    """A dashed outline: a block that is off by default."""
     step, dash = 6, 3
     for start in range(0, w, step):
         end = min(start + dash, w)
@@ -110,7 +110,7 @@ def dashed(draw, x, y, w, h, colour):
 
 
 def layout():
-    """docs/mockup-layout.png: the blocks top to bottom, labelled. Dashed = planned."""
+    """docs/mockup-layout.png: the blocks top to bottom, labelled. Dashed = off by default."""
     theme = THEMES[0][1]
     width, gap = 240, 2
     image = Image.new("RGB", (640 * SCALE, 256 * SCALE), (38, 36, 40))
@@ -123,7 +123,7 @@ def layout():
     def label(text, at, planned=False):
         labels.append((text, at, planned))
 
-    # Tracked buffs (planned): one line of small icons, above everything.
+    # Tracked buffs: one line of small icons, above everything.
     size, count = 26, 4
     x = cx - (count * size + (count - 1) * gap) // 2
     for i in range(count):
@@ -131,7 +131,7 @@ def layout():
         draw.text(((x + i * (size + gap) + size - 3) * SCALE, (y + size - 3) * SCALE), str((12, 3, 8, 21)[i]),
                   font=font(8), fill=(255, 255, 255), anchor="rb", stroke_width=SCALE, stroke_fill=(0, 0, 0))
     dashed(draw, left - 4, y - 4, width + 8, size + 8, plan)
-    label("Tracked buffs (planned, off by default)", y + size // 2, True)
+    label("Tracked buffs (off by default)", y + size // 2, True)
     y += size + 8 + gap
     # Cooldowns, top.
     size, count = 36, 5
@@ -177,7 +177,7 @@ def layout():
     draw.rectangle([(left + 1) * SCALE, (y + 1) * SCALE, (left + 1 + int((width - 2) * 0.45)) * SCALE, (y + 9) * SCALE - 1], fill=(230, 180, 60))
     label("Cast bar (only while casting)", y + 5)
     y += 10 + gap + 6
-    # Tracked bars (planned): timer bars hanging under everything, growing down.
+    # Tracked bars: timer bars hanging under everything, growing down.
     top = y
     for i, (name, fill, colour, time) in enumerate((("Nature's Grace", 0.72, (220, 150, 40), "11"), ("Barkskin", 0.4, (90, 170, 90), "6"),
                                                     ("Tiger's Fury", 0.2, (220, 90, 50), "1.4"))):
@@ -188,7 +188,7 @@ def layout():
         draw.text(((left + width - 4) * SCALE, (y + 7) * SCALE), time, font=font(8), fill=(255, 255, 255), anchor="rm", stroke_width=SCALE, stroke_fill=(0, 0, 0))
         y += 14 + gap
     dashed(draw, left - 4, top - 4, width + 8, y - top + 6, plan)
-    label("Tracked bars (planned, off by default)", (top + y) // 2, True)
+    label("Tracked bars (off by default)", (top + y) // 2, True)
 
     lx = left + width + 44
     for text, at, planned in labels:

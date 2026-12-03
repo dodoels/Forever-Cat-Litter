@@ -963,7 +963,8 @@ local function section_health_travel_shift()
     -- An order saved before the health bar existed gets it in its default place.
     ns.db.hud.order = { "cdTop", "combo", "primary", "secondary", "cdBottom" }
     order = ns.modules.Layout.Order()
-    check(order[5] == "health" and order[6] == "swing" and order[7] == "cdBottom", "health, swing: added after the second row to an old order")
+    check(order[1] == "buffs" and order[6] == "health" and order[7] == "swing" and order[8] == "cdBottom",
+        "health, swing: added after the second row to an old order; the tracked buffs line on top")
     ns.db.health.enabled, ns.db.health.text = false, "none"
     ns.RefreshAll()
     clean("health bar")
@@ -1820,7 +1821,10 @@ local function section_five_second()
     setCombat(false)
     setForm(1) -- Cat: mana is the second row's bar
     ns.RefreshAll()
-    check(ns.db.fiveSecond.enabled and not shade:IsShown(), "five-second rule: on by default, nothing shown at rest")
+    check(ns.db.fiveSecond.enabled == false, "five-second rule: off by default")
+    ns.db.fiveSecond.enabled = true
+    ns.RefreshAll()
+    check(not shade:IsShown(), "five-second rule: nothing shown at rest")
     state.costs[5221] = { { type = ENERGY_TYPE, cost = 60 } }
     Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-5sr-1", 5221)
     check(not shade:IsShown(), "five-second rule: an energy ability starts nothing")
@@ -1836,13 +1840,131 @@ local function section_five_second()
     ns.db.fiveSecond.enabled = false
     Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-5sr-3", 768)
     check(not shade:IsShown(), "five-second rule: off by its switch")
-    ns.db.fiveSecond.enabled = true
+    ns.db.fiveSecond.enabled = false
     state.costs[5221], state.costs[768] = nil, nil
     setForm(1)
     ns.RefreshAll()
     clean("five-second rule")
 end
 section_five_second()
+
+local function section_tracked()
+    -- Owner, 2026-12-03: the Cooldown Manager's Tracked Buffs and Tracked Bars as part of the HUD,
+    -- off by default; the druid's own procs and the player's additions by spell ID.
+    local tracked, layout = ns.modules.Tracked, ns.modules.Layout
+    local buffs, bars = tracked.blocks.buffs, tracked.blocks.bars
+    local function anchorY(frame)
+        local p = frame.__points[1]
+        return p and p[5]
+    end
+    setCombat(false)
+    setForm(1)
+    ns.RefreshAll()
+    layout.Apply()
+    check(ns.db.buffs.enabled == false and ns.db.bars.enabled == false, "tracked: both off by default")
+    check(not buffs.holder:IsShown() and not bars.holder:IsShown() and buffs.container == nil and bars.container == nil,
+        "tracked: nothing shown and nothing built while off")
+    local topBefore = anchorY(ns.modules.Cooldowns.rows.cdTop.holder)
+    local primaryBefore = anchorY(ns.modules.ResourceBars.primary)
+
+    -- Buffs: a block on top; the rest of the stack stays where it was.
+    ns.db.buffs.enabled = true
+    ns.RefreshAll()
+    layout.Apply()
+    check(buffs.holder:IsShown() and buffs.container ~= nil, "tracked buffs: built when switched on")
+    check(anchorY(ns.modules.Cooldowns.rows.cdTop.holder) == topBefore and anchorY(ns.modules.ResourceBars.primary) == primaryBefore,
+        "tracked buffs: the line sits on top; nothing under it moves")
+    check(anchorY(buffs.holder) > topBefore, "tracked buffs: above the top cooldown row")
+    local set = buffs.container.__candidates.includeSpellIDs
+    check(set[408255] and set[16886], "tracked buffs: Eclipse and Nature's Grace are in by default")
+    local button = buffs.container.__button
+    check(button and button.__icon ~= nil and button.__stacks ~= nil and button.__pandemic ~= nil,
+        "tracked buffs: the engine drives the icon, the stack count and the about-to-expire border")
+    check(buffs.container.__maxFrames == ns.db.buffs.max and buffs.container.__groupLayout.elementWidth == ns.db.buffs.size,
+        "tracked buffs: count and size follow the settings")
+
+    -- The Cooldown Manager's list, additions by ID, hiding.
+    state.cdmTracked = { buff = { { spellID = 5217, linked = { 5218 } } } }
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    set = buffs.container.__candidates.includeSpellIDs
+    check(set[5217] and set[5218] and set[408255], "tracked buffs: the Cooldown Manager's entries with their linked auras")
+    table.insert(ns.db.buffs.extra, 13494)
+    ns.db.buffs.hidden[408255] = true
+    ns.RefreshAll()
+    set = buffs.container.__candidates.includeSpellIDs
+    check(set[13494] and not set[408255] and set[16886], "tracked buffs: an added ID shows, a hidden entry doesn't")
+    ns.db.buffs.druid.grace, ns.db.buffs.extra, ns.db.buffs.hidden[408255] = false, {}, nil
+    ns.db.buffs.hidden[5217] = true
+    ns.db.buffs.druid.eclipse = false
+    ns.RefreshAll()
+    check(buffs.container.__maxFrames == 0, "tracked buffs: an empty list shows nothing, not every buff")
+    ns.db.buffs.druid.eclipse, ns.db.buffs.druid.grace, ns.db.buffs.hidden = true, true, {}
+    state.cdmTracked = nil
+
+    -- A form switched off hides the icons and keeps the room.
+    ns.db.buffs.showIn.cat = false
+    ns.RefreshAll()
+    layout.Apply()
+    check(not buffs.live:IsShown() and buffs.holder:IsShown() and anchorY(ns.modules.Cooldowns.rows.cdTop.holder) == topBefore,
+        "tracked buffs: a form switched off hides them, the room stays")
+    ns.db.buffs.showIn.cat = true
+
+    -- In combat nothing is built or re-anchored; it waits for the end of combat.
+    ns.db.bars.enabled = true
+    setCombat(true)
+    ns.RefreshAll()
+    check(bars.container == nil, "tracked bars: not built in combat")
+    setCombat(false)
+    check(bars.container ~= nil, "tracked bars: built when combat ends")
+    local bar = bars.container.__button
+    check(bar and bar.__durationBar ~= nil and bar.__spellName ~= nil and bar.__durationText ~= nil and bar.__icon ~= nil,
+        "tracked bars: the engine drives the bar, the name, the time left and the icon")
+    check(bars.container.__candidates.includeSpellIDs[408255] == nil, "tracked bars: the druid's own are off for bars by default")
+
+    -- The bars hang under the HUD, past the cast bar when it is there too; or above.
+    local castWas = ns.db.castbar.enabled
+    ns.db.castbar.enabled = false
+    ns.RefreshAll()
+    layout.Apply()
+    local under = anchorY(bars.holder)
+    check(under < layout.bottom, "tracked bars: under the HUD")
+    ns.db.castbar.enabled = true
+    ns.RefreshAll()
+    layout.Apply()
+    check(anchorY(bars.holder) < under, "tracked bars: past the cast bar's place")
+    ns.db.castbar.enabled = false
+    ns.db.bars.place = "ABOVE"
+    ns.RefreshAll()
+    layout.Apply()
+    check(anchorY(bars.holder) > layout.top, "tracked bars: or above it")
+    ns.db.bars.place = "BELOW"
+
+    -- A look the buttons weren't built with asks for a reload.
+    check(not tracked.NeedsReload(), "tracked: built with the current look")
+    ns.db.bars.showName = false
+    check(tracked.NeedsReload(), "tracked: a changed look asks for a reload")
+    ns.db.bars.showName = true
+
+    -- Preview: samples drawn with plain frames.
+    ns.SetPreview("cat")
+    ns.RefreshAll()
+    check(buffs.demo:IsShown() and #buffs.samples > 0 and buffs.samples[1]:IsShown() and not buffs.live:IsShown(),
+        "tracked buffs: preview shows samples")
+    check(bars.demo:IsShown() and #bars.samples > 0 and bars.samples[1].part.name:GetText() ~= nil, "tracked bars: preview shows samples")
+    ns.SetPreview(nil)
+    ns.RefreshAll()
+    check(not buffs.demo:IsShown() and buffs.live:IsShown(), "tracked: preview off puts the real ones back")
+
+    ns.db.castbar.enabled = castWas
+    ns.db.buffs.enabled, ns.db.bars.enabled = false, false
+    ns.RefreshAll()
+    layout.Apply()
+    check(not buffs.holder:IsShown() and not bars.holder:IsShown() and anchorY(ns.modules.Cooldowns.rows.cdTop.holder) == topBefore,
+        "tracked: switched off again, the HUD is as it was")
+    clean("tracked")
+end
+section_tracked()
 
 local function section_range()
     -- Player request, 2026-11-21: abilities out of range turn grey (a hint, its own switch).

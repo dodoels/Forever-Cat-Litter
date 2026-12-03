@@ -137,6 +137,22 @@ Since 1.6.1 the aura wins out of combat, and in combat every known ability of th
 | Showing/hiding a parent of a container in combat works | reported (Catnip hides its Lacerate gate by form) |
 | **Moving** a container (or what it is anchored to) in combat may be blocked | reported second-hand; the timers' holders are only re-anchored out of combat, and only when their icon frame actually changed |
 
+A custom aura button can be given more than a swipe (`Blizzard_CustomAuraButton.lua`, forever
+branch c01a87b): `SetIcon(texture)`, `SetDurationBar(statusBar, { direction, interpolation })`
+(drives `StatusBar:SetTimerDuration`), `SetSpellName(fontString)`, `SetDurationText(fontString)`
+(a default formatter without options), `SetApplicationCount`, `AddPandemicRegion(region)` (shown
+inside the game's own "about to run out" window). One container can hold several buttons: the
+candidate filter takes many spell IDs, `SetAuraGroupMaxFrameCount` caps them, `SetAuraGroupLayout`
+takes `elementSpacing` / `lineSpacing`, `SetFlowLayoutAxis` makes a column, and the container is
+as wide as what it shows (ForeverAuras `BlizzardAuraDisplay.lua` centres a row by hanging the
+container by its middle). *source (Blizzard) and reported (ForeverAuras c421b5f);* used by
+`Modules/Tracked.lua`, **not yet seen in game** (2026-12-03).
+
+The Cooldown Manager's aura lists: categories `TrackedBuff` (2) and `TrackedBar` (3), viewers
+`BuffIconCooldownViewer` / `BuffBarCooldownViewer`; an entry's aura IDs are `spellID`,
+`overrideSpellID` and `linkedSpellIDs`. *source (CooldownViewer.xml, generated docs);* read like
+the cooldown lists, not yet seen in game.
+
 Also used for the bear and moonkin timers (same pattern, other spell IDs). Eclipse is a
 `HELPFUL` group on `player` whose colour curve has a single point, so its border shows for as
 long as the buff is there: assumed to work like the debuff case, not yet seen in game.

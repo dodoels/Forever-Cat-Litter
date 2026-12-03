@@ -105,6 +105,70 @@ function Native.Spells(which)
     return spells
 end
 
+-- The Cooldown Manager's two aura lists: "buff" (Tracked Buffs) or "bar" (Tracked Bars). Each
+-- entry is { id = the spell, ids = { the spell, its override and its linked aura IDs } }, in the
+-- player's order. nil when the list can't be read.
+local AURA_VIEWER = { buff = "BuffIconCooldownViewer", bar = "BuffBarCooldownViewer" }
+local AURA_CATEGORY = { buff = "TrackedBuff", bar = "TrackedBar" }
+
+function Native.Tracked(which)
+    if not Native.Available() then
+        return nil
+    end
+    local ids
+    local viewer = _G[AURA_VIEWER[which]]
+    if viewer and viewer.GetCooldownIDs then
+        local ok, list = pcall(viewer.GetCooldownIDs, viewer)
+        if ok and type(list) == "table" and not ns.IsSecret(list) and #list > 0 then
+            ids = list
+        end
+    end
+    if not ids then
+        local category = Enum.CooldownViewerCategory[AURA_CATEGORY[which]]
+        if category == nil then
+            return nil
+        end
+        local ok, list = pcall(C_CooldownViewer.GetCooldownViewerCategorySet, category, false)
+        if not (ok and type(list) == "table" and not ns.IsSecret(list)) then
+            return nil
+        end
+        ids = list
+    end
+    local entries, seen = {}, {}
+    for index = 1, #ids do
+        local cooldownID = ids[index]
+        if not ns.IsSecret(cooldownID) then
+            local ok, info = pcall(C_CooldownViewer.GetCooldownViewerCooldownInfo, cooldownID)
+            if ok and type(info) == "table" and not ns.IsSecret(info) then
+                local spellID = ns.PlainNumber(info.spellID)
+                local known = info.isKnown
+                if ns.IsSecret(known) then
+                    known = true
+                end
+                if spellID and spellID > 0 and known ~= false and not seen[spellID] then
+                    seen[spellID] = true
+                    local all, have = { spellID }, { [spellID] = true }
+                    local function also(id)
+                        id = ns.PlainNumber(id)
+                        if id and id > 0 and not have[id] then
+                            have[id] = true
+                            all[#all + 1] = id
+                        end
+                    end
+                    also(info.overrideSpellID)
+                    if type(info.linkedSpellIDs) == "table" and not ns.IsSecret(info.linkedSpellIDs) then
+                        for _, linked in ipairs(info.linkedSpellIDs) do
+                            also(linked)
+                        end
+                    end
+                    entries[#entries + 1] = { id = spellID, ids = all }
+                end
+            end
+        end
+    end
+    return entries
+end
+
 -- Is the game's own Cooldown Manager display switched on? nil if it can't be told.
 function Native.DisplayEnabled()
     if C_CVar and C_CVar.GetCVarBool then

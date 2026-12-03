@@ -125,7 +125,7 @@ UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
     page:Header(L["BLOCK ORDER"])
     page:Note(L["Top to bottom. The main bar is the anchor and never moves; the bars keep their size in every form, so shapeshifting moves nothing."])
     local names = {
-        cdTop = "Cooldowns (top row)", combo = "Combo points", primary = "Main bar",
+        buffs = "Tracked buffs", cdTop = "Cooldowns (top row)", combo = "Combo points", primary = "Main bar",
         secondary = "Mana / background energy row", health = "Health bar", swing = "Swing timer",
         cdBottom = "Cooldowns (bottom row)",
     }
@@ -633,6 +633,126 @@ end)
 ---------------------------------------------------------------------------------------------------
 -- Cast sounds: a list of rules that grows and shrinks, so the page is rebuilt after each change
 -- to the list's shape (UI.RebuildPage).
+-- Tracked buffs and tracked bars (Modules/Tracked.lua): the Cooldown Manager's other two lists.
+UI.RegisterPage("tracked", function() return ns.L["Buffs and Bars"] end, function(page)
+    local L = ns.L
+    local Tracked = ns.modules.Tracked
+    local OFFSET = L["Moves it away from its place; nothing else moves."]
+    local RELOAD = L["Applies after a reload."]
+
+    page:Header(L["WHAT THESE ARE"])
+    page:Note(L["The game's Cooldown Manager has two more lists besides its cooldowns: Tracked Buffs and Tracked Bars. Miao Litter can show them too: your buffs as a line of small icons above the cooldowns, or as timer bars under the HUD. Tick what you want in the game's Cooldown Manager settings; Eclipse and Nature's Grace can be shown either way, and you can add any buff by its spell ID (an item's effect, for example). Both are off until you switch them on here."])
+    page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
+        ns.OpenCooldownSettings()
+    end)
+    page:Note(L["The list, sizes and place change at once (after combat if you are fighting). What an icon or a bar shows and how it looks is fixed when it is built: those settings say so and apply after a reload."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
+
+    -- The list of one block: the druid's own procs, additions by ID, hiding and unhiding.
+    local function List(key)
+        local function cfg()
+            return ns.db[key]
+        end
+        local function Changed()
+            ns.RefreshAll()
+            page:Sync()
+        end
+        page:Toggle(L["Eclipse"], key .. ".druid.eclipse", L["The druid's own: shown whether or not the Cooldown Manager lists it."])
+        page:Toggle(L["Nature's Grace"], key .. ".druid.grace", L["The druid's own: shown whether or not the Cooldown Manager lists it."])
+        page:Input(L["Add a buff by spell ID"], function(text)
+            local id = tonumber(text)
+            if not (id and S.Name(id)) then
+                ns.Print(L["That is not a spell ID the game knows."])
+                return
+            end
+            for _, existing in ipairs(cfg().extra) do
+                if existing == id then
+                    return
+                end
+            end
+            table.insert(cfg().extra, id)
+            cfg().hidden[id] = nil
+            Changed()
+        end, L["The ID of the buff itself, as its tooltip on Wowhead shows it. An item's effect has its own spell ID."])
+        page:Dropdown(L["Hide or remove an entry"], { get = function() return nil end, set = function(id)
+            local extra = cfg().extra
+            for index = #extra, 1, -1 do
+                if extra[index] == id then
+                    table.remove(extra, index)
+                    Changed()
+                    return
+                end
+            end
+            cfg().hidden[id] = true
+            Changed()
+        end }, function()
+            local options = {}
+            for _, entry in ipairs(Tracked.Entries(key)) do
+                options[#options + 1] = { key = entry.id, name = S.Name(entry.id) or tostring(entry.id) }
+            end
+            return options
+        end, L["Your own additions are removed; entries from the Cooldown Manager and the druid's own are hidden here only."])
+        page:Buttons(L["Start over"], {
+            { L["Unhide all"], function()
+                cfg().hidden = {}
+                Changed()
+            end, 110 },
+            { L["Clear my list"], function()
+                cfg().extra = {}
+                Changed()
+            end, 110 },
+        })
+    end
+
+    local function Forms(key)
+        page:Toggle(L["Cat Form"], key .. ".showIn.cat")
+        page:Toggle(L["Bear Form"], key .. ".showIn.bear")
+        page:Toggle(L["Caster form"], key .. ".showIn.caster")
+        page:Toggle(L["Moonkin Form"], key .. ".showIn.moonkin")
+        page:Toggle(L["Travel Form"], key .. ".showIn.travel")
+    end
+
+    page:Header(L["TRACKED BUFFS"])
+    page:Note(L["A line of icons for the buffs that are up, above the top cooldown row (move it on the General page, Block order). The line keeps its room whatever is up, so nothing moves."])
+    page:Toggle(L["Show tracked buffs"], "buffs.enabled")
+    page:Slider(L["Icon size"], "buffs.size", 14, 60, 1, "%d", RELOAD)
+    page:Slider(L["Gap"], "buffs.gap", 0, 12, 1, "%d")
+    page:Slider(L["Most icons shown"], "buffs.max", 1, 16, 1, "%d")
+    page:Dropdown(L["Alignment"], "buffs.align", Choices("LEFT", "Left", "CENTER", "Centre", "RIGHT", "Right"))
+    page:Toggle(L["Time left"], "buffs.showTime", RELOAD)
+    page:Toggle(L["Swipe"], "buffs.showSwipe", RELOAD)
+    page:Toggle(L["Stack count"], "buffs.showStacks", RELOAD)
+    page:Toggle(L["Border when about to run out"], "buffs.warn", L["In the last part of the buff's duration, the window the game itself uses. Applies after a reload."])
+    page:Color(L["Border colour"], "buffs.warnColor", true, RELOAD)
+    page:Slider(L["Horizontal offset"], "buffs.x", -600, 600, 1, "%d", OFFSET)
+    page:Slider(L["Vertical offset"], "buffs.y", -600, 600, 1, "%d", OFFSET)
+    page:Header(L["TRACKED BUFFS: WHAT SHOWS"])
+    List("buffs")
+    page:Header(L["TRACKED BUFFS: FORMS"])
+    Forms("buffs")
+
+    page:Header(L["TRACKED BARS"])
+    page:Note(L["Timer bars for the buffs that are up, hanging under the HUD (past the cast bar when it is there too) or above it. They take no room in the HUD and grow away from it."])
+    page:Toggle(L["Show tracked bars"], "bars.enabled")
+    page:Dropdown(L["Place"], "bars.place", Choices("BELOW", "Under the HUD", "ABOVE", "Above the HUD"))
+    page:Dropdown(L["Grow"], "bars.grow", Choices("DOWN", "Downwards", "UP", "Upwards"))
+    page:Slider(L["Width (0 = as wide as the HUD)"], "bars.width", 0, 600, 2, "%d")
+    page:Slider(L["Height"], "bars.height", 6, 40, 1, "%d", RELOAD)
+    page:Slider(L["Gap"], "bars.gap", 0, 12, 1, "%d")
+    page:Slider(L["Most bars shown"], "bars.max", 1, 12, 1, "%d")
+    page:Toggle(L["Icon"], "bars.showIcon", RELOAD)
+    page:Toggle(L["Name"], "bars.showName", RELOAD)
+    page:Toggle(L["Time left"], "bars.showTime", RELOAD)
+    page:Toggle(L["Stack count"], "bars.showStacks", RELOAD)
+    page:Color(L["Bar colour"], "bars.color", true, RELOAD)
+    page:Slider(L["Horizontal offset"], "bars.x", -600, 600, 1, "%d", OFFSET)
+    page:Slider(L["Vertical offset"], "bars.y", -600, 600, 1, "%d", OFFSET)
+    page:Header(L["TRACKED BARS: WHAT SHOWS"])
+    List("bars")
+    page:Header(L["TRACKED BARS: FORMS"])
+    Forms("bars")
+end)
+
 UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(page)
     local L = ns.L
     local Sounds = ns.modules.CastSounds

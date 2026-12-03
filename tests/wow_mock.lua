@@ -261,6 +261,9 @@ function Frame:StopMovingOrSizing() end
 -- AuraContainer
 function Frame:SetAuraGroupFilterString(key, filter) self.__filter = filter end
 function Frame:SetAuraGroupMaxFrameCount(key, count) self.__maxFrames = count end
+function Frame:SetAuraGroupCandidateFilters(key, filters) self.__candidates = filters end
+function Frame:SetAuraGroupLayout(key, layout) self.__groupLayout = layout end
+function Frame:SetEnabled(on) self.__enabled = on end
 function Frame:AddAuraGroup(key, filter, options)
     self.__groups = self.__groups or {}
     self.__groups[key] = options
@@ -272,7 +275,24 @@ function Frame:AddAuraGroup(key, filter, options)
             button.__stacks = fontString
         end
         button.SetDurationText = function(_, fontString, opts)
-            assert(opts.textFormat and opts.textColor and opts.textColor.curve, "bad duration text options")
+            assert(fontString and fontString.SetText, "bad duration text target")
+            assert(opts == nil or (opts.textFormat and opts.textColor and opts.textColor.curve), "bad duration text options")
+            button.__durationText = fontString
+        end
+        button.SetIcon = function(_, texture)
+            assert(texture and texture.SetTexture, "bad icon target")
+            button.__icon = texture
+        end
+        button.SetDurationBar = function(_, statusBar, opts)
+            assert(statusBar and statusBar.SetValue, "bad duration bar target")
+            button.__durationBar = statusBar
+        end
+        button.SetSpellName = function(_, fontString)
+            assert(fontString and fontString.SetText, "bad spell name target")
+            button.__spellName = fontString
+        end
+        button.AddPandemicRegion = function(_, region)
+            button.__pandemic = region
         end
         options.initializeFrame(button)
         self.__button = button
@@ -316,7 +336,7 @@ Enum = {
     UITextureSliceMode = { Stretched = 0 },
 }
 CurveConstants = { ScaleTo100 = { scale = 100 } }
-AnchorUtil = { FlowDirection = { Right = 1, Down = 2 } }
+AnchorUtil = { FlowDirection = { Right = 1, Down = 2, Left = 3, Up = 4 }, FlowLayoutAxis = { Horizontal = 1, Vertical = 2 } }
 SOUNDKIT = { MAP_PING = 3175 }
 
 function GetTime() return Mock.time end
@@ -555,10 +575,28 @@ function C_CooldownViewer.GetCooldownViewerCategorySet(category, allowUnlearned)
     if allowUnlearned and state.cdmCatalogue then
         return category == 0 and state.cdmCatalogue.essential or category == 1 and state.cdmCatalogue.utility or {}
     end
+    -- state.cdmTracked = { buff = { { spellID = n, linked = { ... } } }, bar = { ... } }
+    if category == 2 or category == 3 then
+        local ids = {}
+        for _, entry in ipairs(state.cdmTracked and state.cdmTracked[category == 2 and "buff" or "bar"] or {}) do
+            ids[#ids + 1] = entry.spellID
+        end
+        return ids
+    end
     if not state.cdm then return {} end
     return category == 0 and state.cdm.essential or category == 1 and state.cdm.utility or {}
 end
-function C_CooldownViewer.GetCooldownViewerCooldownInfo(id) return { cooldownID = id, spellID = id, isKnown = true } end
+function C_CooldownViewer.GetCooldownViewerCooldownInfo(id)
+    local linked = {}
+    for _, list in pairs(state.cdmTracked or {}) do
+        for _, entry in ipairs(list) do
+            if entry.spellID == id then
+                linked = entry.linked or {}
+            end
+        end
+    end
+    return { cooldownID = id, spellID = id, isKnown = true, linkedSpellIDs = linked }
+end
 
 ---------------------------------------------------------------------------------------------------
 -- Driving

@@ -353,8 +353,48 @@ ns.DEFAULTS = {
     -- The game's own Cooldown Manager display next to our rows (Options/Conflict.lua).
     -- The five-second rule: the bar showing mana is shaded for five seconds after mana is spent.
     fiveSecond = {
-        enabled = true,
+        enabled = false, -- off by default (owner, 2026-12-03): nothing changes for players who update
         color = { 0, 0, 0, 0.5 }, -- the shade over the bar's fill
+    },
+    -- Tracked buffs and tracked bars (Modules/Tracked.lua): the Cooldown Manager's other two
+    -- lists, the druid's own procs and the player's additions. Off by default.
+    buffs = {
+        enabled = false,
+        size = 26,
+        gap = 2,
+        max = 8, -- most icons shown at once
+        align = "CENTER", -- LEFT | CENTER | RIGHT
+        showTime = true, -- countdown numbers
+        showSwipe = true,
+        showStacks = true,
+        warn = true, -- a border while the aura is about to run out (the game's own window)
+        warnColor = { 1, 0.2, 0.15, 1 },
+        showIn = { cat = true, bear = true, caster = true, moonkin = true, travel = true },
+        druid = { eclipse = true, grace = true }, -- the druid's own procs
+        extra = {}, -- spell IDs added by the player
+        hidden = {}, -- [spellID] = true to leave out
+        x = 0, -- moved from its place in the stack; the room stays
+        y = 0,
+    },
+    bars = {
+        enabled = false,
+        width = 0, -- 0 = the HUD's width
+        height = 14,
+        gap = 2,
+        max = 6, -- most bars shown at once
+        grow = "DOWN", -- DOWN | UP
+        place = "BELOW", -- BELOW | ABOVE the whole HUD
+        showIcon = true,
+        showName = true,
+        showTime = true,
+        showStacks = true,
+        color = { 0.86, 0.58, 0.16, 1 },
+        showIn = { cat = true, bear = true, caster = true, moonkin = true, travel = true },
+        druid = { eclipse = false, grace = false },
+        extra = {},
+        hidden = {},
+        x = 0,
+        y = 0,
     },
     native = {
         hide = false, -- switch the game's own display off on this character (Options/Onboarding.lua)

@@ -56,6 +56,15 @@ hints sat in their own row; paw combo points were tiny and bunched.
       rage for both while Primal Bite is ready.
 - [ ] Bear: Lacerate, Faerie Fire, Demoralizing Roar timers sit on their icons; red near the end.
 - [ ] Bear: Barkskin / Frenzied Regeneration light at low health (`UnitHealthPercent` curve).
+- [ ] Five-second rule (2026-12-03, off by default): switch it on, cast in caster form, shift to
+      cat inside five seconds: the shade follows to the second row's mana bar and ends on time.
+- [ ] Tracked buffs (2026-12-03, off by default): Eclipse with charges and Nature's Grace show as
+      icons above the cooldowns, in and out of combat; centred; the border near the end; a
+      Cooldown Manager Tracked Buffs entry shows; an item proc added by ID shows; with the game's
+      display hidden too; nothing in the HUD moves when the line is switched on.
+- [ ] Tracked bars (same day): bars under the HUD with icon, name and time left, emptying as the
+      buff runs out; past the cast bar; above / growing up.
+- [ ] Preview mode shows sample buffs, bars and the five-second shade.
 - [ ] Bear (PR 1256 sync, 2026-11-29): Maul border as soon as Maul is affordable (not waiting
       for 20 rage); Frenzied Regeneration border at 28% health; no Enrage border by default.
 - [ ] Cat / Shred (same sync): Bite border at 4 points from 65 energy.

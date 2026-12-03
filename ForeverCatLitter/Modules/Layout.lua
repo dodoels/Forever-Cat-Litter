@@ -44,7 +44,7 @@ end
 local Layout = ns.NewModule("Layout")
 
 local BAR_BLOCKS = { combo = true, primary = true, secondary = true, health = true, swing = true }
-local KNOWN = { "cdTop", "combo", "primary", "secondary", "health", "swing", "cdBottom" }
+local KNOWN = { "buffs", "cdTop", "combo", "primary", "secondary", "health", "swing", "cdBottom" }
 
 -- The saved order, repaired: unknown keys dropped, missing ones appended in their default place.
 local function Order()
@@ -60,7 +60,8 @@ local function Order()
     -- saved or preset order without it still gets it in a sensible place.
     for index, key in ipairs(KNOWN) do
         if ns.blocks[key] and not seen[key] then
-            local at = #order + 1
+            -- The first known block (the tracked buffs line) has nothing before it: it goes on top.
+            local at = index == 1 and 1 or #order + 1
             for back = index - 1, 1, -1 do
                 local previous = KNOWN[back]
                 for position, value in ipairs(order) do
@@ -83,7 +84,7 @@ Layout.Order = Order
 
 -- The cooldown rows can be moved off their place (player request, 2026-11-24). Their room in the
 -- stack stays, so nothing else moves, on a shapeshift either.
-local MOVABLE = { cdTop = true, cdBottom = true }
+local MOVABLE = { cdTop = true, cdBottom = true, buffs = true }
 
 local function Place(key, frame, point, offset)
     local x, y = 0, 0

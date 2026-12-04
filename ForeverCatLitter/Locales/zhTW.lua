@@ -38,7 +38,6 @@ end
 ns.RegisterLocale("zhTW", {
     ["Miao Litter"] = "貓砂",
     ["General"] = "一般",
-    ["Appearance"] = "外觀",
     ["Resource Bars"] = "資源條",
     ["Shapeshift Counter"] = "變形計數",
     ["Clearcasting"] = "清晰預兆",

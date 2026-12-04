@@ -69,32 +69,233 @@ local function Reload()
 end
 
 ---------------------------------------------------------------------------------------------------
--- Welcome: what Miao Litter is and where to start, in its own voice (cosy, a little playful).
+-- Welcome: what Miao Litter is, in its own voice (cosy, a little playful), and a map of the HUD
+-- whose parts open their pages (owner, 2026-12-03: the map replaces the "where to start" buttons).
+
+-- The map is drawn with plain textures: a sketch of the HUD in Cat Form, not the live HUD.
+local MAP_ICON = {
+    { 0.76, 0.37, 0.16 }, { 0.47, 0.24, 0.62 }, { 0.24, 0.51, 0.36 },
+    { 0.64, 0.24, 0.24 }, { 0.27, 0.44, 0.65 }, { 0.58, 0.5, 0.24 },
+}
+
+local function MapBox(parent, layer, x, y, w, h, r, g, b, a)
+    local texture = UI.Tex(parent, layer, r, g, b, a or 1)
+    texture:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
+    texture:SetSize(w, h)
+    return texture
+end
+
+-- A bordered cell: black edge, then a spell's icon or a flat colour.
+local function MapIcon(parent, x, y, size, spellID, index)
+    MapBox(parent, "BORDER", x, y, size, size, 0, 0, 0, 1)
+    local colour = MAP_ICON[(index - 1) % #MAP_ICON + 1]
+    local fill = MapBox(parent, "ARTWORK", x + 1, y + 1, size - 2, size - 2, colour[1], colour[2], colour[3], 1)
+    local icon = spellID and S.Icon(spellID)
+    if icon then
+        fill:SetTexture(icon)
+        fill:SetVertexColor(1, 1, 1, 1)
+        fill:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+    return fill
+end
+
+local function MapBar(parent, x, y, w, h, fraction, r, g, b)
+    MapBox(parent, "BORDER", x, y, w, h, 0, 0, 0, 1)
+    MapBox(parent, "ARTWORK", x + 1, y + 1, w - 2, h - 2, 0.06, 0.06, 0.06, 1)
+    if fraction > 0 then
+        MapBox(parent, "OVERLAY", x + 1, y + 1, math.floor((w - 2) * fraction), h - 2, r, g, b, 1)
+    end
+end
+
+local function MapText(parent, text, size, x, y, justify)
+    local fs = UI.Text(parent, size, 1)
+    fs:SetPoint(justify == "RIGHT" and "RIGHT" or justify == "CENTER" and "CENTER" or "LEFT", parent, "TOPLEFT", x, -y)
+    fs:SetText(text)
+    fs:SetShadowOffset(1, -1)
+    fs:SetShadowColor(0, 0, 0, 1)
+    return fs
+end
+
+local function HudMap(page)
+    local L = ns.L
+    local canvas = page:Canvas(232)
+    local width, gap = 240, 2
+    local cx = 200
+    local left = cx - width / 2
+    local regions = {}
+
+    -- A part of the map: hot rectangles on the sketch plus a label on the right, lit together.
+    local function Region(key, label, rects, level)
+        local region = { key = key, hots = {} }
+        local function Light(on)
+            local r, g, b = UI.Accent()
+            for _, hot in ipairs(region.hots) do
+                hot.fill:SetShown(on)
+                UI.SetBorderColor(hot, r, g, b, on and 0.95 or 0)
+            end
+            region.text:SetTextColor(on and r or 1, on and g or 1, on and b or 1, on and 1 or 0.7)
+            region.arrow:SetShown(on)
+        end
+        local function Open()
+            UI.ShowPageByKey(key)
+        end
+        local function Hot(x, y, w, h)
+            local hot = CreateFrame("Button", nil, canvas)
+            hot:SetPoint("TOPLEFT", canvas, "TOPLEFT", x, -y)
+            hot:SetSize(w, h)
+            hot:SetFrameLevel(canvas:GetFrameLevel() + (level or 1))
+            local r, g, b = UI.Accent()
+            hot.fill = UI.Tex(hot, "OVERLAY", r, g, b, 0.16)
+            hot.fill:SetAllPoints()
+            hot.fill:Hide()
+            UI.Border(hot, r, g, b, 0)
+            hot:SetScript("OnEnter", function() Light(true) end)
+            hot:SetScript("OnLeave", function() Light(false) end)
+            hot:SetScript("OnClick", Open)
+            return hot
+        end
+        for _, rect in ipairs(rects) do
+            region.hots[#region.hots + 1] = Hot(rect[1], rect[2], rect[3], rect[4])
+        end
+        local index = #regions + 1
+        local labelY = 14 + (index - 1) * 30
+        local button = CreateFrame("Button", nil, canvas)
+        button:SetPoint("TOPLEFT", canvas, "TOPLEFT", 420, -labelY + 11)
+        button:SetSize(page.width - 440, 22)
+        button:SetFrameLevel(canvas:GetFrameLevel() + 1)
+        region.text = UI.Text(button, 12, 0.7)
+        region.text:SetPoint("LEFT", button, "LEFT", 14, 0)
+        region.text:SetText(label)
+        region.arrow = UI.Text(button, 12, 1)
+        region.arrow:SetPoint("RIGHT", region.text, "LEFT", -4, 0)
+        region.arrow:SetText(">")
+        region.arrow:Hide()
+        button:SetScript("OnEnter", function() Light(true) end)
+        button:SetScript("OnLeave", function() Light(false) end)
+        button:SetScript("OnClick", Open)
+        region.label = button
+        regions[index] = region
+        Light(false)
+        return region
+    end
+
+    -- Tracked buffs: a line of small icons on top (dim: off by default).
+    local y = 6
+    local buffIDs = { 16886, 22812, 29166, 417141 }
+    local size = 22
+    local x = cx - (#buffIDs * size + (#buffIDs - 1) * gap) / 2
+    local buffsAlpha = ns.db.buffs.enabled and 1 or 0.55
+    for index, id in ipairs(buffIDs) do
+        local icon = MapIcon(canvas, x + (index - 1) * (size + gap), y, size, id, index + 3)
+        icon:SetAlpha(buffsAlpha)
+    end
+    local buffsRect = { left - 4, y - 3, width + 8, size + 6 }
+    y = y + size + 8
+
+    -- Cooldowns, top row; one icon carries a hint border.
+    local topIDs = { 417141, 407995, 1238122, 22812, 1322605 }
+    size = 32
+    x = cx - (#topIDs * size + (#topIDs - 1) * gap) / 2
+    local topRect = { x - 3, y - 3, #topIDs * size + (#topIDs - 1) * gap + 6, size + 6 }
+    local hintX, hintY = x + 2 * (size + gap), y
+    for index, id in ipairs(topIDs) do
+        MapIcon(canvas, x + (index - 1) * (size + gap), y, size, id, index)
+    end
+    local glowR, glowG, glowB = 1, 0.82, 0.2
+    for _, edge in ipairs({ { 0, 0, size, 2 }, { 0, size - 2, size, 2 }, { 0, 0, 2, size }, { size - 2, 0, 2, size } }) do
+        MapBox(canvas, "OVERLAY", hintX + edge[1], hintY + edge[2], edge[3], edge[4], glowR, glowG, glowB, 1)
+    end
+    -- Clearcasting: its icon, beside the top row.
+    MapIcon(canvas, left + width + 16, y, 30, S.CLEARCASTING, 5)
+    local omenRect = { left + width + 13, y - 3, 36, 36 }
+    y = y + size + gap
+
+    -- The bar group: combo points, the main bar (with a hint mark), the second row; badges beside.
+    local barsTop = y
+    local seg = (width - 4 * gap) / 5
+    for index = 1, 5 do
+        local lit = index <= 3
+        MapBox(canvas, "BORDER", left + (index - 1) * (seg + gap), y, seg, 8, 0, 0, 0, 1)
+        MapBox(canvas, "ARTWORK", left + (index - 1) * (seg + gap) + 1, y + 1, seg - 2, 6,
+            lit and 0.9 or 0.06, lit and 0.13 or 0.06, lit and 0.13 or 0.06, 1)
+    end
+    y = y + 8 + gap
+    MapBar(canvas, left, y, width, 18, 0.7, 1, 0.76, 0.16)
+    MapText(canvas, "70", 11, cx, y + 9, "CENTER")
+    local markX = left + 1 + math.floor((width - 2) * 0.4)
+    MapBox(canvas, "OVERLAY", markX, y + 1, 2, 16, 1, 1, 1, 0.9)
+    local markRect = { markX - 5, y - 1, 12, 20 }
+    y = y + 18 + gap
+    MapBar(canvas, left, y, width, 6, 0.78, 0.2, 0.45, 0.95)
+    y = y + 6
+    local barsRect = { left - 2, barsTop - 2, width + 4, y - barsTop + 4 }
+    local badge = y - barsTop
+    local badgeLeft, badgeRight = left - gap - 4 - badge, left + width + gap + 4
+    MapIcon(canvas, badgeLeft, barsTop, badge, S.CAT_FORM, 1)
+    MapText(canvas, "4", 14, badgeLeft + badge / 2, barsTop + badge / 2, "CENTER")
+    MapIcon(canvas, badgeRight, barsTop, badge, S.BEAR_FORM, 5)
+    MapText(canvas, "3", 14, badgeRight + badge / 2, barsTop + badge / 2, "CENTER")
+    y = y + gap + 2
+
+    -- Cooldowns, bottom row.
+    local bottomIDs = { 1850, 8998, 770, 408024, 20580, 29166 }
+    size = 26
+    x = cx - (#bottomIDs * size + (#bottomIDs - 1) * gap) / 2
+    local bottomRect = { x - 3, y - 3, #bottomIDs * size + (#bottomIDs - 1) * gap + 6, size + 6 }
+    for index, id in ipairs(bottomIDs) do
+        MapIcon(canvas, x + (index - 1) * (size + gap), y, size, id, index + 2)
+    end
+    y = y + size + gap + 6
+
+    -- Cast bar, then the tracked bars (dim: off by default).
+    MapBar(canvas, left, y, width, 10, 0.45, 0.9, 0.7, 0.24)
+    local castRect = { left - 2, y - 2, width + 4, 14 }
+    y = y + 10 + gap + 8
+    local barsTopY = y
+    local barsAlpha = ns.db.bars.enabled and 1 or 0.55
+    for index, sample in ipairs({ { 16886, 0.72, 0.86, 0.58, 0.16, "11" }, { 22812, 0.4, 0.35, 0.67, 0.35, "6" },
+        { 29166, 0.2, 0.25, 0.45, 0.9, "1.4" } }) do
+        local icon = MapIcon(canvas, left, y, 14, sample[1], index)
+        icon:SetAlpha(barsAlpha)
+        MapBar(canvas, left + 14 + gap, y, width - 14 - gap, 14, sample[2], sample[3] * 0.7, sample[4] * 0.7, sample[5] * 0.7)
+        local name = MapText(canvas, S.Name(sample[1]) or "", 9, left + 20, y + 7)
+        name:SetAlpha(barsAlpha)
+        local time = MapText(canvas, sample[6], 9, left + width - 4, y + 7, "RIGHT")
+        time:SetAlpha(barsAlpha)
+        y = y + 14 + gap
+    end
+    local trackedBarsRect = { left - 4, barsTopY - 3, width + 8, y - barsTopY + 4 }
+
+    Region("tracked", L["Tracked buffs"], { buffsRect })
+    Region("cooldowns", L["Cooldowns"], { topRect, bottomRect })
+    Region("hints", L["Rotation Hints"], { { hintX - 2, hintY - 2, 36, 36 }, markRect }, 3)
+    Region("omen", L["Clearcasting Alert"], { omenRect })
+    Region("bars", L["Resource Bars"], { barsRect, castRect })
+    Region("shift", L["Shapeshift Counter"], { { badgeLeft - 2, barsTop - 2, badge + 4, badge + 4 },
+        { badgeRight - 2, barsTop - 2, badge + 4, badge + 4 } })
+    Region("tracked", L["Tracked bars"], { trackedBarsRect })
+    page.mapRegions = regions
+    return canvas
+end
+UI.HudMap = HudMap
+
 UI.RegisterPage("welcome", function() return ns.L["Welcome"] end, function(page)
     local L = ns.L
     page:Header(L["WELCOME"])
     page:Note(L["Meow, welcome to Miao Litter! It keeps everything a druid needs to see in one tidy box: resource bars for every form, combo points, your cooldowns, how many shapeshifts your mana still pays for, and gentle rotation hints from the simulator. Curl up and get comfy."])
     page:Header(L["MAKE IT YOURS"])
     page:Note(L["Miao Litter is made to be shaped by you. Almost everything can be switched on or off, moved, resized, recoloured and restyled: bars, points, icons, borders, fonts, colours, even which forms are counted. Pick a theme and a layout to start, then fiddle to your heart's content."])
-    page:Header(L["WHERE TO START"])
-    page:Button(L["Theme and layout"], L["Open"], function()
-        UI.ShowPageByKey("general")
-    end, L["A ready-made look and size, all of it editable afterwards."])
-    page:Button(L["Move the HUD"], L["Unlock"], function()
-        if ns.SetUnlocked then
-            ns.SetUnlocked(true)
-        end
-    end, L["Drag it where you like, then /miao lock."])
-    page:Button(L["Pick your cooldowns"], L["Open"], function()
-        UI.ShowPageByKey("cooldowns")
-    end, L["The icons come from the game's Cooldown Manager: choose there what to track."])
+    page:Header(L["YOUR HUD"])
+    page:Note(L["Point at a part of the HUD to find it, click it to open its settings. The faded parts are off until you switch them on."])
+    HudMap(page)
     page:Header(L["MORE TEXTURES AND FONTS"])
-    page:Note(L["Want more bar textures and fonts? Install a SharedMedia addon (it uses LibSharedMedia): its textures and fonts show up in the Appearance page's lists, ready to pick."])
+    page:Note(L["Want more bar textures and fonts? Install a SharedMedia addon (it uses LibSharedMedia): its textures and fonts show up in the General and Appearance page's lists, ready to pick."])
     page:Note(L["Type /miao any time to come back here. Made for the author's own play: feedback is welcome, no promises."])
 end)
 
 ---------------------------------------------------------------------------------------------------
-UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
+-- General and Appearance, one page (owner, 2026-12-03): the HUD, then its look, then the window.
+UI.RegisterPage("general", function() return ns.L["General and Appearance"] end, function(page)
     local L = ns.L
     page:Header(L["HUD"])
     page:Toggle(L["Enable the HUD"], "enabled")
@@ -136,25 +337,10 @@ UI.RegisterPage("general", function() return ns.L["General"] end, function(page)
         })
     end
 
-    page:Header(L["LANGUAGE AND WINDOW"])
-    page:Dropdown(L["Language"], { get = function() return ns.global.language end, set = function(key)
-        ns.global.language = key
-        ns.Print(ns.L["Reload the interface (/reload) to apply the language."])
-    end }, function()
-        local options = {}
-        for _, language in ipairs(ns.LANGUAGES) do
-            options[#options + 1] = { key = language.key, name = language.key == "auto" and ns.L["Follow the game client"] or language.name }
-        end
-        return options
-    end)
-    page:Slider(L["Options window scale"], { get = function() return ns.global.optionsScale or 1 end, set = function(value)
-        ns.global.optionsScale = value
-    end }, 0.7, 1.5, 0.05, "%.2f", L["Applied the next time the window opens."])
-    page:Button(L["Reload the interface"], L["Reload"], Reload)
 end)
 
 ---------------------------------------------------------------------------------------------------
-UI.RegisterPage("appearance", function() return ns.L["Appearance"] end, function(page)
+UI.ExtendPage("general", function(page)
     local L = ns.L
     page:Header(L["TEXTURES AND FONTS"])
     page:Dropdown(L["Bar texture"], "style.barTexture", ns.Media.BarOptions, nil, "bar")
@@ -187,6 +373,25 @@ UI.RegisterPage("appearance", function() return ns.L["Appearance"] end, function
     page:Color(L["Health"], "colors.health", true)
     page:Color(L["Text"], "colors.text", true)
     page:Color(L["Accent (options window)"], "colors.accent", false, L["Used when EllesmereUI's accent colour is not followed."])
+end)
+
+UI.ExtendPage("general", function(page)
+    local L = ns.L
+    page:Header(L["LANGUAGE AND WINDOW"])
+    page:Dropdown(L["Language"], { get = function() return ns.global.language end, set = function(key)
+        ns.global.language = key
+        ns.Print(ns.L["Reload the interface (/reload) to apply the language."])
+    end }, function()
+        local options = {}
+        for _, language in ipairs(ns.LANGUAGES) do
+            options[#options + 1] = { key = language.key, name = language.key == "auto" and ns.L["Follow the game client"] or language.name }
+        end
+        return options
+    end)
+    page:Slider(L["Options window scale"], { get = function() return ns.global.optionsScale or 1 end, set = function(value)
+        ns.global.optionsScale = value
+    end }, 0.7, 1.5, 0.05, "%.2f", L["Applied the next time the window opens."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
 end)
 
 ---------------------------------------------------------------------------------------------------
@@ -333,7 +538,7 @@ UI.RegisterPage("shift", function() return ns.L["Shapeshift Counter"] end, funct
 end)
 
 ---------------------------------------------------------------------------------------------------
-UI.RegisterPage("omen", function() return ns.L["Clearcasting"] end, function(page)
+UI.RegisterPage("omen", function() return ns.L["Clearcasting Alert"] end, function(page)
     local L = ns.L
     page:Header(L["CLEARCASTING ALERT"])
     page:Note(L["Omen of Clarity's proc. Detected in combat through the cost of your abilities, so it needs no Cooldown Manager setup."])
@@ -606,7 +811,7 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
         UI.SyncCurrent()
     end }, L["Avoids seeing every cooldown twice. Only this character changes, and the game's setting is put back when you log out. Your tracked list stays: Miao Litter keeps reading it."])
     page:Header(L["BOTH ROWS"])
-    page:Note(L["Shape, border and overlay of the icons are on the Appearance page."])
+    page:Note(L["Shape, border and overlay of the icons are on the General and Appearance page."])
     page:Toggle(L["Countdown numbers"], "icons.showNumbers")
     page:Slider(L["One decimal below (seconds)"], "icons.tenthsBelow", 0, 60, 1, "%d",
         L["Cooldowns and time left show tenths of a second (8.7) below this many seconds. 0: as the game shows them. The aura timers take it after a /reload."])
@@ -634,7 +839,7 @@ end)
 -- Cast sounds: a list of rules that grows and shrinks, so the page is rebuilt after each change
 -- to the list's shape (UI.RebuildPage).
 -- Tracked buffs and tracked bars (Modules/Tracked.lua): the Cooldown Manager's other two lists.
-UI.RegisterPage("tracked", function() return ns.L["Buffs and Bars"] end, function(page)
+UI.RegisterPage("tracked", function() return ns.L["Buffs"] end, function(page)
     local L = ns.L
     local Tracked = ns.modules.Tracked
     local OFFSET = L["Moves it away from its place; nothing else moves."]
@@ -909,7 +1114,7 @@ UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(pa
 end)
 
 ---------------------------------------------------------------------------------------------------
-UI.RegisterPage("integrations", function() return ns.L["EllesmereUI"] end, function(page)
+UI.RegisterPage("integrations", function() return ns.L["EllesmereUI Support"] end, function(page)
     local L = ns.L
     local status = ns.Ellesmere.Status()
     page:Header(L["ELLESMEREUI"])

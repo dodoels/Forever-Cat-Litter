@@ -51,6 +51,7 @@ UI.C = {
     header = { 0.045, 0.038, 0.031 },
     control = { 0.103, 0.095, 0.088 },
     input = { 0.03, 0.023, 0.018 },
+    strip = { 0.022, 0.02, 0.026 }, -- the preview strip: darker and cooler than the panel
 }
 UI.ROW_HEIGHT = 34
 UI.PAD = 18
@@ -772,6 +773,17 @@ function Page:TextField(text, get, set, tip, width)
         end
     end
     return row, box
+end
+
+-- A free area for drawing (the welcome page's HUD map), no row stripes.
+function Page:Canvas(height)
+    self.y = self.y + 6
+    local frame = CreateFrame("Frame", nil, self.frame)
+    frame:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
+    frame:SetSize(self.width, height)
+    self.y = self.y + height + 6
+    self.frame:SetHeight(self.y + 20)
+    return frame
 end
 
 function Page:Sync()

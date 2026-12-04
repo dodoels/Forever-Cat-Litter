@@ -348,11 +348,53 @@ local function section_10()
     clean("preview")
     ns.SetPreview(nil)
     ns.OpenOptions()
-    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "sounds", "integrations", "profiles", "about" }) do
+    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "tracked", "sounds", "integrations", "profiles", "about" }) do
         ns.UI.ShowPageByKey(key)
         clean("options page " .. key)
     end
     check(ForeverCatLitterOptions:IsShown(), "options window shown")
+
+    -- The sidebar in groups (owner, 2026-12-03), General and Appearance on one page.
+    local order = {}
+    for _, entry in ipairs(ns.UI.Sidebar()) do
+        order[#order + 1] = entry.divider and "|" or entry.key
+    end
+    check(table.concat(order, " ") == "welcome | general | bars cooldowns tracked omen shift | hints sounds | integrations profiles | about",
+        "options: the sidebar's groups, in order")
+    ns.UI.ShowPageByKey("appearance")
+    local general
+    for _, entry in ipairs(ns.UI.Sidebar()) do
+        if entry.key == "general" then
+            general = entry
+        end
+    end
+    check(general.page and general.page.frame:IsShown() and #general.builds == 3,
+        "options: the old Appearance page opens General and Appearance, built from three parts")
+
+    -- The welcome page's map: each part opens its page.
+    ns.UI.ShowPageByKey("welcome")
+    local welcome = ns.UI.Sidebar()[1]
+    local regions = welcome.page.mapRegions
+    local keys = {}
+    for _, region in ipairs(regions) do
+        keys[#keys + 1] = region.key
+        check(#region.hots > 0, "welcome map: " .. region.key .. " has a place on the map")
+    end
+    check(table.concat(keys, " ") == "tracked cooldowns hints omen bars shift tracked", "welcome map: the parts")
+    regions[5].hots[1]:GetScript("OnEnter")(regions[5].hots[1])
+    check(regions[5].hots[1].fill:IsShown() and regions[5].hots[2].fill:IsShown() and regions[5].arrow:IsShown(),
+        "welcome map: pointing at a part lights all of it and its label")
+    regions[5].hots[1]:GetScript("OnLeave")(regions[5].hots[1])
+    check(not regions[5].hots[2].fill:IsShown(), "welcome map: and it goes out again")
+    regions[6].label:GetScript("OnClick")(regions[6].label)
+    local shown
+    for _, entry in ipairs(ns.UI.Sidebar()) do
+        if entry.key == "shift" then
+            shown = entry.page and entry.page.frame:IsShown()
+        end
+    end
+    check(shown, "welcome map: clicking a part opens its page")
+    clean("options sidebar and map")
     check(SLASH_FOREVERCATLITTER1 == "/miao" and SLASH_FOREVERCATLITTER2 == nil, "the command is /miao")
     SlashCmdList.FOREVERCATLITTER("status")
     SlashCmdList.FOREVERCATLITTER("unlock")

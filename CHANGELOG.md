@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The settings window is rearranged: pages in groups, General and Appearance on one page, and the
+  preview buttons in a bar across the bottom. The welcome page shows a map of the HUD: point at a
+  part to find it and click it to open its settings.
 - New page "Buffs and Bars": the game's Cooldown Manager lists Tracked Buffs and Tracked Bars
   can be shown by Miao Litter too. Tracked buffs are a line of small icons above the cooldowns;
   tracked bars are timer bars under (or above) the HUD. Both show time left and stacks, both are

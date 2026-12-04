@@ -28,8 +28,9 @@
 --
 -- Fingerprint: MiaoLitter-Elspeth-Kuron-GPL2
 -- ================================================================================================
--- The options window: header, sidebar navigation, a preview strip and a scrolling content area.
--- Built on first open. Pages register themselves in Pages.lua and are built lazily.
+-- The options window: header, sidebar navigation in groups, a scrolling content area and the
+-- preview strip across the bottom (owner, 2026-12-03). Built on first open. Pages register
+-- themselves in Pages.lua and are built lazily; ORDER decides the sidebar.
 local ADDON, ns = ...
 if not ns.isDruid then
     return
@@ -38,14 +39,64 @@ end
 local UI = ns.UI
 local WIDTH, HEIGHT = 880, 620
 local SIDEBAR, HEADER, STRIP = 190, 76, 44
+local NAV_HEIGHT, DIVIDER = 30, 13
 local CONTENT_WIDTH = WIDTH - SIDEBAR
 
-local pages = {} -- ordered { key, title = fn, build = fn(page), page = built PageBuilder }
+-- The sidebar, top to bottom; "|" is a divider between groups. Pages not listed go at the end.
+local ORDER = {
+    "welcome", "|", "general", "|",
+    "bars", "cooldowns", "tracked", "omen", "shift", "|",
+    "hints", "sounds", "|",
+    "integrations", "profiles", "|",
+    "about",
+}
+-- Old page keys that live on another page now.
+local ALIAS = { appearance = "general" }
+
+local pages = {} -- ordered { key, title = fn, builds = { fn(page) }, page = built PageBuilder }
 local window, content, scroll, navButtons, current
 
 function UI.RegisterPage(key, titleFn, buildFn)
-    pages[#pages + 1] = { key = key, title = titleFn, build = buildFn }
+    pages[#pages + 1] = { key = key, title = titleFn, builds = { buildFn } }
 end
+
+-- More sections at the end of a registered page.
+function UI.ExtendPage(key, buildFn)
+    for _, entry in ipairs(pages) do
+        if entry.key == key then
+            entry.builds[#entry.builds + 1] = buildFn
+            return
+        end
+    end
+end
+
+-- The sidebar's entries in ORDER, with { divider = true } between groups.
+local function Sidebar()
+    local byKey, used, out = {}, {}, {}
+    for _, entry in ipairs(pages) do
+        byKey[entry.key] = entry
+    end
+    for _, key in ipairs(ORDER) do
+        if key == "|" then
+            if #out > 0 and not out[#out].divider then
+                out[#out + 1] = { divider = true }
+            end
+        elseif byKey[key] then
+            out[#out + 1] = byKey[key]
+            used[key] = true
+        end
+    end
+    for _, entry in ipairs(pages) do
+        if not used[entry.key] then
+            out[#out + 1] = entry
+        end
+    end
+    if #out > 0 and out[#out].divider then
+        out[#out] = nil
+    end
+    return out
+end
+UI.Sidebar = Sidebar
 
 -- Rebuild-free refresh of the page in view.
 function UI.SyncCurrent()
@@ -83,7 +134,9 @@ local function ShowPage(entry)
         local page = UI.NewPage(content, CONTENT_WIDTH - 12)
         entry.page = page
         page.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
-        ns.Try("options." .. entry.key, entry.build, page)
+        for _, build in ipairs(entry.builds) do
+            ns.Try("options." .. entry.key, build, page)
+        end
     end
     entry.page.frame:Show()
     entry.page:Sync()
@@ -121,6 +174,7 @@ function UI.RebuildPage(key)
 end
 
 function UI.ShowPageByKey(key)
+    key = ALIAS[key] or key
     for _, entry in ipairs(pages) do
         if entry.key == key then
             ShowPage(entry)
@@ -132,14 +186,19 @@ end
 local function BuildStrip(parent)
     local L = ns.L
     local strip = CreateFrame("Frame", nil, parent)
-    strip:SetPoint("TOPLEFT", parent, "TOPLEFT", SIDEBAR, -HEADER)
-    strip:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, -HEADER)
+    -- Across the whole bottom, on its own colour, so it reads as a bar of tools, not a page row.
+    strip:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, 0)
+    strip:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
     strip:SetHeight(STRIP)
-    local bg = UI.Tex(strip, "BACKGROUND", 0, 0, 0, 0.18)
-    bg:SetAllPoints()
-    local line = UI.Tex(strip, "ARTWORK", 1, 1, 1, 0.06)
-    line:SetPoint("BOTTOMLEFT")
-    line:SetPoint("BOTTOMRIGHT")
+    strip:SetFrameLevel(parent:GetFrameLevel() + 20)
+    local base = UI.Tex(strip, "BACKGROUND", UI.C.strip[1], UI.C.strip[2], UI.C.strip[3], 1)
+    base:SetAllPoints()
+    local ar, ag, ab = UI.Accent()
+    local tint = UI.Tex(strip, "BORDER", ar, ag, ab, 0.08)
+    tint:SetAllPoints()
+    local line = UI.Tex(strip, "ARTWORK", ar, ag, ab, 0.55)
+    line:SetPoint("TOPLEFT")
+    line:SetPoint("TOPRIGHT")
     line:SetHeight(1)
 
     local label = UI.Text(strip, 11, 0.5)
@@ -259,41 +318,51 @@ local function Build()
     -- Sidebar
     local sidebar = CreateFrame("Frame", nil, window)
     sidebar:SetPoint("TOPLEFT", window, "TOPLEFT", 0, -HEADER)
-    sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, 0)
+    sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, STRIP)
     sidebar:SetWidth(SIDEBAR)
     local sidebarBg = UI.Tex(sidebar, "BACKGROUND", UI.C.sidebar[1], UI.C.sidebar[2], UI.C.sidebar[3], 1)
     sidebarBg:SetAllPoints()
     navButtons = {}
-    for index, entry in ipairs(pages) do
-        local button = CreateFrame("Button", nil, sidebar)
-        button:SetHeight(32)
-        button:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 0, -8 - (index - 1) * 32)
-        button:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", 0, -8 - (index - 1) * 32)
-        button.entry = entry
-        button.glow = UI.Tex(button, "BACKGROUND", 1, 1, 1, 0.1)
-        button.glow:SetAllPoints()
-        button.glow:Hide()
-        button.hover = UI.Tex(button, "BACKGROUND", 1, 1, 1, 0.05)
-        button.hover:SetAllPoints()
-        button.hover:Hide()
-        button.bar = UI.Tex(button, "ARTWORK", 1, 1, 1, 1)
-        button.bar:SetPoint("TOPLEFT")
-        button.bar:SetPoint("BOTTOMLEFT")
-        button.bar:SetWidth(3)
-        button.bar:Hide()
-        button.label = UI.Text(button, 13, 0.6)
-        button.label:SetPoint("LEFT", button, "LEFT", 20, 0)
-        button.label:SetText(entry.title())
-        button:SetScript("OnEnter", function(self)
-            self.hover:Show()
-        end)
-        button:SetScript("OnLeave", function(self)
-            self.hover:Hide()
-        end)
-        button:SetScript("OnClick", function(self)
-            ShowPage(self.entry)
-        end)
-        navButtons[index] = button
+    local y = 8
+    for _, entry in ipairs(Sidebar()) do
+        if entry.divider then
+            local divider = UI.Tex(sidebar, "ARTWORK", 1, 1, 1, 0.08)
+            divider:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 16, -y - math.floor(DIVIDER / 2))
+            divider:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", -16, -y - math.floor(DIVIDER / 2))
+            divider:SetHeight(1)
+            y = y + DIVIDER
+        else
+            local button = CreateFrame("Button", nil, sidebar)
+            button:SetHeight(NAV_HEIGHT)
+            button:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 0, -y)
+            button:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", 0, -y)
+            y = y + NAV_HEIGHT
+            button.entry = entry
+            button.glow = UI.Tex(button, "BACKGROUND", 1, 1, 1, 0.1)
+            button.glow:SetAllPoints()
+            button.glow:Hide()
+            button.hover = UI.Tex(button, "BACKGROUND", 1, 1, 1, 0.05)
+            button.hover:SetAllPoints()
+            button.hover:Hide()
+            button.bar = UI.Tex(button, "ARTWORK", 1, 1, 1, 1)
+            button.bar:SetPoint("TOPLEFT")
+            button.bar:SetPoint("BOTTOMLEFT")
+            button.bar:SetWidth(3)
+            button.bar:Hide()
+            button.label = UI.Text(button, 13, 0.6)
+            button.label:SetPoint("LEFT", button, "LEFT", 20, 0)
+            button.label:SetText(entry.title())
+            button:SetScript("OnEnter", function(self)
+                self.hover:Show()
+            end)
+            button:SetScript("OnLeave", function(self)
+                self.hover:Hide()
+            end)
+            button:SetScript("OnClick", function(self)
+                ShowPage(self.entry)
+            end)
+            navButtons[#navButtons + 1] = button
+        end
     end
 
     local strip = BuildStrip(window)
@@ -301,8 +370,8 @@ local function Build()
 
     -- Scrolling content
     scroll = CreateFrame("ScrollFrame", nil, window)
-    scroll:SetPoint("TOPLEFT", window, "TOPLEFT", SIDEBAR, -HEADER - STRIP)
-    scroll:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", 0, 1)
+    scroll:SetPoint("TOPLEFT", window, "TOPLEFT", SIDEBAR, -HEADER)
+    scroll:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", 0, STRIP + 1)
     scroll:EnableMouseWheel(true)
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(CONTENT_WIDTH - 12, 10)
@@ -333,7 +402,7 @@ local function Build()
     if UISpecialFrames then
         table.insert(UISpecialFrames, "ForeverCatLitterOptions")
     end
-    ShowPage(pages[1])
+    ShowPage(navButtons[1].entry)
 end
 
 function ns.OpenOptions(pageKey)

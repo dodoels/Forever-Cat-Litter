@@ -153,7 +153,7 @@ numbers, swipe, greyscale on cooldown, opacities, only-while-on-cooldown, tint w
 `item:<id>`.
 
 Icon look (`icons.*`, one setting for every icon on the HUD: both cooldown rows, the shapeshift
-counter cells and the Clearcasting icon; on the Appearance page): shape square / rounded / circle (a mask on the icon, a plate in
+counter cells and the Clearcasting icon; on the General and Appearance page): shape square / rounded / circle (a mask on the icon, a plate in
 the border colour behind it, the same shape as the cooldown swipe; hint borders follow the shape),
 an overlay (shaded edges, gloss, both), an own border size and colour, and the swipe's darkness.
 A shaped Clearcasting icon glows with the ring of its shape instead of the square glow box.

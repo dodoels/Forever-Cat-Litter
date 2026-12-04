@@ -40,7 +40,7 @@ ForeverCatLitter/
   Modules/Preview.lua        ns.SetPreview(kind, clearcast)
   Modules/EllesmereUI.lua    accent colour, plugin page, unlock element, status
   Options/Widgets.lua  ns.UI: button, toggle, slider, dropdown, swatch, input, PageBuilder
-  Options/Window.lua   the window, sidebar, preview strip, scrolling
+  Options/Window.lua   the window, sidebar in groups (ORDER), preview strip at the bottom, scrolling
   Options/Pages.lua    twelve pages: Welcome, General, Appearance (incl. Icons), Resource Bars (incl. combo
                        points), Shapeshift Counter, Clearcasting, Rotation Hints, Cooldowns,
                        Cast Sounds, EllesmereUI, Profiles, About

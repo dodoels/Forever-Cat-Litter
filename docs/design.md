@@ -104,13 +104,13 @@ What they show:
 - Only the player's own buffs. Debuffs on the target from those lists are not shown: Rip, Rake,
   Lacerate and the others already have their timers on the cooldown icons.
 
-Settings: a page of their own, "Buffs and Bars", so the Cooldowns page stays readable.
+Settings: a page of their own, "Buffs", so the Cooldowns page stays readable.
 
 | Group | Settings |
 |---|---|
 | Tracked buffs | on / off (off); icon size, gap, alignment, most icons shown; time left, swipe, stack count; a border while about to run out, with its colour; the forms it shows in; offsets |
 | Tracked bars | on / off (off); under or above the HUD, growing down or up; width, height, gap, most bars shown; icon, name, time left, stack count each on / off; colour; the forms it shows in; offsets |
-| Both | add by spell ID; hide or remove an entry; the icon look (shape, border, overlay) follows the Appearance page, as the cooldown icons do |
+| Both | add by spell ID; hide or remove an entry; the icon look (shape, border, overlay) follows the General and Appearance page, as the cooldown icons do |
 
 How it is built:
 
@@ -154,14 +154,31 @@ code or media; its licence reserves all rights).
 | Surfaces | panel 0.069 / 0.058 / 0.047; sidebar and header slightly darker; hairline borders white at 5–20% |
 | Accent | EllesmereUI's `GetAccentColor()` when present and wanted, else the profile's accent (druid orange) |
 | Header | 64 high: logo, title 20, subtitle 11 at 50%, 2px accent line |
-| Sidebar | 190 wide, rows 32 high; selected = 3px accent bar + 12% accent wash; text 60% -> 100% |
-| Preview strip | 44 high: Live / Cat / Bear / Caster / Moonkin, Clearcasting, Unlock |
+| Sidebar | 190 wide, rows 30 high, in groups split by a hairline (13 high); selected = 3px accent bar + 12% accent wash; text 60% -> 100% |
+| Preview strip | 44 high, across the whole bottom under the sidebar and the page, on its own darker, cooler colour with an accent tint and an accent line on top: Live / Cat / Bear / Caster / Moonkin, Clearcasting, Unlock |
 | Rows | 34 high, alternating black at 10% / 20%; label left at 86%, control right |
 | Section header | 11pt in the accent colour, 1px rule under it |
 | Toggle | 36 x 18 pill, knob 14; off #444 at 65%, on accent at 80% |
 | Slider | 170 x 4 track (white 16%), accent fill, 8 x 14 thumb, 50 wide value box; wheel and typing work |
 | Dropdown | 230 x 22; menu of up to 12 rows of 22 with wheel scrolling; bar textures preview in the row |
 | Colour | 36 x 18 swatch opening the game's colour picker |
+
+Pages, in groups (owner, 2026-12-03; `ORDER` in `Options/Window.lua`):
+
+| Group | Pages |
+|---|---|
+| Start | Welcome |
+| The HUD as a whole | General and Appearance (one page: HUD, position, visibility, block order, textures and fonts, borders, icons, colours, then language and window) |
+| What the HUD shows | Resource Bars, Cooldowns, Buffs, Clearcasting Alert, Shapeshift Counter |
+| Help while playing | Rotation Hints, Cast Sounds |
+| Other addons and profiles | EllesmereUI Support, Profiles |
+| | About |
+
+The welcome page: Welcome, Make it yours, then a map of the HUD (a sketch in Cat Form, drawn with
+plain textures, not the live HUD). Pointing at a part lights it and its label on the right; a click
+opens its page: tracked buffs and tracked bars (Buffs, faded while off), the cooldown rows, a hint
+border and a hint mark (Rotation Hints), the Clearcasting icon, the bars and the cast bar (Resource
+Bars), the shapeshift badges. It replaced the "Where to start" buttons.
 
 EllesmereUI's panel is 1300 x 946 with a 295 sidebar and 50-high rows; ours is deliberately
 smaller, because the HUD being configured sits in the middle of the screen and should stay

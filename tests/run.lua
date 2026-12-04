@@ -1987,6 +1987,21 @@ local function section_tracked()
     set = buffs.container.__candidates.includeSpellIDs
     check(set[5217] and set[5218] and not set[408255] and not set[16886],
         "tracked buffs: exactly the Cooldown Manager's entries with their linked auras")
+    -- The Cooldown Manager looks at the player, then the target (owner, 2026-12-04).
+    local target = buffs.target
+    check(buffs.container.__unit == "player" and buffs.container.__filter == "HELPFUL",
+        "tracked buffs: the player's helpful auras")
+    check(target and target.__unit == "target" and target.__filter == "HARMFUL|PLAYER"
+        and target.__candidates.includeSpellIDs[5217] and target.__maxFrames == ns.db.buffs.max,
+        "tracked buffs: and the player's own harmful auras on the target, from the same list")
+    check(buffs.container.__button:GetWidth() == ns.db.buffs.size and buffs.container.__button:GetHeight() == ns.db.buffs.size
+        and target.__button:GetWidth() == ns.db.buffs.size,
+        "tracked buffs: a button has the icon's size (the container doesn't size them; 0x0 showed nothing)")
+    check(target.__points[1][1] == "TOPLEFT" and target.__points[1][2] == buffs.container and target.__points[1][3] == "TOPRIGHT",
+        "tracked buffs: the target's follow the player's")
+    local rereads = target.__rereads or 0
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check((target.__rereads or 0) == rereads + 1, "tracked buffs: a new target is read again")
     check(buffs.container.__maxFrames == ns.db.buffs.max and buffs.container.__groupLayout.elementWidth == ns.db.buffs.size,
         "tracked buffs: count and size follow the settings")
     table.insert(ns.db.buffs.extra, 13494)
@@ -2019,6 +2034,12 @@ local function section_tracked()
     check(bar and bar.__durationBar ~= nil and bar.__spellName ~= nil and bar.__durationText ~= nil and bar.__icon ~= nil,
         "tracked bars: the engine drives the bar, the name, the time left and the icon")
     check(next(bars.container.__candidates.includeSpellIDs) == nil, "tracked bars: nothing built in either")
+    check(bars.target and bars.target.__unit == "target" and bars.target.__points[1][2] == bars.container
+        and bars.target.__points[1][3] == (ns.db.bars.grow == "UP" and "TOPLEFT" or "BOTTOMLEFT"),
+        "tracked bars: the target's bars follow the player's")
+    check(bars.container.__button:GetWidth() == (ns.db.bars.width > 0 and ns.db.bars.width or ns.db.hud.width)
+        and bars.container.__button:GetHeight() == math.max(6, ns.db.bars.height),
+        "tracked bars: a button has the bar's size")
 
     -- The bars hang under the HUD, past the cast bar when it is there too; or above.
     local castWas = ns.db.castbar.enabled

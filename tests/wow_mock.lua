@@ -260,6 +260,8 @@ function Frame:SetUseCircularEdge(on) self.__circular = on end
 function Frame:StopMovingOrSizing() end
 -- AuraContainer
 function Frame:SetAuraGroupFilterString(key, filter) self.__filter = filter end
+function Frame:SetUnit(unit) self.__unit = unit end
+function Frame:UpdateAllAuras() self.__rereads = (self.__rereads or 0) + 1 end
 function Frame:SetAuraGroupMaxFrameCount(key, count) self.__maxFrames = count end
 function Frame:SetAuraGroupCandidateFilters(key, filters) self.__candidates = filters end
 function Frame:SetAuraGroupLayout(key, layout) self.__groupLayout = layout end
@@ -268,6 +270,7 @@ function Frame:AddAuraGroup(key, filter, options)
     self.__groups = self.__groups or {}
     self.__groups[key] = options
     if options and options.initializeFrame then
+        -- Like the game's: no size of its own (CustomAuraButtonTemplate has none).
         local button = NewObject("AuraButton", self)
         button.SetDurationCooldown = function() end
         button.SetApplicationCount = function(_, fontString, opts)

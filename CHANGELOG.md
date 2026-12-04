@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: Tracked Buffs and Tracked Bars showed nothing at all.
+- Tracked Buffs and Tracked Bars now also show what you put on your target, as the game's Cooldown
+  Manager does: Moonfire, Demoralizing Roar and the like, after your own buffs.
 - Tracked Bars has its own page. In Chinese, page and list names follow the game's Cooldown
   Manager wording.
 - /miao status shows what the tracked buffs and tracked bars read, built and show.

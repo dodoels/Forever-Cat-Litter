@@ -105,7 +105,9 @@ What they show:
   Lacerate and the others already have their timers on the cooldown icons.
 
 Settings: a page each, "Buffs" and "Tracked Bars" (owner, 2026-12-04), so the Cooldowns page stays
-readable. In Chinese the names follow the game's: 追踪增益效果, 追踪的状态栏; the cooldown rows
+readable. Like the Cooldown Manager (scanUnits = { "player", "target" }), each block shows the
+player's helpful auras and then the player's own harmful auras on the target (owner, 2026-12-04),
+so Moonfire or Demoralizing Roar ticked there show too. In Chinese the names follow the game's: 追踪增益效果, 追踪的状态栏; the cooldown rows
 say 重要技能冷却 and 效能技能冷却 for Essential and Utility, as the Cooldown Manager does.
 
 | Group | Settings |

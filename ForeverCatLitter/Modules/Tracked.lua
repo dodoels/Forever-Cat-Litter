@@ -38,15 +38,20 @@
 -- follow the CDM"; nothing is built in), and spell IDs the player adds (an item's proc, say); any
 -- entry can be hidden. Both are off by default.
 --
--- Auras are secret in combat, so nothing here reads one. Each block is one AuraContainer on the
--- player, filtered to the wanted spell IDs: the engine picks the auras that are up, lays the
+-- Auras are secret in combat, so nothing here reads one. Each block is two AuraContainers, one on
+-- the player (helpful auras) and one on the target (the player's own harmful auras), both filtered
+-- to the wanted spell IDs, as the Cooldown Manager looks at the player first and then the target
+-- (scanUnits = { "player", "target" }, CooldownViewerItemData.lua). The target's follow the
+-- player's. Spell ID filters on harmful auras of a unit the player can't assist are allowed
+-- (AuraContainerUtil.CanApplyIdentityCandidateFilters). The engine picks the auras that are up, lays the
 -- buttons out and drives the icon, swipe, countdown, stack count, timer bar and spell name
 -- (CustomAuraButton: SetIcon, SetDurationCooldown, SetApplicationCount, SetDurationBar,
 -- SetSpellName, SetDurationText, AddPandemicRegion; Blizzard_CustomAuraButton.lua, forever).
 -- Containers can only be made out of combat and their buttons can't be touched after setup, so:
 --   * the list, the sizes and the place are applied out of combat (a change in combat waits);
 --   * what a button looks like is fixed when it is built: NeedsReload() tells the options.
--- Only the player's own buffs are shown; debuffs on the target have their timers on the icons.
+-- A container only re-reads its unit on UNIT_AURA, so a new target is re-read by hand
+-- (UpdateAllAuras, which the source says is exposed for target changes; it works in combat).
 -- Preview mode draws samples with plain frames, since no aura can be faked into a container.
 local ADDON, ns = ...
 if not ns.isDruid then
@@ -61,6 +66,8 @@ local HAS_CONTAINER = C_XMLUtil and C_XMLUtil.GetTemplateInfo
     and C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") and true or false
 
 local KEYS = { "buffs", "bars" }
+local UNITS = { "player", "target" }
+local FILTER = { player = "HELPFUL", target = "HARMFUL|PLAYER" }
 local NATIVE = { buffs = "buff", bars = "bar" }
 
 local blocks = {}
@@ -241,7 +248,9 @@ local function Signature(key)
     if key == "buffs" then
         parts = { cfg.size, cfg.showTime, cfg.showSwipe, cfg.showStacks, cfg.warn, Style.Color(cfg.warnColor) }
     else
-        parts = { cfg.height, cfg.gap, cfg.showIcon, cfg.showName, cfg.showTime, cfg.showStacks, Style.Color(cfg.color) }
+        -- The width too: a button keeps the size it was built with.
+        parts = { cfg.height, cfg.width > 0 and cfg.width or db.hud.width, cfg.gap, cfg.showIcon, cfg.showName,
+            cfg.showTime, cfg.showStacks, Style.Color(cfg.color) }
     end
     for _, value in ipairs({ db.icons.shape, db.icons.overlay, db.icons.tenthsBelow, db.icons.countdownSize,
         db.style.barTexture, db.style.font, db.style.fontSize, db.style.borderSize }) do
@@ -266,8 +275,17 @@ local function Quiet(button)
     end
 end
 
+-- The container only places its buttons (ApplyElementLayout sets one point; elementWidth and
+-- elementHeight are for spacing), so a button has no size until it is given one: without this
+-- every button was 0x0 and nothing showed. Hints sizes its buttons the same way.
+local function BarWidth()
+    local cfg = ns.db.bars
+    return cfg.width > 0 and cfg.width or ns.db.hud.width
+end
+
 local function InitIcon(button)
     local cfg = ns.db.buffs
+    button:SetSize(cfg.size, cfg.size)
     Quiet(button)
     local icon = MakeIcon(button)
     button:SetIcon(icon.texture)
@@ -282,6 +300,7 @@ end
 
 local function InitBar(button)
     local cfg = ns.db.bars
+    button:SetSize(BarWidth(), math.max(6, cfg.height))
     Quiet(button)
     local bar = MakeBar(button)
     if bar.icon then
@@ -315,18 +334,23 @@ local function Build(key)
     local init = key == "buffs" and InitIcon or InitBar
     local signature = Signature(key)
     local ok, err = pcall(function()
-        local container = CreateFrame("AuraContainer", nil, block.live, "CustomAuraContainerTemplate")
-        container:AddAuraGroup("main", "HELPFUL", {
-            initializeFrame = function(button)
-                local okInit, errInit = pcall(init, button)
-                if not okInit then
-                    Problem("tracked:", key, "button setup failed:", tostring(errInit))
-                end
-            end,
-            sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
-            sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Normal,
-        })
-        block.container, block.built = container, signature
+        local function Make(filter)
+            local container = CreateFrame("AuraContainer", nil, block.live, "CustomAuraContainerTemplate")
+            container:AddAuraGroup("main", filter, {
+                initializeFrame = function(button)
+                    local okInit, errInit = pcall(init, button)
+                    if not okInit then
+                        Problem("tracked:", key, "button setup failed:", tostring(errInit))
+                    end
+                end,
+                sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.Default,
+                sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Normal,
+            })
+            return container
+        end
+        block.container = Make(FILTER.player)
+        block.target = Make(FILTER.target)
+        block.built = signature
     end)
     if not ok then
         Problem("tracked:", key, "container refused:", tostring(err))
@@ -349,8 +373,7 @@ local pending = false
 -- The list, sizes and place of a block's container. Out of combat only.
 local function ApplyContainer(key)
     local block = blocks[key]
-    local container = block.container
-    if not container then
+    if not block.container then
         return
     end
     local cfg = ns.db[key]
@@ -358,34 +381,51 @@ local function ApplyContainer(key)
     local set, count = SpellSet(key)
     local right, down = AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down
     local ok, err = pcall(function()
-        container:SetUnit("player")
-        container:SetAuraGroupFilterString("main", "HELPFUL")
-        container:SetAuraGroupCandidateFilters("main", { includeSpellIDs = set })
-        -- An empty list must show nothing, not every buff.
-        container:SetAuraGroupMaxFrameCount("main", (cfg.enabled and count > 0) and most or 0)
-        container:SetAuraGroupLayout("main", { elementWidth = width, elementHeight = height, elementSpacing = gap, lineSpacing = gap })
-        container:ClearAllPoints()
-        if key == "buffs" then
-            local align = cfg.align or "CENTER"
-            if container.SetFlowLayoutAxis and AnchorUtil.FlowLayoutAxis then
-                container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
+        for _, unit in ipairs(UNITS) do
+            local container = unit == "player" and block.container or block.target
+            container:SetUnit(unit)
+            container:SetAuraGroupFilterString("main", FILTER[unit])
+            container:SetAuraGroupCandidateFilters("main", { includeSpellIDs = set })
+            -- An empty list must show nothing, not every aura.
+            container:SetAuraGroupMaxFrameCount("main", (cfg.enabled and count > 0) and most or 0)
+            container:SetAuraGroupLayout("main", { elementWidth = width, elementHeight = height, elementSpacing = gap, lineSpacing = gap })
+            container:ClearAllPoints()
+            local first = unit == "player"
+            local player = block.container
+            if key == "buffs" then
+                local align = cfg.align or "CENTER"
+                if container.SetFlowLayoutAxis and AnchorUtil.FlowLayoutAxis then
+                    container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
+                end
+                container:SetFlowLayoutAnchorPoint(align == "RIGHT" and "TOPRIGHT" or "TOPLEFT")
+                container:SetFlowLayoutGrowthDirection(align == "RIGHT" and AnchorUtil.FlowDirection.Left or right, down)
+                if first then
+                    -- The container is as wide as what it shows, so hanging it by its middle centres it.
+                    local point = align == "LEFT" and "TOPLEFT" or (align == "RIGHT" and "TOPRIGHT" or "TOP")
+                    container:SetPoint(point, block.holder, point, 0, 0)
+                elseif align == "RIGHT" then
+                    container:SetPoint("TOPRIGHT", player, "TOPLEFT", -gap, 0)
+                else
+                    container:SetPoint("TOPLEFT", player, "TOPRIGHT", gap, 0)
+                end
+            else
+                local up = cfg.grow == "UP"
+                if container.SetFlowLayoutAxis and AnchorUtil.FlowLayoutAxis then
+                    container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Vertical)
+                end
+                container:SetFlowLayoutAnchorPoint(up and "BOTTOMLEFT" or "TOPLEFT")
+                container:SetFlowLayoutGrowthDirection(right, up and AnchorUtil.FlowDirection.Up or down)
+                if first then
+                    local point = up and "BOTTOMLEFT" or "TOPLEFT"
+                    container:SetPoint(point, block.holder, point, 0, 0)
+                elseif up then
+                    container:SetPoint("BOTTOMLEFT", player, "TOPLEFT", 0, gap)
+                else
+                    container:SetPoint("TOPLEFT", player, "BOTTOMLEFT", 0, -gap)
+                end
             end
-            container:SetFlowLayoutAnchorPoint(align == "RIGHT" and "TOPRIGHT" or "TOPLEFT")
-            container:SetFlowLayoutGrowthDirection(align == "RIGHT" and AnchorUtil.FlowDirection.Left or right, down)
-            -- The container is as wide as what it shows, so hanging it by its middle centres it.
-            local point = align == "LEFT" and "TOPLEFT" or (align == "RIGHT" and "TOPRIGHT" or "TOP")
-            container:SetPoint(point, block.holder, point, 0, 0)
-        else
-            local up = cfg.grow == "UP"
-            if container.SetFlowLayoutAxis and AnchorUtil.FlowLayoutAxis then
-                container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Vertical)
-            end
-            container:SetFlowLayoutAnchorPoint(up and "BOTTOMLEFT" or "TOPLEFT")
-            container:SetFlowLayoutGrowthDirection(right, up and AnchorUtil.FlowDirection.Up or down)
-            local point = up and "BOTTOMLEFT" or "TOPLEFT"
-            container:SetPoint(point, block.holder, point, 0, 0)
+            container:SetEnabled(cfg.enabled and true or false)
         end
-        container:SetEnabled(cfg.enabled and true or false)
     end)
     if not ok then
         Problem("tracked:", key, "container setup failed:", tostring(err))
@@ -539,8 +579,12 @@ function Tracked.Diagnose()
         end
         local frames = "-"
         if block.container and block.container.GetAuraGroupFrameCount then
-            local ok, n = pcall(block.container.GetAuraGroupFrameCount, block.container, "main")
-            frames = ok and tostring(n) or "?"
+            local counts = {}
+            for _, container in ipairs({ block.container, block.target }) do
+                local ok, n = pcall(container.GetAuraGroupFrameCount, container, "main")
+                counts[#counts + 1] = ok and tostring(n) or "?"
+            end
+            frames = table.concat(counts, "+")
         end
         local w, h = block.holder:GetSize()
         lines[#lines + 1] = string.format(
@@ -579,6 +623,17 @@ function Tracked:OnEnable()
     ns.Listen("FORM_CHANGED", Show)
     ns.Listen("CDM_CHANGED", Apply)
     ns.Listen("PREVIEW_ENDED", Show)
+    ns.On("PLAYER_TARGET_CHANGED", function()
+        for _, key in ipairs(KEYS) do
+            local target = blocks[key].target
+            if target and ns.db[key].enabled then
+                local ok, err = pcall(target.UpdateAllAuras, target)
+                if not ok then
+                    Problem("tracked:", key, "target re-read failed:", tostring(err))
+                end
+            end
+        end
+    end)
     ns.On("PLAYER_REGEN_ENABLED", function()
         if pending then
             Apply()

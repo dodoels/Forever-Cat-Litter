@@ -34,8 +34,9 @@
 --   bars   timer bars hanging under (or above) the HUD, outside the stack, like the cast bar
 --
 -- What they show: the entries the player ticked under Tracked Buffs / Tracked Bars in the game's
--- Cooldown Manager, the druid's own procs (Eclipse, Nature's Grace) and spell IDs the player adds
--- (an item's proc, say); any entry can be hidden. Both are off by default.
+-- Cooldown Manager, which is the source as it is for the cooldown rows (owner, 2026-12-03: "only
+-- follow the CDM"; nothing is built in), and spell IDs the player adds (an item's proc, say); any
+-- entry can be hidden. Both are off by default.
 --
 -- Auras are secret in combat, so nothing here reads one. Each block is one AuraContainer on the
 -- player, filtered to the wanted spell IDs: the engine picks the auras that are up, lays the
@@ -58,13 +59,6 @@ local RANKS = ns.GameData.ranks
 
 local HAS_CONTAINER = C_XMLUtil and C_XMLUtil.GetTemplateInfo
     and C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate") and true or false
-
--- The druid's own procs, offered whether or not the Cooldown Manager lists them.
-local DRUID = {
-    { key = "eclipse", ids = RANKS.EclipseTriggered },
-    { key = "grace", ids = RANKS.NaturesGraceTriggered },
-}
-Tracked.DRUID = DRUID
 
 local KEYS = { "buffs", "bars" }
 local NATIVE = { buffs = "buff", bars = "bar" }
@@ -103,11 +97,6 @@ local function Entries(key, all)
     if native then
         for _, entry in ipairs(native) do
             add(entry.id, entry.ids)
-        end
-    end
-    for _, proc in ipairs(DRUID) do
-        if cfg.druid[proc.key] and proc.ids and proc.ids[1] then
-            add(proc.ids[1], proc.ids)
         end
     end
     for _, id in ipairs(cfg.extra) do

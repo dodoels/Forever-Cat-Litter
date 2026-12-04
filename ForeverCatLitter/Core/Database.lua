@@ -357,7 +357,7 @@ ns.DEFAULTS = {
         color = { 0, 0, 0, 0.5 }, -- the shade over the bar's fill
     },
     -- Tracked buffs and tracked bars (Modules/Tracked.lua): the Cooldown Manager's other two
-    -- lists, the druid's own procs and the player's additions. Off by default.
+    -- lists plus the player's additions; nothing built in. Off by default.
     buffs = {
         enabled = false,
         size = 26,
@@ -370,7 +370,6 @@ ns.DEFAULTS = {
         warn = true, -- a border while the aura is about to run out (the game's own window)
         warnColor = { 1, 0.2, 0.15, 1 },
         showIn = { cat = true, bear = true, caster = true, moonkin = true, travel = true },
-        druid = { eclipse = true, grace = true }, -- the druid's own procs
         extra = {}, -- spell IDs added by the player
         hidden = {}, -- [spellID] = true to leave out
         x = 0, -- moved from its place in the stack; the room stays
@@ -390,7 +389,6 @@ ns.DEFAULTS = {
         showStacks = true,
         color = { 0.86, 0.58, 0.16, 1 },
         showIn = { cat = true, bear = true, caster = true, moonkin = true, travel = true },
-        druid = { eclipse = false, grace = false },
         extra = {},
         hidden = {},
         x = 0,

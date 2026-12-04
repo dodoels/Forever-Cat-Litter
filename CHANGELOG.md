@@ -5,9 +5,9 @@
 - New page "Buffs and Bars": the game's Cooldown Manager lists Tracked Buffs and Tracked Bars
   can be shown by Miao Litter too. Tracked buffs are a line of small icons above the cooldowns;
   tracked bars are timer bars under (or above) the HUD. Both show time left and stacks, both are
-  off by default, and each has its own size, place, offsets and form switches. Eclipse (with its
-  charges) and Nature's Grace are built in, and you can add any buff by spell ID, for example an
-  item's effect. Preview mode shows samples.
+  off by default, and each has its own size, place, offsets and form switches. What shows follows the
+  game's Cooldown Manager, as the cooldown rows do; you can also add a buff it doesn't offer by
+  spell ID, for example an item's effect. Preview mode shows samples.
 - Five-second rule: the bar that shows mana is shaded for five seconds after you spend mana (a
   shapeshift counts), and the shade withdraws as the time passes. Resource Bars > Five-second
   rule, off by default, with its own colour.

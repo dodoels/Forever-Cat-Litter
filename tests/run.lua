@@ -1876,30 +1876,30 @@ local function section_tracked()
         "tracked buffs: the line sits on top; nothing under it moves")
     check(anchorY(buffs.holder) > topBefore, "tracked buffs: above the top cooldown row")
     local set = buffs.container.__candidates.includeSpellIDs
-    check(set[408255] and set[16886], "tracked buffs: Eclipse and Nature's Grace are in by default")
+    check(next(set) == nil and buffs.container.__maxFrames == 0,
+        "tracked buffs: nothing built in; with nothing ticked in the Cooldown Manager nothing shows")
     local button = buffs.container.__button
     check(button and button.__icon ~= nil and button.__stacks ~= nil and button.__pandemic ~= nil,
         "tracked buffs: the engine drives the icon, the stack count and the about-to-expire border")
-    check(buffs.container.__maxFrames == ns.db.buffs.max and buffs.container.__groupLayout.elementWidth == ns.db.buffs.size,
-        "tracked buffs: count and size follow the settings")
 
     -- The Cooldown Manager's list, additions by ID, hiding.
     state.cdmTracked = { buff = { { spellID = 5217, linked = { 5218 } } } }
     Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
     Mock.Advance(0.5)
     set = buffs.container.__candidates.includeSpellIDs
-    check(set[5217] and set[5218] and set[408255], "tracked buffs: the Cooldown Manager's entries with their linked auras")
+    check(set[5217] and set[5218] and not set[408255] and not set[16886],
+        "tracked buffs: exactly the Cooldown Manager's entries with their linked auras")
+    check(buffs.container.__maxFrames == ns.db.buffs.max and buffs.container.__groupLayout.elementWidth == ns.db.buffs.size,
+        "tracked buffs: count and size follow the settings")
     table.insert(ns.db.buffs.extra, 13494)
-    ns.db.buffs.hidden[408255] = true
+    ns.db.buffs.hidden[5217] = true
     ns.RefreshAll()
     set = buffs.container.__candidates.includeSpellIDs
-    check(set[13494] and not set[408255] and set[16886], "tracked buffs: an added ID shows, a hidden entry doesn't")
-    ns.db.buffs.druid.grace, ns.db.buffs.extra, ns.db.buffs.hidden[408255] = false, {}, nil
-    ns.db.buffs.hidden[5217] = true
-    ns.db.buffs.druid.eclipse = false
+    check(set[13494] and not set[5217] and not set[5218], "tracked buffs: an added ID shows, a hidden entry doesn't")
+    ns.db.buffs.extra = {}
     ns.RefreshAll()
     check(buffs.container.__maxFrames == 0, "tracked buffs: an empty list shows nothing, not every buff")
-    ns.db.buffs.druid.eclipse, ns.db.buffs.druid.grace, ns.db.buffs.hidden = true, true, {}
+    ns.db.buffs.hidden = {}
     state.cdmTracked = nil
 
     -- A form switched off hides the icons and keeps the room.
@@ -1920,7 +1920,7 @@ local function section_tracked()
     local bar = bars.container.__button
     check(bar and bar.__durationBar ~= nil and bar.__spellName ~= nil and bar.__durationText ~= nil and bar.__icon ~= nil,
         "tracked bars: the engine drives the bar, the name, the time left and the icon")
-    check(bars.container.__candidates.includeSpellIDs[408255] == nil, "tracked bars: the druid's own are off for bars by default")
+    check(next(bars.container.__candidates.includeSpellIDs) == nil, "tracked bars: nothing built in either")
 
     -- The bars hang under the HUD, past the cast bar when it is there too; or above.
     local castWas = ns.db.castbar.enabled

@@ -641,14 +641,14 @@ UI.RegisterPage("tracked", function() return ns.L["Buffs and Bars"] end, functio
     local RELOAD = L["Applies after a reload."]
 
     page:Header(L["WHAT THESE ARE"])
-    page:Note(L["The game's Cooldown Manager has two more lists besides its cooldowns: Tracked Buffs and Tracked Bars. Miao Litter can show them too: your buffs as a line of small icons above the cooldowns, or as timer bars under the HUD. Tick what you want in the game's Cooldown Manager settings; Eclipse and Nature's Grace can be shown either way, and you can add any buff by its spell ID (an item's effect, for example). Both are off until you switch them on here."])
+    page:Note(L["The game's Cooldown Manager has two more lists besides its cooldowns: Tracked Buffs and Tracked Bars. Miao Litter can show them too: your buffs as a line of small icons above the cooldowns, or as timer bars under the HUD. They follow the game's Cooldown Manager: tick what you want in its settings. You can also add a buff it doesn't offer by its spell ID (an item's effect, for example). Both are off until you switch them on here."])
     page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
         ns.OpenCooldownSettings()
     end)
     page:Note(L["The list, sizes and place change at once (after combat if you are fighting). What an icon or a bar shows and how it looks is fixed when it is built: those settings say so and apply after a reload."])
     page:Button(L["Reload the interface"], L["Reload"], Reload)
 
-    -- The list of one block: the druid's own procs, additions by ID, hiding and unhiding.
+    -- The list of one block: additions by ID, hiding and unhiding. The rest is the Cooldown Manager's.
     local function List(key)
         local function cfg()
             return ns.db[key]
@@ -657,8 +657,6 @@ UI.RegisterPage("tracked", function() return ns.L["Buffs and Bars"] end, functio
             ns.RefreshAll()
             page:Sync()
         end
-        page:Toggle(L["Eclipse"], key .. ".druid.eclipse", L["The druid's own: shown whether or not the Cooldown Manager lists it."])
-        page:Toggle(L["Nature's Grace"], key .. ".druid.grace", L["The druid's own: shown whether or not the Cooldown Manager lists it."])
         page:Input(L["Add a buff by spell ID"], function(text)
             local id = tonumber(text)
             if not (id and S.Name(id)) then
@@ -691,7 +689,7 @@ UI.RegisterPage("tracked", function() return ns.L["Buffs and Bars"] end, functio
                 options[#options + 1] = { key = entry.id, name = S.Name(entry.id) or tostring(entry.id) }
             end
             return options
-        end, L["Your own additions are removed; entries from the Cooldown Manager and the druid's own are hidden here only."])
+        end, L["Your own additions are removed; entries from the Cooldown Manager are hidden here only."])
         page:Buttons(L["Start over"], {
             { L["Unhide all"], function()
                 cfg().hidden = {}

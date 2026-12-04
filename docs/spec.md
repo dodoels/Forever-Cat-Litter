@@ -35,7 +35,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 22 | Shapeshift costs follow everything that lowers them (talent, idol, on-use rune, sets) | `ShiftCounter.lua` | built |
 | 23 | An optional health bar, off by default | `HealthBar.lua` | built |
 | 29 | Five-second rule: the bar showing mana (main bar or second row) is shaded for five seconds after mana is spent, the shade withdrawing as the time passes; off by default, colour of its own | `FiveSecond.lua` | built |
-| 30 | The Cooldown Manager's Tracked Buffs as a line of icons above the top cooldown row, with the druid's own procs (Eclipse, Nature's Grace) and entries added by spell ID; off by default; samples in preview mode | `Tracked.lua`, `NativeCDM.lua`; design.md, "Tracked buffs and tracked bars" | built, not yet seen in game |
+| 30 | The Cooldown Manager's Tracked Buffs as a line of icons above the top cooldown row, following the Cooldown Manager only, plus entries added by spell ID; off by default; samples in preview mode | `Tracked.lua`, `NativeCDM.lua`; design.md, "Tracked buffs and tracked bars" | built, not yet seen in game |
 | 31 | The Cooldown Manager's Tracked Bars as timer bars hanging under (or above) the HUD; off by default; samples in preview mode | `Tracked.lua`; design.md, same section | built, not yet seen in game |
 | 20 | An X on Rip, Rake and Lacerate when the target is an elemental, undead or mechanical (no bleeds; one switch per type, on by default) | `Hints.lua` | built |
 

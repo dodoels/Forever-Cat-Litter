@@ -58,8 +58,8 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Bear: Barkskin / Frenzied Regeneration light at low health (`UnitHealthPercent` curve).
 - [ ] Five-second rule (2026-12-03, off by default): switch it on, cast in caster form, shift to
       cat inside five seconds: the shade follows to the second row's mana bar and ends on time.
-- [ ] Tracked buffs (2026-12-03, off by default): Eclipse with charges and Nature's Grace show as
-      icons above the cooldowns, in and out of combat; centred; the border near the end; a
+- [ ] Tracked buffs (2026-12-03, off by default): Eclipse ticked in the Cooldown Manager shows
+      with its charges as an icon above the cooldowns, in and out of combat; centred; the border near the end; a
       Cooldown Manager Tracked Buffs entry shows; an item proc added by ID shows; with the game's
       display hidden too; nothing in the HUD moves when the line is switched on.
 - [ ] Tracked bars (same day): bars under the HUD with icon, name and time left, emptying as the

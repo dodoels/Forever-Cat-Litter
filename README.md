@@ -109,9 +109,9 @@ and give them their own border.
 ### 🧿 Tracked buffs and tracked bars
 The game's Cooldown Manager has two more lists, **Tracked Buffs** and **Tracked Bars**. Switch
 them on and Miao Litter shows them too: your buffs as a line of small icons above the cooldowns,
-or as timer bars under the HUD, with time left and stacks. Eclipse (with its charges) and Nature's
-Grace are built in, and you can add any buff by spell ID, such as an item's effect. Both are off
-by default.
+or as timer bars under the HUD, with time left and stacks. What shows follows the Cooldown
+Manager, like the cooldown rows; you can also add a buff it doesn't offer by spell ID, such as an
+item's effect. Both are off by default.
 
 ### 🎨 Make it yours
 - **6 themes** — Feral, Ellesmere, Blizzard, Midnight, Kitten, Mono

@@ -94,9 +94,9 @@ What they show:
 
 - **The Cooldown Manager is the source** (the rule the cooldown rows follow): what the player
   ticks under Tracked Buffs / Tracked Bars in the game's settings shows here.
-- **The druid's own procs** are offered whether or not the Cooldown Manager lists them: Eclipse
-  (with its charges) and Nature's Grace. On for the buffs line once it is on, off for the bars so
-  the same buff isn't shown twice.
+- **Nothing is built in.** A first build offered Eclipse and Nature's Grace whether or not the
+  Cooldown Manager listed them; the owner took that out the same day (2026-12-03): the cooldowns
+  and the buffs follow the Cooldown Manager alike, and the player ticks Eclipse there.
 - **Anything else is added by the player** by spell ID (an item's on-use or proc, such as the
   Manual Crowd Pummeler), and can be removed on the same page. Nothing from items or trinkets is
   built in: there are too many, and a profile string shares a list.
@@ -110,7 +110,7 @@ Settings: a page of their own, "Buffs and Bars", so the Cooldowns page stays rea
 |---|---|
 | Tracked buffs | on / off (off); icon size, gap, alignment, most icons shown; time left, swipe, stack count; a border while about to run out, with its colour; the forms it shows in; offsets |
 | Tracked bars | on / off (off); under or above the HUD, growing down or up; width, height, gap, most bars shown; icon, name, time left, stack count each on / off; colour; the forms it shows in; offsets |
-| Both | Eclipse and Nature's Grace; add by spell ID; hide or remove an entry; the icon look (shape, border, overlay) follows the Appearance page, as the cooldown icons do |
+| Both | add by spell ID; hide or remove an entry; the icon look (shape, border, overlay) follows the Appearance page, as the cooldown icons do |
 
 How it is built:
 

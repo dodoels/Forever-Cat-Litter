@@ -594,16 +594,16 @@ end
 
 -- Opened and folded sections, by page key and section title, for the session: a page that is
 -- rebuilt (the cast sound list) keeps them. Sections start folded (owner, 2026-12-03), so a page
--- opens as a list of its parts; the welcome page starts open, its map is the point of it.
+-- opens as a list of its parts. Welcome and About don't fold at all: they are read whole.
 local collapsed = {}
-local OPEN_BY_DEFAULT = { welcome = true }
+local NOT_FOLDING = { welcome = true, about = true }
 
 local function StartsFolded(key, title)
     local saved = collapsed[key .. "\001" .. title]
     if saved ~= nil then
         return saved
     end
-    return not OPEN_BY_DEFAULT[key]
+    return true
 end
 
 function UI.NewPage(parent, width, key)
@@ -705,10 +705,17 @@ function Page:Header(text)
     self.section = nil
     self:Place(row, 28, before)
     local section = { title = text, header = row, sign = sign }
-    section.collapsed = StartsFolded(self.key, text)
-    sign:SetText(section.collapsed and "+" or "-")
     self.section = section
     row.section = section
+    self.rows = 0
+    if NOT_FOLDING[self.key] then
+        section.collapsed = false
+        sign:SetText("")
+        row:EnableMouse(false)
+        return row
+    end
+    section.collapsed = StartsFolded(self.key, text)
+    sign:SetText(section.collapsed and "+" or "-")
     row:SetScript("OnEnter", function()
         hover:Show()
         sign:SetAlpha(1)
@@ -737,6 +744,13 @@ function Page:Note(text)
     row:SetSize(self.width, height)
     self:Place(row, height)
     row.label = label
+    return row
+end
+
+-- A note that must not be missed: brighter, in a warning colour.
+function Page:Warning(text)
+    local row = self:Note(text)
+    row.label:SetTextColor(1, 0.45, 0.3, 1)
     return row
 end
 

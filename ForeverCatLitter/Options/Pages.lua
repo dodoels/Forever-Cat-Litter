@@ -595,6 +595,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Show stacks with the time left"], "hints.showStacks", L["On every aura timer whose aura stacks, such as Lacerate. Shown from 2 stacks. Takes effect after a /reload."])
 
     page:Header(L["NO BLEEDS"])
+    page:Warning(L["Important: this doesn't work inside instances."])
     page:Note(L["On Forever some undead, mechanical and elemental enemies still take bleeds: judge case by case."])
     page:Toggle(L["Bleed immunity mark on Rip, Rake, Pounce, Lacerate"], "hints.showImmune", L["On elementals, undead and mechanicals: a yellow ? until your bleeds tell. A bleed the target is immune to turns it into a red X; a Rip that lands clears it (Rake and Lacerate can't tell). Remembered per kind of enemy until you log out."])
     page:Toggle(L["  counts: Elemental"], "hints.immuneElemental")
@@ -613,8 +614,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["Marks on the energy bar"], "hints.ticks", L["Bite's energy for 4 and for 5 combo points (each appears once you have that many points) and Shifting Power's ceiling."])
     page:Toggle(L["Shifting Power's mark only when it's nearly ready"], "hints.powerTickNear", L["The blue mark on the energy bar is Shifting Power's energy ceiling. With this on it shows only while Shifting Power is ready or its cooldown is about to end."])
     page:Slider(L["Shifting Power's mark: seconds before it's ready"], "hints.powerTickBefore", 0, 30, 1, "%d", L["0: only once it's ready."])
-
-    page:Header(L["CAT NUMBERS"])
+    -- The cat numbers belong to the cat rotation (owner, 2026-12-03): one section.
     page:Dropdown(L["Build"], "hints.preset", Choices("auto", "Detect from talents", "shred", "Cat / Shred", "claw", "Hybrid / Claw", "custom", "My own numbers"),
         L["Detection reads Shred's energy cost: with Shredding Attacks it is lower, which means the Cat / Shred build."])
     page:Note(string.format(L["Detected now: %s. The sliders below apply only with 'My own numbers'."],
@@ -627,7 +627,6 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Slider(L["Shifting Power energy ceiling"], "hints.power", 0, 100, 1, "%d")
     page:Slider(L["Rip warning (seconds left)"], "hints.ripWindow", 1, 8, 0.5, "%.1f")
     page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
-
 
     page:Header(L["BEAR ROTATION HINTS"])
     page:Note(L["From the wowsims Forever bear rotation. Track the abilities in the game's Cooldown Manager for their borders to show."])

@@ -181,8 +181,13 @@ opens its page: tracked buffs and tracked bars (Buffs, faded while off), the coo
 border and a hint mark (Rotation Hints), the Clearcasting icon, the bars and the cast bar (Resource
 Bars), the shapeshift badges. It replaced the "Where to start" buttons.
 
+Rotation Hints: the cat numbers are part of the cat rotation section; the three rotation sections
+are named cat, bear and moonkin rotation; "No bleeds" carries a warning that it doesn't work
+inside instances (owner, 2026-12-03).
+
 Every section folds: a click on its title opens or folds it and the rest moves. Sections start
-folded (owner, 2026-12-03), so a page opens as a list of its parts; the welcome page starts open.
+folded (owner, 2026-12-03), so a page opens as a list of its parts. Welcome and About don't fold:
+they are shown whole.
 What the player opened or folded stays so for the session. Opening the window starts on the welcome page.
 
 EllesmereUI's panel is 1300 x 946 with a 295 sidebar and 50-high rows; ours is deliberately

@@ -416,7 +416,8 @@ local function section_10()
     end
     check(first.frame.section.collapsed and second.frame.section.collapsed and not inFirst.frame:IsShown(),
         "sections: they start folded, the page is a list of its parts")
-    check(not welcome.page.items[1].frame.section.collapsed, "sections: the welcome page starts open")
+    check(not welcome.page.items[1].frame.section.collapsed and welcome.page.items[1].frame.section.sign:GetText() == "",
+        "sections: the welcome page doesn't fold")
     local secondTop, height = top(second.frame), page.frame:GetHeight()
     first.frame:GetScript("OnClick")(first.frame)
     check(not first.frame.section.collapsed and inFirst.frame:IsShown() and first.frame:IsShown(),

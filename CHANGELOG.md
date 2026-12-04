@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Tracked Bars has its own page. In Chinese, page and list names follow the game's Cooldown
+  Manager wording.
+- /miao status shows what the tracked buffs and tracked bars read, built and show.
+
 ## 1.8.0
 
 - The settings window is rearranged: pages in groups, General and Appearance on one page, and the

@@ -524,6 +524,34 @@ local function Apply()
 end
 Tracked.Apply = Apply
 
+-- One line per block for /miao status: what was read, what was built, what is shown.
+function Tracked.Diagnose()
+    local lines = {}
+    local native = ns.modules.NativeCDM
+    for _, key in ipairs(KEYS) do
+        local block, cfg = blocks[key], ns.db[key]
+        local list = native.Tracked(NATIVE[key])
+        local entries = Entries(key)
+        local _, count = SpellSet(key)
+        local names = {}
+        for index = 1, math.min(4, #entries) do
+            names[#names + 1] = (S.Name(entries[index].id) or "?") .. " " .. entries[index].id
+        end
+        local frames = "-"
+        if block.container and block.container.GetAuraGroupFrameCount then
+            local ok, n = pcall(block.container.GetAuraGroupFrameCount, block.container, "main")
+            frames = ok and tostring(n) or "?"
+        end
+        local w, h = block.holder:GetSize()
+        lines[#lines + 1] = string.format(
+            "%s: on %s · container %s · game list %s · entries %d (aura IDs %d) %s · frames %s · shown %s/%s · size %dx%d",
+            key, tostring(cfg.enabled), HAS_CONTAINER and (block.container and "built" or "not built") or "no template",
+            list and tostring(#list) or "unreadable", #entries, count, table.concat(names, ", "), frames,
+            tostring(block.holder:IsShown()), tostring(block.live:IsShown()), math.floor(w or 0), math.floor(h or 0))
+    end
+    return lines
+end
+
 -- True when a block's buttons were built with another look than the current settings give.
 function Tracked.NeedsReload()
     for _, key in ipairs(KEYS) do

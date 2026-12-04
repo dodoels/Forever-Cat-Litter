@@ -348,7 +348,7 @@ local function section_10()
     clean("preview")
     ns.SetPreview(nil)
     ns.OpenOptions()
-    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "tracked", "sounds", "integrations", "profiles", "about" }) do
+    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "tracked", "trackedbars", "sounds", "integrations", "profiles", "about" }) do
         ns.UI.ShowPageByKey(key)
         clean("options page " .. key)
     end
@@ -359,7 +359,7 @@ local function section_10()
     for _, entry in ipairs(ns.UI.Sidebar()) do
         order[#order + 1] = entry.divider and "|" or entry.key
     end
-    check(table.concat(order, " ") == "welcome | general | bars cooldowns tracked omen shift | hints sounds | integrations profiles | about",
+    check(table.concat(order, " ") == "welcome | general | bars cooldowns tracked trackedbars omen shift | hints sounds | integrations profiles | about",
         "options: the sidebar's groups, in order")
     ns.UI.ShowPageByKey("appearance")
     local general
@@ -380,7 +380,7 @@ local function section_10()
         keys[#keys + 1] = region.key
         check(#region.hots > 0, "welcome map: " .. region.key .. " has a place on the map")
     end
-    check(table.concat(keys, " ") == "tracked cooldowns hints omen bars shift tracked", "welcome map: the parts")
+    check(table.concat(keys, " ") == "tracked cooldowns hints omen bars shift trackedbars", "welcome map: the parts")
     regions[5].hots[1]:GetScript("OnEnter")(regions[5].hots[1])
     check(regions[5].hots[1].fill:IsShown() and regions[5].hots[2].fill:IsShown() and regions[5].arrow:IsShown(),
         "welcome map: pointing at a part lights all of it and its label")

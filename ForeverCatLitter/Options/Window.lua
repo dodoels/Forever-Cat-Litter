@@ -45,7 +45,7 @@ local CONTENT_WIDTH = WIDTH - SIDEBAR
 -- The sidebar, top to bottom; "|" is a divider between groups. Pages not listed go at the end.
 local ORDER = {
     "welcome", "|", "general", "|",
-    "bars", "cooldowns", "tracked", "omen", "shift", "|",
+    "bars", "cooldowns", "tracked", "trackedbars", "omen", "shift", "|",
     "hints", "sounds", "|",
     "integrations", "profiles", "|",
     "about",

@@ -274,7 +274,7 @@ local function HudMap(page)
     Region("bars", L["Resource Bars"], { barsRect, castRect })
     Region("shift", L["Shapeshift Counter"], { { badgeLeft - 2, barsTop - 2, badge + 4, badge + 4 },
         { badgeRight - 2, barsTop - 2, badge + 4, badge + 4 } })
-    Region("tracked", L["Tracked bars"], { trackedBarsRect })
+    Region("trackedbars", L["Tracked bars"], { trackedBarsRect })
     page.mapRegions = regions
     return canvas
 end
@@ -837,81 +837,83 @@ end)
 -- Cast sounds: a list of rules that grows and shrinks, so the page is rebuilt after each change
 -- to the list's shape (UI.RebuildPage).
 -- Tracked buffs and tracked bars (Modules/Tracked.lua): the Cooldown Manager's other two lists.
+-- The list of one block: additions by ID, hiding and unhiding. The rest is the Cooldown Manager's.
+local function TrackedList(page, key)
+    local L, Tracked = ns.L, ns.modules.Tracked
+    local function cfg()
+        return ns.db[key]
+    end
+    local function Changed()
+        ns.RefreshAll()
+        page:Sync()
+    end
+    page:Input(L["Add a buff by spell ID"], function(text)
+        local id = tonumber(text)
+        if not (id and S.Name(id)) then
+            ns.Print(L["That is not a spell ID the game knows."])
+            return
+        end
+        for _, existing in ipairs(cfg().extra) do
+            if existing == id then
+                return
+            end
+        end
+        table.insert(cfg().extra, id)
+        cfg().hidden[id] = nil
+        Changed()
+    end, L["The ID of the buff itself, as its tooltip on Wowhead shows it. An item's effect has its own spell ID."])
+    page:Dropdown(L["Hide or remove an entry"], { get = function() return nil end, set = function(id)
+        local extra = cfg().extra
+        for index = #extra, 1, -1 do
+            if extra[index] == id then
+                table.remove(extra, index)
+                Changed()
+                return
+            end
+        end
+        cfg().hidden[id] = true
+        Changed()
+    end }, function()
+        local options = {}
+        for _, entry in ipairs(Tracked.Entries(key)) do
+            options[#options + 1] = { key = entry.id, name = S.Name(entry.id) or tostring(entry.id) }
+        end
+        return options
+    end, L["Your own additions are removed; entries from the Cooldown Manager are hidden here only."])
+    page:Buttons(L["Start over"], {
+        { L["Unhide all"], function()
+            cfg().hidden = {}
+            Changed()
+        end, 110 },
+        { L["Clear my list"], function()
+            cfg().extra = {}
+            Changed()
+        end, 110 },
+    })
+end
+
+local function TrackedForms(page, key)
+    local L = ns.L
+    page:Toggle(L["Cat Form"], key .. ".showIn.cat")
+    page:Toggle(L["Bear Form"], key .. ".showIn.bear")
+    page:Toggle(L["Caster form"], key .. ".showIn.caster")
+    page:Toggle(L["Moonkin Form"], key .. ".showIn.moonkin")
+    page:Toggle(L["Travel Form"], key .. ".showIn.travel")
+end
+
+-- Tracked Buffs and Tracked Bars, a page each (owner, 2026-12-04).
 UI.RegisterPage("tracked", function() return ns.L["Buffs"] end, function(page)
     local L = ns.L
-    local Tracked = ns.modules.Tracked
     local OFFSET = L["Moves it away from its place; nothing else moves."]
     local RELOAD = L["Applies after a reload."]
 
-    page:Header(L["WHAT THESE ARE"])
-    page:Note(L["The game's Cooldown Manager has two more lists besides its cooldowns: Tracked Buffs and Tracked Bars. Miao Litter can show them too: your buffs as a line of small icons above the cooldowns, or as timer bars under the HUD. They follow the game's Cooldown Manager: tick what you want in its settings. You can also add a buff it doesn't offer by its spell ID (an item's effect, for example). Both are off until you switch them on here."])
+    page:Header(L["WHAT THIS IS"])
+    page:Note(L["Tracked Buffs, one of the game's Cooldown Manager lists, as a line of small icons above the cooldowns. It follows the Cooldown Manager: tick what you want in its settings. You can also add a buff it doesn't offer by its spell ID (an item's effect, for example). Off until you switch it on here."])
     page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
         ns.OpenCooldownSettings()
     end)
     page:Note(L["The list, sizes and place change at once (after combat if you are fighting). What an icon or a bar shows and how it looks is fixed when it is built: those settings say so and apply after a reload."])
     page:Button(L["Reload the interface"], L["Reload"], Reload)
-
-    -- The list of one block: additions by ID, hiding and unhiding. The rest is the Cooldown Manager's.
-    local function List(key)
-        local function cfg()
-            return ns.db[key]
-        end
-        local function Changed()
-            ns.RefreshAll()
-            page:Sync()
-        end
-        page:Input(L["Add a buff by spell ID"], function(text)
-            local id = tonumber(text)
-            if not (id and S.Name(id)) then
-                ns.Print(L["That is not a spell ID the game knows."])
-                return
-            end
-            for _, existing in ipairs(cfg().extra) do
-                if existing == id then
-                    return
-                end
-            end
-            table.insert(cfg().extra, id)
-            cfg().hidden[id] = nil
-            Changed()
-        end, L["The ID of the buff itself, as its tooltip on Wowhead shows it. An item's effect has its own spell ID."])
-        page:Dropdown(L["Hide or remove an entry"], { get = function() return nil end, set = function(id)
-            local extra = cfg().extra
-            for index = #extra, 1, -1 do
-                if extra[index] == id then
-                    table.remove(extra, index)
-                    Changed()
-                    return
-                end
-            end
-            cfg().hidden[id] = true
-            Changed()
-        end }, function()
-            local options = {}
-            for _, entry in ipairs(Tracked.Entries(key)) do
-                options[#options + 1] = { key = entry.id, name = S.Name(entry.id) or tostring(entry.id) }
-            end
-            return options
-        end, L["Your own additions are removed; entries from the Cooldown Manager are hidden here only."])
-        page:Buttons(L["Start over"], {
-            { L["Unhide all"], function()
-                cfg().hidden = {}
-                Changed()
-            end, 110 },
-            { L["Clear my list"], function()
-                cfg().extra = {}
-                Changed()
-            end, 110 },
-        })
-    end
-
-    local function Forms(key)
-        page:Toggle(L["Cat Form"], key .. ".showIn.cat")
-        page:Toggle(L["Bear Form"], key .. ".showIn.bear")
-        page:Toggle(L["Caster form"], key .. ".showIn.caster")
-        page:Toggle(L["Moonkin Form"], key .. ".showIn.moonkin")
-        page:Toggle(L["Travel Form"], key .. ".showIn.travel")
-    end
 
     page:Header(L["TRACKED BUFFS"])
     page:Note(L["A line of icons for the buffs that are up, above the top cooldown row (move it on the General page, Block order). The line keeps its room whatever is up, so nothing moves."])
@@ -928,9 +930,23 @@ UI.RegisterPage("tracked", function() return ns.L["Buffs"] end, function(page)
     page:Slider(L["Horizontal offset"], "buffs.x", -600, 600, 1, "%d", OFFSET)
     page:Slider(L["Vertical offset"], "buffs.y", -600, 600, 1, "%d", OFFSET)
     page:Header(L["TRACKED BUFFS: WHAT SHOWS"])
-    List("buffs")
+    TrackedList(page, "buffs")
     page:Header(L["TRACKED BUFFS: FORMS"])
-    Forms("buffs")
+    TrackedForms(page, "buffs")
+end)
+
+UI.RegisterPage("trackedbars", function() return ns.L["Tracked Bars"] end, function(page)
+    local L = ns.L
+    local OFFSET = L["Moves it away from its place; nothing else moves."]
+    local RELOAD = L["Applies after a reload."]
+
+    page:Header(L["WHAT THIS IS"])
+    page:Note(L["Tracked Bars, one of the game's Cooldown Manager lists, as timer bars under or above the HUD. It follows the Cooldown Manager: tick what you want in its settings. You can also add a buff it doesn't offer by its spell ID (an item's effect, for example). Off until you switch it on here."])
+    page:Button(L["Game's Cooldown Manager settings"], L["Open"], function()
+        ns.OpenCooldownSettings()
+    end)
+    page:Note(L["The list, sizes and place change at once (after combat if you are fighting). What an icon or a bar shows and how it looks is fixed when it is built: those settings say so and apply after a reload."])
+    page:Button(L["Reload the interface"], L["Reload"], Reload)
 
     page:Header(L["TRACKED BARS"])
     page:Note(L["Timer bars for the buffs that are up, hanging under the HUD (past the cast bar when it is there too) or above it. They take no room in the HUD and grow away from it."])
@@ -949,9 +965,9 @@ UI.RegisterPage("tracked", function() return ns.L["Buffs"] end, function(page)
     page:Slider(L["Horizontal offset"], "bars.x", -600, 600, 1, "%d", OFFSET)
     page:Slider(L["Vertical offset"], "bars.y", -600, 600, 1, "%d", OFFSET)
     page:Header(L["TRACKED BARS: WHAT SHOWS"])
-    List("bars")
+    TrackedList(page, "bars")
     page:Header(L["TRACKED BARS: FORMS"])
-    Forms("bars")
+    TrackedForms(page, "bars")
 end)
 
 UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(page)

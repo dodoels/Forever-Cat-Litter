@@ -51,6 +51,9 @@ local function Status()
     local mode, gameBar, listening, taken = ns.modules.CastBar.Diagnose()
     ns.Print(L["Cast bar:"], tostring(mode), "·", L["game's cast bar found:"], tostring(gameBar),
         "·", L["it still hears casts:"], tostring(listening), "·", L["events taken:"], tostring(taken))
+    for _, line in ipairs(ns.modules.Tracked.Diagnose()) do
+        ns.Print(line)
+    end
     -- Aura timers: built, on an icon, shown; and any setup problem (for bug reports).
     local Hints = ns.modules.Hints
     local keys = {}

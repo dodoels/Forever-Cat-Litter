@@ -104,7 +104,9 @@ What they show:
 - Only the player's own buffs. Debuffs on the target from those lists are not shown: Rip, Rake,
   Lacerate and the others already have their timers on the cooldown icons.
 
-Settings: a page of their own, "Buffs", so the Cooldowns page stays readable.
+Settings: a page each, "Buffs" and "Tracked Bars" (owner, 2026-12-04), so the Cooldowns page stays
+readable. In Chinese the names follow the game's: 追踪增益效果, 追踪的状态栏; the cooldown rows
+say 重要技能冷却 and 效能技能冷却 for Essential and Utility, as the Cooldown Manager does.
 
 | Group | Settings |
 |---|---|
@@ -169,7 +171,7 @@ Pages, in groups (owner, 2026-12-03; `ORDER` in `Options/Window.lua`):
 |---|---|
 | Start | Welcome |
 | The HUD as a whole | General and Appearance (one page: HUD, position, visibility, block order, textures and fonts, borders, icons, colours, then language and window) |
-| What the HUD shows | Resource Bars, Cooldowns, Buffs, Clearcasting Alert, Shapeshift Counter |
+| What the HUD shows | Resource Bars, Cooldowns, Buffs (Tracked Buffs), Tracked Bars, Clearcasting Alert, Shapeshift Counter |
 | Help while playing | Rotation Hints, Cast Sounds |
 | Other addons and profiles | EllesmereUI Support, Profiles |
 | | About |

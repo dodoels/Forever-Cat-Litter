@@ -181,8 +181,9 @@ opens its page: tracked buffs and tracked bars (Buffs, faded while off), the coo
 border and a hint mark (Rotation Hints), the Clearcasting icon, the bars and the cast bar (Resource
 Bars), the shapeshift badges. It replaced the "Where to start" buttons.
 
-Every section folds: a click on its title hides its rows and the rest moves up; folded
-sections stay folded for the session. Opening the window starts on the welcome page.
+Every section folds: a click on its title opens or folds it and the rest moves. Sections start
+folded (owner, 2026-12-03), so a page opens as a list of its parts; the welcome page starts open.
+What the player opened or folded stays so for the session. Opening the window starts on the welcome page.
 
 EllesmereUI's panel is 1300 x 946 with a 295 sidebar and 50-high rows; ours is deliberately
 smaller, because the HUD being configured sits in the middle of the screen and should stay

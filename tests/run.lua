@@ -414,14 +414,17 @@ local function section_10()
             inFirst = inFirst or item
         end
     end
+    check(first.frame.section.collapsed and second.frame.section.collapsed and not inFirst.frame:IsShown(),
+        "sections: they start folded, the page is a list of its parts")
+    check(not welcome.page.items[1].frame.section.collapsed, "sections: the welcome page starts open")
     local secondTop, height = top(second.frame), page.frame:GetHeight()
     first.frame:GetScript("OnClick")(first.frame)
-    check(first.frame.section.collapsed and not inFirst.frame:IsShown() and first.frame:IsShown(),
-        "sections: a click on its title folds a section, the title stays")
-    check(top(second.frame) > secondTop and page.frame:GetHeight() < height, "sections: what follows moves up")
+    check(not first.frame.section.collapsed and inFirst.frame:IsShown() and first.frame:IsShown(),
+        "sections: a click on its title opens a section")
+    check(top(second.frame) < secondTop and page.frame:GetHeight() > height, "sections: what follows moves down")
     first.frame:GetScript("OnClick")(first.frame)
-    check(inFirst.frame:IsShown() and top(second.frame) == secondTop and page.frame:GetHeight() == height,
-        "sections: a second click opens it again")
+    check(not inFirst.frame:IsShown() and top(second.frame) == secondTop and page.frame:GetHeight() == height,
+        "sections: a second click folds it again")
     first.frame:GetScript("OnClick")(first.frame)
     ns.UI.RebuildPage("general")
     local rebuilt
@@ -430,8 +433,7 @@ local function section_10()
             rebuilt = rebuilt or item.frame.section
         end
     end
-    check(rebuilt.collapsed, "sections: a rebuilt page keeps what was folded")
-    general.page.items[1].frame:GetScript("OnClick")(general.page.items[1].frame)
+    check(not rebuilt.collapsed, "sections: a rebuilt page keeps what was opened")
 
     -- Closing and opening again starts on the welcome page.
     ns.UI.ShowPageByKey("cooldowns")

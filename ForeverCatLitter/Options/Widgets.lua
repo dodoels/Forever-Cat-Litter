@@ -592,9 +592,19 @@ local function Bind(binding)
     end
 end
 
--- Collapsed sections, by page key and section title, for the session: a page that is rebuilt
--- (the cast sound list) keeps them.
+-- Opened and folded sections, by page key and section title, for the session: a page that is
+-- rebuilt (the cast sound list) keeps them. Sections start folded (owner, 2026-12-03), so a page
+-- opens as a list of its parts; the welcome page starts open, its map is the point of it.
 local collapsed = {}
+local OPEN_BY_DEFAULT = { welcome = true }
+
+local function StartsFolded(key, title)
+    local saved = collapsed[key .. "\001" .. title]
+    if saved ~= nil then
+        return saved
+    end
+    return not OPEN_BY_DEFAULT[key]
+end
 
 function UI.NewPage(parent, width, key)
     local page = setmetatable({}, Page)
@@ -613,13 +623,15 @@ end
 function Page:Place(frame, height, before)
     before = before or 0
     self.items[#self.items + 1] = { frame = frame, height = height, before = before, section = self.section }
+    if self.section and self.section.collapsed then
+        -- Folded: no room taken; Relayout places it when the section opens.
+        frame:Hide()
+        return
+    end
     self.y = self.y + before
     frame:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
     self.y = self.y + height
     self.frame:SetHeight(self.y + 20)
-    if self.section and self.section.collapsed then
-        frame:Hide()
-    end
 end
 
 -- Lays the rows out again after a section opened or closed.
@@ -644,7 +656,7 @@ end
 
 function Page:SetCollapsed(section, value)
     section.collapsed = value and true or false
-    collapsed[self.key .. "\001" .. section.title] = section.collapsed or nil
+    collapsed[self.key .. "\001" .. section.title] = section.collapsed
     section.sign:SetText(section.collapsed and "+" or "-")
     self:Relayout()
 end
@@ -693,7 +705,7 @@ function Page:Header(text)
     self.section = nil
     self:Place(row, 28, before)
     local section = { title = text, header = row, sign = sign }
-    section.collapsed = collapsed[self.key .. "\001" .. text] and true or false
+    section.collapsed = StartsFolded(self.key, text)
     sign:SetText(section.collapsed and "+" or "-")
     self.section = section
     row.section = section

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.1
 
 - Fixed: Tracked Buffs and Tracked Bars showed nothing at all.
 - Tracked Buffs and Tracked Bars now also show what you put on your target, as the game's Cooldown

@@ -131,7 +131,7 @@ local function ShowPage(entry)
     end
     current = entry
     if not entry.page then
-        local page = UI.NewPage(content, CONTENT_WIDTH - 12)
+        local page = UI.NewPage(content, CONTENT_WIDTH - 12, entry.key)
         entry.page = page
         page.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
         for _, build in ipairs(entry.builds) do
@@ -413,9 +413,11 @@ function ns.OpenOptions(pageKey)
         Build()
     end
     window:SetScale(ns.Clamp(ns.global.optionsScale or 1, 0.6, 1.6))
+    local wasShown = window:IsShown()
     window:Show()
-    if pageKey then
-        UI.ShowPageByKey(pageKey)
+    -- Opening the window starts on the welcome page, not where it was closed (owner, 2026-12-03).
+    if pageKey or not wasShown then
+        UI.ShowPageByKey(pageKey or "welcome")
     end
 end
 

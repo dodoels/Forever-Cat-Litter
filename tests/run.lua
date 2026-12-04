@@ -394,6 +394,59 @@ local function section_10()
         end
     end
     check(shown, "welcome map: clicking a part opens its page")
+
+    -- Sections fold (owner, 2026-12-03) and the rest moves up.
+    ns.UI.ShowPageByKey("general")
+    local page = general.page
+    local headers = {}
+    for _, item in ipairs(page.items) do
+        if item.frame.section then
+            headers[#headers + 1] = item
+        end
+    end
+    local function top(frame)
+        return frame.__points[1][5]
+    end
+    local first, second = headers[1], headers[2]
+    local inFirst
+    for _, item in ipairs(page.items) do
+        if item.section == first.frame.section then
+            inFirst = inFirst or item
+        end
+    end
+    local secondTop, height = top(second.frame), page.frame:GetHeight()
+    first.frame:GetScript("OnClick")(first.frame)
+    check(first.frame.section.collapsed and not inFirst.frame:IsShown() and first.frame:IsShown(),
+        "sections: a click on its title folds a section, the title stays")
+    check(top(second.frame) > secondTop and page.frame:GetHeight() < height, "sections: what follows moves up")
+    first.frame:GetScript("OnClick")(first.frame)
+    check(inFirst.frame:IsShown() and top(second.frame) == secondTop and page.frame:GetHeight() == height,
+        "sections: a second click opens it again")
+    first.frame:GetScript("OnClick")(first.frame)
+    ns.UI.RebuildPage("general")
+    local rebuilt
+    for _, item in ipairs(general.page.items) do
+        if item.frame.section then
+            rebuilt = rebuilt or item.frame.section
+        end
+    end
+    check(rebuilt.collapsed, "sections: a rebuilt page keeps what was folded")
+    general.page.items[1].frame:GetScript("OnClick")(general.page.items[1].frame)
+
+    -- Closing and opening again starts on the welcome page.
+    ns.UI.ShowPageByKey("cooldowns")
+    ForeverCatLitterOptions:Hide()
+    ns.OpenOptions()
+    check(ns.UI.Sidebar()[1].page.frame:IsShown(), "options: opening the window again starts on the welcome page")
+    ns.UI.ShowPageByKey("cooldowns")
+    ns.OpenOptions()
+    local cooldownsShown
+    for _, entry in ipairs(ns.UI.Sidebar()) do
+        if entry.key == "cooldowns" then
+            cooldownsShown = entry.page.frame:IsShown()
+        end
+    end
+    check(cooldownsShown, "options: but not while it is still open")
     clean("options sidebar and map")
     check(SLASH_FOREVERCATLITTER1 == "/miao" and SLASH_FOREVERCATLITTER2 == nil, "the command is /miao")
     SlashCmdList.FOREVERCATLITTER("status")

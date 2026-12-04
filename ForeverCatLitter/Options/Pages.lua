@@ -70,7 +70,8 @@ end
 
 ---------------------------------------------------------------------------------------------------
 -- Welcome: what Miao Litter is, in its own voice (cosy, a little playful), and a map of the HUD
--- whose parts open their pages (owner, 2026-12-03: the map replaces the "where to start" buttons).
+-- whose parts open their pages (owner, 2026-12-03: the map replaces the "where to start" buttons;
+-- the welcome, make-it-yours and textures notes are one section).
 
 -- The map is drawn with plain textures: a sketch of the HUD in Cat Form, not the live HUD.
 local MAP_ICON = {
@@ -283,14 +284,12 @@ UI.RegisterPage("welcome", function() return ns.L["Welcome"] end, function(page)
     local L = ns.L
     page:Header(L["WELCOME"])
     page:Note(L["Meow, welcome to Miao Litter! It keeps everything a druid needs to see in one tidy box: resource bars for every form, combo points, your cooldowns, how many shapeshifts your mana still pays for, and gentle rotation hints from the simulator. Curl up and get comfy."])
-    page:Header(L["MAKE IT YOURS"])
     page:Note(L["Miao Litter is made to be shaped by you. Almost everything can be switched on or off, moved, resized, recoloured and restyled: bars, points, icons, borders, fonts, colours, even which forms are counted. Pick a theme and a layout to start, then fiddle to your heart's content."])
+    page:Note(L["Want more bar textures and fonts? Install a SharedMedia addon (it uses LibSharedMedia): its textures and fonts show up in the General and Appearance page's lists, ready to pick."])
+    page:Note(L["Type /miao any time to come back here. Made for the author's own play: feedback is welcome, no promises."])
     page:Header(L["YOUR HUD"])
     page:Note(L["Point at a part of the HUD to find it, click it to open its settings. The faded parts are off until you switch them on."])
     HudMap(page)
-    page:Header(L["MORE TEXTURES AND FONTS"])
-    page:Note(L["Want more bar textures and fonts? Install a SharedMedia addon (it uses LibSharedMedia): its textures and fonts show up in the General and Appearance page's lists, ready to pick."])
-    page:Note(L["Type /miao any time to come back here. Made for the author's own play: feedback is welcome, no promises."])
 end)
 
 ---------------------------------------------------------------------------------------------------

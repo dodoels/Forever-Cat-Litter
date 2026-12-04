@@ -592,27 +592,71 @@ local function Bind(binding)
     end
 end
 
-function UI.NewPage(parent, width)
+-- Collapsed sections, by page key and section title, for the session: a page that is rebuilt
+-- (the cast sound list) keeps them.
+local collapsed = {}
+
+function UI.NewPage(parent, width, key)
     local page = setmetatable({}, Page)
     page.frame = CreateFrame("Frame", nil, parent)
     page.frame:SetSize(width, 10)
     page.width = width
+    page.key = key or "?"
     page.y = 0
     page.rows = 0
     page.syncs = {}
+    page.items = {} -- every row in order: { frame, height, before, section }
     return page
+end
+
+-- Puts a row under the last one and remembers it, so a section can fold and the rest move up.
+function Page:Place(frame, height, before)
+    before = before or 0
+    self.items[#self.items + 1] = { frame = frame, height = height, before = before, section = self.section }
+    self.y = self.y + before
+    frame:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
+    self.y = self.y + height
+    self.frame:SetHeight(self.y + 20)
+    if self.section and self.section.collapsed then
+        frame:Hide()
+    end
+end
+
+-- Lays the rows out again after a section opened or closed.
+function Page:Relayout()
+    local y = 0
+    for _, item in ipairs(self.items) do
+        local hidden = item.section and item.section.collapsed
+        item.frame:SetShown(not hidden)
+        if not hidden then
+            y = y + item.before
+            item.frame:ClearAllPoints()
+            item.frame:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -y)
+            y = y + item.height
+        end
+    end
+    self.y = y
+    self.frame:SetHeight(y + 20)
+    if UI.RescrollCurrent then
+        UI.RescrollCurrent()
+    end
+end
+
+function Page:SetCollapsed(section, value)
+    section.collapsed = value and true or false
+    collapsed[self.key .. "\001" .. section.title] = section.collapsed or nil
+    section.sign:SetText(section.collapsed and "+" or "-")
+    self:Relayout()
 end
 
 function Page:Row(height)
     height = height or UI.ROW_HEIGHT
     local row = CreateFrame("Frame", nil, self.frame)
-    row:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
     row:SetSize(self.width, height)
     self.rows = self.rows + 1
     row.bg = UI.Tex(row, "BACKGROUND", 0, 0, 0, (self.rows % 2 == 0) and 0.2 or 0.1)
     row.bg:SetAllPoints()
-    self.y = self.y + height
-    self.frame:SetHeight(self.y + 20)
+    self:Place(row, height)
     return row
 end
 
@@ -626,29 +670,51 @@ function Page:Label(row, text, tip)
     return label
 end
 
+-- A section title. Clicking it folds the section (owner, 2026-12-03: to get to a part quickly).
 function Page:Header(text)
-    self.y = self.y + (self.rows > 0 and 10 or 0)
-    local row = CreateFrame("Frame", nil, self.frame)
-    row:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
+    local before = #self.items > 0 and 10 or 0
+    local row = CreateFrame("Button", nil, self.frame)
     row:SetSize(self.width, 28)
     local label = UI.Text(row, 11, 1)
     label:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", UI.PAD, 7)
     label:SetText(text)
     local r, g, b = UI.Accent()
     label:SetTextColor(r, g, b, 0.95)
+    local sign = UI.Text(row, 13, 0.5)
+    sign:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -UI.PAD, 6)
     local line = UI.Tex(row, "ARTWORK", 1, 1, 1, 0.06)
     line:SetPoint("BOTTOMLEFT")
     line:SetPoint("BOTTOMRIGHT")
     line:SetHeight(1)
-    self.y = self.y + 28
+    local hover = UI.Tex(row, "BACKGROUND", 1, 1, 1, 0.04)
+    hover:SetAllPoints()
+    hover:Hide()
+    -- The header itself is in no section, so it stays when the one before it folds.
+    self.section = nil
+    self:Place(row, 28, before)
+    local section = { title = text, header = row, sign = sign }
+    section.collapsed = collapsed[self.key .. "\001" .. text] and true or false
+    sign:SetText(section.collapsed and "+" or "-")
+    self.section = section
+    row.section = section
+    row:SetScript("OnEnter", function()
+        hover:Show()
+        sign:SetAlpha(1)
+    end)
+    row:SetScript("OnLeave", function()
+        hover:Hide()
+        sign:SetAlpha(0.5)
+    end)
+    row:SetScript("OnClick", function()
+        UI.CloseMenu()
+        self:SetCollapsed(section, not section.collapsed)
+    end)
     self.rows = 0
-    self.frame:SetHeight(self.y + 20)
     return row
 end
 
 function Page:Note(text)
     local row = CreateFrame("Frame", nil, self.frame)
-    row:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
     local label = UI.Text(row, 11, 0.55)
     label:SetWordWrap(true)
     label:SetWidth(self.width - UI.PAD * 2)
@@ -657,8 +723,7 @@ function Page:Note(text)
     label:SetSpacing(3)
     local height = math.max(24, (label:GetStringHeight() or 14) + 12)
     row:SetSize(self.width, height)
-    self.y = self.y + height
-    self.frame:SetHeight(self.y + 20)
+    self:Place(row, height)
     row.label = label
     return row
 end
@@ -777,12 +842,9 @@ end
 
 -- A free area for drawing (the welcome page's HUD map), no row stripes.
 function Page:Canvas(height)
-    self.y = self.y + 6
     local frame = CreateFrame("Frame", nil, self.frame)
-    frame:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -self.y)
     frame:SetSize(self.width, height)
-    self.y = self.y + height + 6
-    self.frame:SetHeight(self.y + 20)
+    self:Place(frame, height + 6, 6)
     return frame
 end
 

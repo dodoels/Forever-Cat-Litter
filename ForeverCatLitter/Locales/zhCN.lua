@@ -324,7 +324,7 @@ ns.RegisterLocale("zhCN", {
 
     -- About
     ["FOR KURON"] = "致 KURON",
-    ["The cat in the icon is for Kuron, a contributor to the Druid Discord community who passed away a year ago. Thank you for everything you gave to druids."] = "图标里的猫是献给 Kuron 的。他是德鲁伊 Discord 社区的贡献者，一年前离开了我们。谢谢你为德鲁伊们做的一切。",
+    ["The cat in the icon is for Kuron, who died of illness a year ago and rests in Moonglade. In WoW Classic, Kuron helped maintain and share the community's feral druid knowledge, helping feral players around the world learn a great deal and have fun with the spec. Thank you for everything you did for the druid community."] = "图标里的猫是献给 Kuron 的。他一年前因病长眠于月光林地。在魔兽怀旧服中，Kuron帮助维护和分享关于野德的社区资讯，帮助全球野德玩家在这个职业专精里获取了大量的知识以及乐趣。感谢他对德鲁伊社区做的一切。",
     ["COMMANDS"] = "命令",
     ["CREDITS"] = "致谢",
     ["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."] = "游戏数据与循环规则：wowsims Forever。API 调研：Durts 的 Catnip、ForeverAuras、EllesmereUI、Lychee Dev。部分材质和字体来自 ForeverAuras（见 NOTICE.md）。",

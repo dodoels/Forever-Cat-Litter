@@ -39,6 +39,12 @@ allows bundling; their licence files sit next to them.
 the addon's author (confirmed by the author, 2026-11-17), used as a tribute to Kuron. It is part of
 the addon and under the same licence.
 
+## Options background
+
+`Media/Textures/options_bg.tga` is made by `tools/make_textures.py` (cropped, blurred and
+darkened) from `tools/source/options-bg.jpg`, the painting "Cat" by Alexandr Karpov
+(https://alexknightgr.artstation.com/).
+
 ## Not copied
 
 No code or media from EllesmereUI is included (its licence reserves all rights); the options

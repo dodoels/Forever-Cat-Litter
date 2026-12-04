@@ -290,6 +290,32 @@ def omen_side():
     save(image, "omen_side")
 
 
+def options_bg():
+    """Backdrop of the options window's content area: tools/source/options-bg.jpg (art by
+    Alexandr Karpov, see NOTICE.md), blurred and darkened so the settings read on top of it.
+    The content area is 690x499; the crop has that shape and is stored as 1024x512, which the
+    client stretches back, so nothing looks squashed."""
+    path = os.path.join(ROOT, "tools", "source", "options-bg.jpg")
+    if not os.path.exists(path):
+        return
+    source = Image.open(path).convert("RGB")
+    w, h = source.size
+    ch = int(w * 499 / 690)
+    top = max(0, min(h - ch, int(h * 0.47) - ch // 2))
+    crop = source.crop((0, top, w, top + ch)).resize((1024, 742), Image.LANCZOS)
+    crop = crop.filter(ImageFilter.GaussianBlur(9))
+    crop = ImageEnhance.Color(crop).enhance(0.85)
+    crop = ImageEnhance.Brightness(crop).enhance(0.32)
+    # Darker towards the edges, so the page's first lines and the scrollbar stay plain.
+    big = 1024
+    vignette = Image.new("L", (big, 742), 0)
+    ImageDraw.Draw(vignette).ellipse([-big * 0.1, -742 * 0.15, big * 1.1, 742 * 1.15], fill=255)
+    vignette = vignette.filter(ImageFilter.GaussianBlur(120))
+    dark = Image.new("RGB", crop.size, (18, 15, 12))
+    crop = Image.composite(crop, dark, vignette)
+    save(crop.resize((1024, 512), Image.LANCZOS).convert("RGBA"), "options_bg")
+
+
 glow_box()
 hint_ring()
 hint_ring("circle", "hint_ring_circle")
@@ -305,3 +331,4 @@ spark()
 shape("shape_diamond", diamond)
 shape("shape_paw", paw)
 logo()
+options_bg()

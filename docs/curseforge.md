@@ -87,7 +87,7 @@ Type **/miao** to open the settings.
 * 📺 [Bilibili](https://space.bilibili.com/919498) – the author's page
 * 💬 [Druid Discord](https://discord.com/invite/classicdruid) – the druid community
 
-The cat in the icon is for **Kuron**, a contributor to the Druid Discord community who passed away a year ago.
+The cat in the icon is for **Kuron**, who died of illness a year ago and rests in Moonglade. In WoW Classic, Kuron helped maintain and share the community's feral druid knowledge. Thank you for everything you did for the druid community.
 
 Licensed under the GNU GPL version 2.
 ```

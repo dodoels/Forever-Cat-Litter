@@ -1234,7 +1234,7 @@ end)
 UI.RegisterPage("about", function() return ns.L["About"] end, function(page)
     local L = ns.L
     page:Header(L["FOR KURON"])
-    page:Note(L["The cat in the icon is for Kuron, a contributor to the Druid Discord community who passed away a year ago. Thank you for everything you gave to druids."])
+    page:Note(L["The cat in the icon is for Kuron, who died of illness a year ago and rests in Moonglade. In WoW Classic, Kuron helped maintain and share the community's feral druid knowledge, helping feral players around the world learn a great deal and have fun with the spec. Thank you for everything you did for the druid community."])
 
     page:Header(L["AUTHOR"])
     page:Note(string.format(L["Made by %s."], ns.AuthorName()) .. "  " .. L["Made by the author for personal use. Feedback is welcome, but nothing is promised."])

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2
+
+- Options: the settings area has a soft, dark cat painting behind it (art by Alexandr Karpov).
+- About: a longer tribute to Kuron.
+
 ## 1.8.1
 
 - Fixed: Tracked Buffs and Tracked Bars showed nothing at all.

@@ -190,8 +190,16 @@ are named cat, bear and moonkin rotation; "No bleeds" carries a warning that it 
 inside instances (owner, 2026-12-03).
 
 Every section folds: a click on its title opens or folds it and the rest moves. Sections start
-folded (owner, 2026-12-03), so a page opens as a list of its parts. Welcome and About don't fold:
-they are shown whole.
+folded (owner, 2026-12-03), so a page opens as a list of its parts. Welcome, About and EllesmereUI
+don't fold: they are shown whole; nor do the "what this is" intros (Buffs, Tracked Bars, Cast
+Sounds). Every title has a short plain line after it saying what the section is for, for players
+new to all this (owner, 2026-12-04). The sounds the player added are drawn apart from the addon's
+own sections (grey title, a bar on the left) and keep their folded state by their place in the
+list; a sound just added starts open.
+
+Cast Sounds plays on four moments: the cast succeeds, the cast or channel starts, the spell's
+cooldown is ready (isActive / isOnGCD are never secret), or a hostile target starts casting. The
+last has no spell to choose: an enemy's spell ID is secret while unit casts are restricted.
 What the player opened or folded stays so for the session. Opening the window starts on the welcome page.
 
 EllesmereUI's panel is 1300 x 946 with a 295 sidebar and 50-high rows; ours is deliberately

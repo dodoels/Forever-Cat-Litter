@@ -5,6 +5,12 @@
 - Fixed: Tracked Buffs and Tracked Bars showed nothing at all.
 - Tracked Buffs and Tracked Bars now also show what you put on your target, as the game's Cooldown
   Manager does: Moonfire, Demoralizing Roar and the like, after your own buffs.
+- Options: every section title says in a few plain words what it is for. The intros, the
+  EllesmereUI page and the top of Cast Sounds are always open.
+- Cast Sounds: a sound can also play when a spell's cooldown is ready, or when your target starts
+  casting (any spell: the game doesn't tell addons which one in combat). Your sounds look
+  different from the addon's own sections, and a new sound opens right away.
+- The tribute line sits next to the author's name at the top of the window.
 - Tracked Bars has its own page. In Chinese, page and list names follow the game's Cooldown
   Manager wording.
 - /miao status shows what the tracked buffs and tracked bars read, built and show.

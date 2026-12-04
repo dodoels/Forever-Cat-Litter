@@ -436,6 +436,26 @@ local function section_10()
     end
     check(not rebuilt.collapsed, "sections: a rebuilt page keeps what was opened")
 
+    -- Owner, 2026-12-04: a plain line after each title; "what this is" and EllesmereUI don't fold.
+    check(first.frame.about and first.frame.about:GetText() ~= nil and first.frame.about:GetText() ~= "",
+        "sections: a line after the title says what the section is for")
+    local function firstHeader(key)
+        ns.UI.ShowPageByKey(key)
+        for _, entry in ipairs(ns.UI.Sidebar()) do
+            if entry.key == key then
+                for _, item in ipairs(entry.page.items) do
+                    if item.frame.section then
+                        return item.frame.section
+                    end
+                end
+            end
+        end
+    end
+    for _, key in ipairs({ "tracked", "trackedbars", "integrations", "sounds" }) do
+        local section = firstHeader(key)
+        check(section and not section.collapsed and section.sign:GetText() == "", "sections: the first part of " .. key .. " doesn't fold")
+    end
+
     -- Closing and opening again starts on the welcome page.
     ns.UI.ShowPageByKey("cooldowns")
     ForeverCatLitterOptions:Hide()
@@ -733,6 +753,44 @@ local function section_cast_sounds()
     check(#played == 2, "sounds: the master switch turns every sound off")
     ns.db.sounds.enabled = true
     ns.RefreshAll()
+
+    -- Owner, 2026-12-04: when a cooldown is ready, and when the target starts casting.
+    local keep, playedBefore, targetBefore = ns.db.sounds.rules, played, state.target
+    played = {}
+    state.names[99001] = "Test Ready Spell"
+    state.known[99001] = true
+    ns.db.sounds.rules = {
+        { enabled = true, spell = 99001, path = [[Interface\AddOns\MiaoSounds\ready.ogg]], when = "ready", channel = "Master", note = "" },
+        { enabled = true, spell = 0, path = [[Interface\AddOns\MiaoSounds\kick.ogg]], when = "target", channel = "Master", note = "" },
+    }
+    ns.RefreshAll()
+    state.cooldowns[99001] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    state.cooldowns[99001] = { isActive = false }
+    Mock.Advance(0.3)
+    check(#played == 0, "sounds: the global cooldown ending is not a cooldown being ready")
+    state.cooldowns[99001] = { isActive = true, isOnGCD = false }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    Mock.Advance(1)
+    check(#played == 0, "sounds: nothing while the cooldown runs")
+    state.cooldowns[99001] = { isActive = false }
+    Mock.Advance(0.3)
+    check(#played == 1 and played[1]:find("ready.ogg", 1, true), "sounds: the cooldown is ready, in combat")
+    Mock.Advance(1)
+    check(#played == 1, "sounds: once per cooldown")
+    state.target = true
+    Mock.Fire("UNIT_SPELLCAST_START", "target", "guid-7", Mock.Secret(12345))
+    check(#played == 2 and played[2]:find("kick.ogg", 1, true), "sounds: a hostile target starts casting, its spell secret")
+    Mock.Advance(0.5)
+    state.target = false
+    Mock.Fire("UNIT_SPELLCAST_START", "target", "guid-8", 12345)
+    check(#played == 2, "sounds: not for a target you can't attack")
+    Mock.Advance(0.5)
+    Mock.Fire("UNIT_SPELLCAST_START", "player", "guid-9", 99001)
+    check(#played == 2, "sounds: your own casts are not the target's")
+    ns.db.sounds.rules, played = keep, playedBefore
+    state.cooldowns[99001], state.known[99001], state.names[99001], state.target = nil, nil, nil, targetBefore
+    ns.RefreshAll()
     setCombat(false)
     clean("cast sounds")
 
@@ -740,7 +798,19 @@ local function section_cast_sounds()
     ns.OpenOptions("sounds")
     ns.UI.RebuildPage("sounds")
     table.insert(ns.db.sounds.rules, Sounds.NewRule())
+    ns.db.sounds.rules[#ns.db.sounds.rules].when = "target"
     ns.UI.RebuildPage("sounds")
+    local soundHeaders = 0
+    for _, entry in ipairs(ns.UI.Sidebar()) do
+        if entry.key == "sounds" then
+            for _, item in ipairs(entry.page.items) do
+                if item.frame.section and item.frame.section.id == "sound" .. #ns.db.sounds.rules then
+                    soundHeaders = soundHeaders + 1
+                end
+            end
+        end
+    end
+    check(soundHeaders == 1, "sounds: each added sound has its own section, kept by its place in the list")
     check(#Sounds.SpellChoices() > 5, "sounds: the spell list offers the spells this druid knows")
     clean("cast sounds page")
 
@@ -1603,6 +1673,7 @@ local function section_power_tick()
     check(tick:IsShown() and tick:GetAlpha() == 1, "power tick: shows while Shifting Power is ready")
     state.cooldowns[SP] = { isActive = true, start = Mock.time, duration = 20 }
     Mock.Advance(0.2)
+    hints.UpdatePowerTick() -- the OnUpdate looks again every 0.1 s (0.016 per step here)
     check(tick:IsShown() and tick:GetAlpha() == 0, "power tick: hidden while the cooldown is long")
     Mock.Advance(17.5)
     hints.UpdatePowerTick() -- the OnUpdate looks again every 0.1 s

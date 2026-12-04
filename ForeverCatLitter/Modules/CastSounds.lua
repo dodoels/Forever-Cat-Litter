@@ -36,6 +36,17 @@
 -- Catnip). A rule matches every rank of its spell: rules are looked up by spell name, and names
 -- are cached per ID. A secret spell ID is ignored rather than compared.
 --
+-- Two more moments (owner, 2026-12-04):
+--   ready   the spell's cooldown is over. C_Spell.GetSpellCooldown's isActive and isOnGCD are
+--           NeverSecret (SpellSharedDocumentation.lua), so this works in combat: a spell seen on a
+--           real cooldown (isActive, not isOnGCD, read on SPELL_UPDATE_COOLDOWN as the docs ask)
+--           is watched until isActive goes false. No event marks the end of a cooldown (the
+--           Cooldown Manager fakes one), hence a 0.1 s ticker while something is watched. If the
+--           cooldown ends inside a global cooldown the sound waits for that to end.
+--   target  a target the player can attack starts a cast or channel. Its spell ID is secret
+--           while unit casts are restricted (UNIT_SPELLCAST_START: SecretWhenUnitSpellCastRestricted),
+--           so there is no spell to match: any cast plays.
+--
 -- Sounds play through PlaySoundFile(path, channel), as ForeverAuras does. The game only reads files
 -- inside its own folder, so a path is relative to `_forever_` (Interface\AddOns\...). A full
 -- Windows path pasted from Explorer is cut down to that part.
@@ -50,7 +61,7 @@ local BS = "\\"
 
 Sounds.EXTENSIONS = { ogg = true, wav = true, mp3 = true }
 Sounds.CHANNELS = { "Master", "SFX", "Dialog", "Ambience", "Music" }
-Sounds.WHEN = { "success", "start" }
+Sounds.WHEN = { "success", "start", "ready", "target" }
 Sounds.FOLDER = "Interface" .. BS .. "AddOns" .. BS .. "MiaoSounds" .. BS
 
 -- A new rule, as stored in db.sounds.rules.
@@ -100,6 +111,9 @@ end
 ---------------------------------------------------------------------------------------------------
 local names = {} -- [spellID] = name (false when unknown); a cache, filled as casts come in
 local lookup = { success = {}, start = {} } -- [when][spellName] = { rule, ... }
+local readyRules, targetRules = {}, {} -- { rule, ... }
+local watching = {} -- [rule] = true while its spell is on a real cooldown
+local ticker
 local lastPlayed = setmetatable({}, { __mode = "k" }) -- [rule] = GetTime() of its last sound
 
 local function NameOf(spellID)
@@ -111,8 +125,71 @@ local function NameOf(spellID)
     return name or nil
 end
 
+local function PlayOnce(rule)
+    local now = GetTime()
+    -- One sound per rule per moment: a channel start and its first tick, or two events in the
+    -- same frame, don't stack.
+    if (lastPlayed[rule] or 0) + 0.15 < now then
+        lastPlayed[rule] = now
+        Sounds.Play(rule)
+    end
+end
+
+-- The spell a ready rule asks the cooldown of: the rank the character knows.
+local function CooldownOf(rule)
+    if not (C_Spell and C_Spell.GetSpellCooldown) then
+        return nil
+    end
+    local ok, info = pcall(C_Spell.GetSpellCooldown, S.Known(rule.spell) or rule.spell)
+    return ok and type(info) == "table" and info or nil
+end
+
+local function StopTicker()
+    if ticker then
+        ticker:Cancel()
+        ticker = nil
+    end
+end
+
+local function Tick()
+    local any = false
+    for rule in pairs(watching) do
+        local info = CooldownOf(rule)
+        if not info or info.isActive ~= true then
+            watching[rule] = nil
+            if info then
+                PlayOnce(rule)
+            end
+        else
+            any = true
+        end
+    end
+    if not any then
+        StopTicker()
+    end
+end
+
+-- On SPELL_UPDATE_COOLDOWN (the only time isOnGCD is to be trusted): spells on a real cooldown
+-- start being watched.
+local function OnCooldowns()
+    for _, rule in ipairs(readyRules) do
+        if not watching[rule] then
+            local info = CooldownOf(rule)
+            if info and info.isActive == true and info.isOnGCD ~= true then
+                watching[rule] = true
+            end
+        end
+    end
+    if next(watching) and not ticker then
+        ticker = C_Timer.NewTicker(0.1, Tick)
+    end
+end
+
 local function Build()
     lookup.success, lookup.start = {}, {}
+    readyRules, targetRules = {}, {}
+    watching = {}
+    StopTicker()
     local db = ns.db.sounds
     if not db.enabled then
         return
@@ -120,13 +197,20 @@ local function Build()
     for _, rule in ipairs(db.rules) do
         if type(rule) == "table" and rule.enabled and Sounds.CheckPath(rule.path) == "ok" then
             local name = rule.spell and rule.spell > 0 and NameOf(rule.spell)
-            local list = lookup[rule.when] or lookup.success
-            if name then
+            if rule.when == "target" then
+                targetRules[#targetRules + 1] = rule
+            elseif rule.when == "ready" then
+                if name then
+                    readyRules[#readyRules + 1] = rule
+                end
+            elseif name then
+                local list = lookup[rule.when] or lookup.success
                 list[name] = list[name] or {}
                 table.insert(list[name], rule)
             end
         end
     end
+    OnCooldowns()
 end
 Sounds.Build = Build
 
@@ -139,15 +223,18 @@ local function OnCast(when, spellID)
     if not rules then
         return
     end
-    local now = GetTime()
     for i = 1, #rules do
-        local rule = rules[i]
-        -- One sound per rule per cast: a channel start and its first tick, or two events in the
-        -- same frame, don't stack.
-        if (lastPlayed[rule] or 0) + 0.15 < now then
-            lastPlayed[rule] = now
-            Sounds.Play(rule)
-        end
+        PlayOnce(rules[i])
+    end
+end
+
+-- A hostile target starts casting: every target rule plays.
+local function OnTargetCast()
+    if #targetRules == 0 or not (UnitExists("target") and UnitCanAttack("player", "target")) then
+        return
+    end
+    for i = 1, #targetRules do
+        PlayOnce(targetRules[i])
     end
 end
 
@@ -182,6 +269,17 @@ function Sounds:OnEnable()
     ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", OnSucceeded)
     ns.OnUnit("UNIT_SPELLCAST_START", OnStart)
     ns.OnUnit("UNIT_SPELLCAST_CHANNEL_START", OnStart)
+    ns.On("SPELL_UPDATE_COOLDOWN", OnCooldowns)
+    -- The target's casts on a frame of their own: the shared unit events are the player's only.
+    local targetFrame = CreateFrame("Frame")
+    for _, event in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_EMPOWER_START" }) do
+        pcall(targetFrame.RegisterUnitEvent, targetFrame, event, "target")
+    end
+    targetFrame:SetScript("OnEvent", function(_, _, unit)
+        if unit == "target" then
+            OnTargetCast()
+        end
+    end)
     -- Names of newly learned ranks come in with the spellbook.
     ns.On("SPELLS_CHANGED", function()
         names = {}

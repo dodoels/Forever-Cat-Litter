@@ -23,7 +23,7 @@ the Forever client by the owner, with the date). `verification.md` tracks what i
 | 14 | **The HUD must not move or resize when the form changes** | `Layout.lua`, `ResourceBars.lua`, `ComboPoints.lua`, `Cooldowns.lua` | built (tested offline: identical geometry in caster, cat, bear, moonkin) |
 | 15 | Command `/miao`; author, links and "personal use" note | `Commands.lua`, `GamePanel.lua`, About page, README | built |
 | 16 | Light on CPU and memory | see "Performance" | built |
-| 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav / .mp3, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description | `CastSounds.lua`, Cast Sounds page | built |
+| 17 | A settings tab for "when I cast X, play sound file Y" (.ogg / .wav / .mp3, path typed by the player, like ForeverAuras): add, pick a spell, set the sound, with a description; also when a cooldown is ready or the target starts casting (2026-12-04) | `CastSounds.lua`, Cast Sounds page | built |
 | 18 | Bear and moonkin hints from the wowsims APLs, the same way as the cat ones (borders on icons, marks on the bar) | `Hints.lua` (aura timers), `HintsForms.lua` | built |
 | 19 | Nicer cooldown icons: border, texture, and a round option | `Cooldowns.lua` (`StyleIcon`), `icons.*` | built |
 | 24 | Swing timer for Cat, Bear and caster form, on by default; its own row at the bottom of the bars (or inside the main bar) | `Swing.lua` | built |

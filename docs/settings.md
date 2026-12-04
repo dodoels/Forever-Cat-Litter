@@ -28,7 +28,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 | `bars` | tracked bars: `enabled` (off), `place` (BELOW / ABOVE), `grow` (DOWN / UP), `width` (0 = the HUD's), `height`, `gap`, `max`, `showIcon`, `showName`, `showTime`, `showStacks`, `color`, `showIn.<form>`, `extra`, `hidden`, `x`, `y` |
 | `icons` | `shape` (square / rounded / circle), `ownBorder`, `borderSize`, `borderColor`, `overlay` (none / shade / gloss / both), `swipeAlpha` (look of every icon on the HUD); `showNumbers`, `tenthsBelow`, `countdownSize` (0: the game's), `overlaysFollow` (off), `showSwipe`, `gcdSwipe` (on), `gcdSwipeColor`, `desaturate`, `cooldownAlpha`, `readyAlpha`, `hideReady`, `dimUnusable`, `keybind` (off), `keybindSize`, `keybindAnchor`, `keybindColor` (both cooldown rows; moved from the rows in 1.1.0, migration in `Database.lua`) |
 | `cdTop`, `cdBottom` | `enabled`, `source` (auto / native / custom), `size`, `gap`, `perRow` and `align` (bottom row only), `offForm` (show / dim / hide), `list`, `extra`, `hidden`, `x`, `y`, `ownAlpha` (off) with its own `readyAlpha`, `cooldownAlpha`, `hideReady` |
-| `sounds` | `enabled`, `rules` (list of `{ enabled, spell, path, when = "success" / "start", channel, note }`) |
+| `sounds` | `enabled`, `rules` (list of `{ enabled, spell, path, when = "success" / "start" / "ready" / "target", channel, note }`) |
 | `native` | `hide` (the game's own Cooldown Manager display off on this character), `setupReminder` |
 | `onboarding` | ask / done / never: the first-login prompt |
 | `ellesmere` | `accent`, `plugin`, `unlock` |

@@ -596,7 +596,8 @@ end
 -- rebuilt (the cast sound list) keeps them. Sections start folded (owner, 2026-12-03), so a page
 -- opens as a list of its parts. Welcome and About don't fold at all: they are read whole.
 local collapsed = {}
-local NOT_FOLDING = { welcome = true, about = true }
+-- EllesmereUI too: one short page has nothing to fold (owner, 2026-12-04).
+local NOT_FOLDING = { welcome = true, about = true, integrations = true }
 
 local function StartsFolded(key, title)
     local saved = collapsed[key .. "\001" .. title]
@@ -654,9 +655,14 @@ function Page:Relayout()
     end
 end
 
+-- Opens or folds a section before its page is built (a cast sound just added starts open).
+function UI.SetFolded(pageKey, id, value)
+    collapsed[pageKey .. "\001" .. id] = value and true or false
+end
+
 function Page:SetCollapsed(section, value)
     section.collapsed = value and true or false
-    collapsed[self.key .. "\001" .. section.title] = section.collapsed
+    collapsed[self.key .. "\001" .. section.id] = section.collapsed
     section.sign:SetText(section.collapsed and "+" or "-")
     self:Relayout()
 end
@@ -683,7 +689,13 @@ function Page:Label(row, text, tip)
 end
 
 -- A section title. Clicking it folds the section (owner, 2026-12-03: to get to a part quickly).
-function Page:Header(text)
+-- `about`: a short plain line after the title, saying what the section is for
+-- (owner, 2026-12-04). `options.fixed`: never folds (the "what this is" intros). `options.sub`:
+-- an entry the player added (a cast sound), drawn apart from the addon's own sections.
+-- `options.key`: what its folded state is kept under, when the title can change (a cast sound's
+-- title names its spell).
+function Page:Header(text, about, options)
+    options = options or {}
     local before = #self.items > 0 and 10 or 0
     local row = CreateFrame("Button", nil, self.frame)
     row:SetSize(self.width, 28)
@@ -691,9 +703,28 @@ function Page:Header(text)
     label:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", UI.PAD, 7)
     label:SetText(text)
     local r, g, b = UI.Accent()
-    label:SetTextColor(r, g, b, 0.95)
+    if options.sub then
+        label:SetTextColor(0.78, 0.8, 0.86, 1)
+        local tint = UI.Tex(row, "BACKGROUND", 1, 1, 1, 0.035)
+        tint:SetAllPoints()
+        local mark = UI.Tex(row, "ARTWORK", 0.78, 0.8, 0.86, 0.6)
+        mark:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -6)
+        mark:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 4)
+        mark:SetWidth(2)
+    else
+        label:SetTextColor(r, g, b, 0.95)
+    end
     local sign = UI.Text(row, 13, 0.5)
     sign:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -UI.PAD, 6)
+    if about and about ~= "" then
+        local line = UI.Text(row, 10, 0.42)
+        line:SetPoint("BOTTOMLEFT", label, "BOTTOMRIGHT", 10, 0)
+        line:SetPoint("RIGHT", row, "RIGHT", -UI.PAD - 20, 0)
+        line:SetJustifyH("LEFT")
+        line:SetWordWrap(false)
+        line:SetText(about)
+        row.about = line
+    end
     local line = UI.Tex(row, "ARTWORK", 1, 1, 1, 0.06)
     line:SetPoint("BOTTOMLEFT")
     line:SetPoint("BOTTOMRIGHT")
@@ -704,17 +735,17 @@ function Page:Header(text)
     -- The header itself is in no section, so it stays when the one before it folds.
     self.section = nil
     self:Place(row, 28, before)
-    local section = { title = text, header = row, sign = sign }
+    local section = { title = text, id = options.key or text, header = row, sign = sign }
     self.section = section
     row.section = section
     self.rows = 0
-    if NOT_FOLDING[self.key] then
+    if NOT_FOLDING[self.key] or options.fixed then
         section.collapsed = false
         sign:SetText("")
         row:EnableMouse(false)
         return row
     end
-    section.collapsed = StartsFolded(self.key, text)
+    section.collapsed = StartsFolded(self.key, section.id)
     sign:SetText(section.collapsed and "+" or "-")
     row:SetScript("OnEnter", function()
         hover:Show()

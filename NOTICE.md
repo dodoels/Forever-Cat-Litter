@@ -47,6 +47,10 @@ darkened) from `tools/source/options-bg.jpg`, the painting "Cat" by Alexandr Kar
 
 ## Not copied
 
+The shapeshift fix (`Modules/ShiftFix.lua`) is written from scratch; its way of following action
+bar pages with override bindings set from secure snippets follows Form Shift Control by SuiChi
+(CurseForge project 1804581, MIT), and the problem and the press/release split come from PonP's
+NGA thread (tid 47963974) and his addon DruidShiftHold. No code from either is included.
 No code or media from EllesmereUI is included (its licence reserves all rights); the options
 window only follows its look, drawn from scratch. Catnip (MIT) and Lychee Dev (MIT) were read for
 API research; techniques are credited in `docs/api-notes.md`.

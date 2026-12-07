@@ -352,6 +352,8 @@ ns.DEFAULTS = {
     cdBottom = Row(28, 8, "dim"),
     -- The game's own Cooldown Manager display next to our rows (Options/Conflict.lua).
     -- The five-second rule: the bar showing mana is shaded for five seconds after mana is spent.
+    -- Shapeshift fix (experimental, Modules/ShiftFix.lua): off by default (owner, 2026-12-07).
+    shiftFix = { enabled = false },
     fiveSecond = {
         enabled = false, -- off by default (owner, 2026-12-03): nothing changes for players who update
         color = { 0, 0, 0, 0.5 }, -- the shade over the bar's fill

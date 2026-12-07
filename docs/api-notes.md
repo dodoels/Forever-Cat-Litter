@@ -346,3 +346,24 @@ not re-apply its stored position on unrelated refreshes, and should store its li
 - Passing secret timings to `SetCooldown`.
 - Updating anything parented to an AuraContainer button after setup.
 - Detecting passive talents through the spellbook or `GetTalentInfo`.
+
+## Splitting a reshift across press and release (2026-12-07)
+
+- Reshifting into the current form in one key press (`/cast !Cat Form` in Cat Form) locks abilities
+  for about two seconds: cancel and shift are answered separately, so client and server disagree on
+  the form. Same-form only; A to B is fine. *source: NGA tid 47963974 (PonP, 2026-11-22; replies on
+  pages 3-4). Matches our 1.6.2 note that GetShapeshiftFormID reads nil mid-powershift.*
+- Action bar keys don't run the button's OnClick script: ACTIONBUTTONn calls ActionButtonDown/Up
+  -> TryUseActionButton -> SecureActionButton_OnClick as a function (ActionButton.lua 109-173,
+  MultiActionBars.lua 35-51, forever branch), so wrapping a bar button's OnClick can't catch keys.
+- Restricted environment: GetShapeshiftForm, GetBindingKey, GetBonusBarOffset, HasAction, a scrubbed
+  GetActionInfo, select/tonumber/string functions (RestrictedEnvironment.lua 25-174); no
+  GetMacroBody. Frame handles have SetBindingClick / ClearBindings (override bindings,
+  RestrictedFrames.lua 537-560).
+- A SecureActionButton with pressAndHoldAction runs `type` on the press and `typerelease` on the
+  release (SecureTemplates.lua 724, 803-825).
+- Form Shift Control (SuiChi, MIT) takes over a slot's keys with override bindings set from a secure
+  snippet run on actionpage changes, so it follows pages in combat. *source: its 1.0.11 code.*
+- **Not yet seen in game** (Modules/ShiftFix.lua): our page state driver, the takeover alongside
+  EllesmereUI's own override bindings, the bare-key release binding.
+

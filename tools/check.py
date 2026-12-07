@@ -72,8 +72,12 @@ def main():
         "ReloadUI": {"Options/Onboarding.lua", "Options/Pages.lua"},
         # The only Blizzard frame this addon touches: its cast events (see CastBar.lua).
         "PlayerCastingBarFrame": {"Modules/CastBar.lua"},
+        # Shapeshift fix (owner, 2026-12-07): override bindings on its own hidden buttons only,
+        # from secure snippets; never the player's saved bindings (see ShiftFix.lua).
+        "SetBindingClick": {"Modules/ShiftFix.lua"},
+        "ClearBindings": {"Modules/ShiftFix.lua"},
     }
-    never = ["SetBinding", "SaveBindings", "C_EditMode.", "ConsoleExec", "SetCVarBitfield", "SendChatMessage",
+    never = ["SetBinding(", "SetBindings", "SetOverrideBinding", "SaveBindings", "C_EditMode.", "ConsoleExec", "SetCVarBitfield", "SendChatMessage",
              "PickupAction", "PlaceAction", "Settings.SetValue", "DisableAllAddOns", "ResetCVars"]
     for path in sorted(on_disk):
         for number, line in enumerate(read(os.path.join(BASE, path)).splitlines(), 1):

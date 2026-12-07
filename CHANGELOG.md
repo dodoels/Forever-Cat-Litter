@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New page "Experimental" above About, with the Shapeshift Fix (off by default): a macro that
+  shifts you into the form you are already in (/cast !Cat Form in Cat Form) no longer locks your
+  abilities for two seconds. Press to leave the form, let go to shift back; your macros and key
+  bindings stay as they are.
+
 ## 1.8.2
 
 - Options: the settings area has a soft, dark cat painting behind it (art by Alexandr Karpov).

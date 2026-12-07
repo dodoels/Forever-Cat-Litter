@@ -159,3 +159,15 @@ hints sat in their own row; paw combo points were tiny and bunched.
 ## Class gate
 
 - [ ] On a non-druid character: no HUD, `/miao` is not a command, no Lua error.
+
+## Shapeshift fix (experimental, 2026-12-07)
+
+- [ ] Off by default; the Experimental page shows the section, sources, switch and disclaimer.
+- [ ] On: in Cat Form, a key on the default bar with `/cast !Cat Form` cancels on press and is back
+      in Cat Form on release, with abilities usable at once.
+- [ ] The same key in caster form or another form shifts normally (no split).
+- [ ] `/cast [form:3] !Cat Form; [form:1] !Bear Form` on one key works in both forms.
+- [ ] With EllesmereUI action bars: same as above.
+- [ ] Other keys on the bars behave exactly as before; switched off, every key is back.
+- [ ] Modifier key (e.g. SHIFT-1): letting go of SHIFT first still shifts back.
+

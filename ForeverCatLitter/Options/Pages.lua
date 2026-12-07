@@ -1178,6 +1178,34 @@ UI.RegisterPage("integrations", function() return ns.L["EllesmereUI Support"] en
 end)
 
 ---------------------------------------------------------------------------------------------------
+-- Experimental features (owner, 2026-12-07): each off by default, with what it does, where the
+-- idea comes from and a disclaimer.
+UI.RegisterPage("experimental", function() return ns.L["Experimental"] end, function(page)
+    local L = ns.L
+    page:Header(L["SHAPESHIFT FIX"], L["Reshifting into the form you are in, without the two-second lock"])
+    page:Note(L["The problem: on Forever, a macro that shifts you into the form you are already in (/cast !Cat Form in Cat Form, often used to break roots and slows) sends \"cancel the form\" and \"shift\" in one key press. The server answers the two separately, so for about two seconds the game thinks you are in the form and the server thinks you are not: neither form abilities nor caster spells work."])
+    page:Note(L["The fix: press the key to leave the form, let go to shift back. Your macros and key bindings stay as they are. While an action bar slot holds such a macro, its key is handled here; shifting into a different form works as before."])
+    page:Note(L["Understood: /cast !Form (with [form:n] or [noform] conditions, one line), or /cancelform followed by /cast Form. The default action bars and EllesmereUI (same key bindings). Not covered: mouse clicks on the bar, a mouse wheel (it has no release), Dominos and Bartender."])
+    page:Note(L["Researched from: the NGA thread by PonP (tid 47963974) and his addon DruidShiftHold; Form Shift Control by SuiChi (CurseForge, MIT), whose way of following action bar pages this follows; Blizzard's action button code (forever branch)."])
+    page:Toggle(L["Enable the shapeshift fix"], { get = function()
+        return ns.db.shiftFix.enabled
+    end, set = function(value)
+        ns.db.shiftFix.enabled = value and true or false
+        ns.RefreshAll()
+        UI.RebuildPage("experimental")
+    end }, L["Off by default. Switched in combat, it takes effect when combat ends."])
+    local Fix = ns.ShiftFix
+    if ns.db.shiftFix.enabled then
+        if Fix and Fix.Available() then
+            page:Note(string.format(L["Active: %d action bar slots hold a reshift macro."], Fix.Count()))
+        else
+            page:Note(L["Not active yet: it starts when you leave combat."])
+        end
+    end
+    page:Warning(L["Disclaimer: experimental. It uses only the game's own addon functions (one key press, one action; nothing is automated), but it is new and has only been tried by a few players. Pressing during the global cooldown leaves you in caster form, because the shift back is refused. If something goes wrong, switch it off: nothing is changed in your saved key bindings or macros. Use it at your own risk."])
+end)
+
+---------------------------------------------------------------------------------------------------
 UI.RegisterPage("profiles", function() return ns.L["Profiles"] end, function(page)
     local L = ns.L
     page:Header(L["PROFILES"], L["Which set of settings each character uses"])

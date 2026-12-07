@@ -48,7 +48,7 @@ local ORDER = {
     "bars", "cooldowns", "tracked", "trackedbars", "omen", "shift", "|",
     "hints", "sounds", "|",
     "integrations", "profiles", "|",
-    "about",
+    "experimental", "about",
 }
 -- Old page keys that live on another page now.
 local ALIAS = { appearance = "general" }

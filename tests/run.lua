@@ -348,7 +348,7 @@ local function section_10()
     clean("preview")
     ns.SetPreview(nil)
     ns.OpenOptions()
-    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "tracked", "trackedbars", "sounds", "integrations", "profiles", "about" }) do
+    for _, key in ipairs({ "welcome", "general", "appearance", "bars", "shift", "omen", "hints", "cooldowns", "tracked", "trackedbars", "sounds", "integrations", "profiles", "experimental", "about" }) do
         ns.UI.ShowPageByKey(key)
         clean("options page " .. key)
     end
@@ -359,8 +359,35 @@ local function section_10()
     for _, entry in ipairs(ns.UI.Sidebar()) do
         order[#order + 1] = entry.divider and "|" or entry.key
     end
-    check(table.concat(order, " ") == "welcome | general | bars cooldowns tracked trackedbars omen shift | hints sounds | integrations profiles | about",
+    check(table.concat(order, " ") == "welcome | general | bars cooldowns tracked trackedbars omen shift | hints sounds | integrations profiles | experimental about",
         "options: the sidebar's groups, in order")
+
+    -- Shapeshift fix (owner, 2026-12-07): which macros are reshifts, and when a press is split.
+    local Fix = ns.ShiftFix
+    local forms = { ["Bear Form"] = 1, ["Cat Form"] = 3, ["Travel Form"] = 4 }
+    local plan = Fix.Plan(Fix.Parse("#showtooltip\n/cast !Cat Form"), forms, 4)
+    check(plan and plan[3] == "Cat Form" and not plan[0] and not plan[1],
+        "shift fix: /cast !Cat Form is split only in Cat Form")
+    plan = Fix.Plan(Fix.Parse("/cast [form:3] !Cat Form; [form:1] !Bear Form"), forms, 4)
+    check(plan and plan[3] == "Cat Form" and plan[1] == "Bear Form" and not plan[4] and not plan[0],
+        "shift fix: one key for every form reshifts the one you are in")
+    plan = Fix.Plan(Fix.Parse("/cast [noform:3] Cat Form"), forms, 4)
+    check(plan == nil, "shift fix: conditions it doesn't understand leave the macro alone")
+    plan = Fix.Plan(Fix.Parse("/cancelform\n/cast Bear Form"), forms, 4)
+    check(plan and plan[3] == "Bear Form" and plan[1] == "Bear Form" and not plan[0],
+        "shift fix: /cancelform then /cast is split in any form")
+    check(Fix.Plan(Fix.Parse("/cast !Rejuvenation"), forms, 4) == nil, "shift fix: only form spells")
+    check(Fix.Plan(Fix.Parse("/cast Cat Form"), forms, 4) == nil, "shift fix: a plain cast toggles, not ours")
+    check(Fix.Plan(Fix.Parse("/cast !Cat Form\n/cast Shred"), forms, 4) == nil, "shift fix: one line only")
+    check(Fix.Plan(Fix.Parse("/cast [form:1] !Bear Form; !Cat Form"), forms, 4)[3] == "Cat Form",
+        "shift fix: a branch without condition is the fallback")
+    check(ns.db.shiftFix.enabled == false, "shift fix: off by default")
+    ns.db.shiftFix.enabled = true
+    ns.RefreshAll()
+    ns.UI.ShowPageByKey("experimental")
+    ns.db.shiftFix.enabled = false
+    ns.RefreshAll()
+    clean("shift fix switched on and off")
     ns.UI.ShowPageByKey("appearance")
     local general
     for _, entry in ipairs(ns.UI.Sidebar()) do

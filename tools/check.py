@@ -65,7 +65,9 @@ def main():
     # game setup. Each is allowed only where it is reviewed and tested (Options/Onboarding.lua: on
     # the player's choice, this character only, put back where possible); the rest never.
     allowed = {
-        "SetCVar": {"Options/Onboarding.lua"},
+        # Spell queue window (owner, 2026-12-07): SpellQueueWindow only, put back when switched
+        # off and at logout (see SpellQueue.lua).
+        "SetCVar": {"Options/Onboarding.lua", "Modules/SpellQueue.lua"},
         "DisableAddOn": {"Options/Onboarding.lua"},
         "EnableAddOn": {"Options/Onboarding.lua"},
         "SaveAddOns": {"Options/Onboarding.lua"},

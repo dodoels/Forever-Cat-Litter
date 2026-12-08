@@ -785,6 +785,20 @@ function Page:Warning(text)
     return row
 end
 
+-- Credits for a feature's sources, in the accent gold.
+function Page:Credit(text)
+    local row = self:Note(text)
+    row.label:SetTextColor(1, 0.82, 0.25, 1)
+    return row
+end
+
+-- A note about the feature's future, in blue.
+function Page:Info(text)
+    local row = self:Note(text)
+    row.label:SetTextColor(0.45, 0.72, 1, 1)
+    return row
+end
+
 function Page:Toggle(text, binding, tip)
     local get, set = Bind(binding)
     local row = self:Row()

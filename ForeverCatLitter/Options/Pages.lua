@@ -1185,8 +1185,8 @@ UI.RegisterPage("experimental", function() return ns.L["Experimental"] end, func
     page:Header(L["SHAPESHIFT FIX"], L["Reshifting into the form you are in, without the two-second lock"])
     page:Note(L["The problem: on Forever, a macro that shifts you into the form you are already in (/cast !Cat Form in Cat Form, often used to break roots and slows) sends \"cancel the form\" and \"shift\" in one key press. The server answers the two separately, so for about two seconds the game thinks you are in the form and the server thinks you are not: neither form abilities nor caster spells work."])
     page:Note(L["The fix: press the key to leave the form, let go to shift back. Your macros and key bindings stay as they are. While an action bar slot holds such a macro, its key is handled here; shifting into a different form works as before."])
-    page:Note(L["Understood: /cast !Form (with [form:n] or [noform] conditions, one line), or /cancelform followed by /cast Form. The default action bars and EllesmereUI (same key bindings). Not covered: mouse clicks on the bar, a mouse wheel (it has no release), Dominos and Bartender."])
-    page:Note(L["Researched from: the NGA thread by PonP (tid 47963974) and his addon DruidShiftHold; Form Shift Control by SuiChi (CurseForge, MIT), whose way of following action bar pages this follows; Blizzard's action button code (forever branch)."])
+    page:Note(L["Understood: one /cast line with a !Form choice (any conditions; other choices such as a mount work as before), or /cancelform followed by /cast Form; lines such as /equip or /use run with the press. Works in every client language. The default action bars and EllesmereUI (same key bindings). Not covered: mouse clicks on the bar, a mouse wheel (it has no release), Dominos and Bartender."])
+    page:Info(L["When Blizzard fixes this bug, this feature will be removed from the addon."])
     page:Toggle(L["Enable the shapeshift fix"], { get = function()
         return ns.db.shiftFix.enabled
     end, set = function(value)
@@ -1203,6 +1203,29 @@ UI.RegisterPage("experimental", function() return ns.L["Experimental"] end, func
         end
     end
     page:Warning(L["Disclaimer: experimental. It uses only the game's own addon functions (one key press, one action; nothing is automated), but it is new and has only been tried by a few players. Pressing during the global cooldown leaves you in caster form, because the shift back is refused. If something goes wrong, switch it off: nothing is changed in your saved key bindings or macros. Use it at your own risk."])
+    page:Credit(L["Researched from: the NGA thread by PonP (tid 47963974) and his addon DruidShiftHold; Form Shift Control by SuiChi (CurseForge, MIT), whose way of following action bar pages this follows; Blizzard's action button code (forever branch)."])
+
+    page:Header(L["SPELL QUEUE WINDOW"], L["How early the next spell can be pressed"])
+    page:Note(L["The game lets you press the next spell a little before the current cast or global cooldown ends and queues it for you. This is the length of that window in milliseconds, the setting players change with /console SpellQueueWindow. A shorter window gives you more time to change your mind; too short, and a key pressed early is lost and leaves a gap."])
+    page:Toggle(L["Set the spell queue window"], { get = function()
+        return ns.db.spellQueue.enabled
+    end, set = function(value)
+        ns.db.spellQueue.enabled = value and true or false
+        ns.RefreshAll()
+        UI.RebuildPage("experimental")
+    end }, L["Off by default. When switched off, and when you log out, the value you had before is put back."])
+    local Queue = ns.SpellQueue
+    if ns.db.spellQueue.enabled and Queue then
+        page:Slider(L["Spell queue window (ms)"], { get = function()
+            return Queue.Value()
+        end, set = function(value)
+            ns.db.spellQueue.value = math.floor((tonumber(value) or Queue.Default()) + 0.5)
+            ns.QueueRefresh()
+        end }, Queue.MIN, Queue.MAX, 1, "%d", string.format(L["The game's default is %d. Changed in combat, it takes effect when combat ends."], Queue.Default()))
+        page:Note(string.format(L["In the game now: %s ms."], tostring(Queue.Current() or "?")))
+    end
+    page:Warning(L["Disclaimer: experimental. This changes one of the game's own settings while this character is logged in; the previous value is put back when you switch it off and when you log out. If the game closes without a logout (a crash), the value stays until this character logs in and out again, or type /console SpellQueueWindow 400. Use it at your own risk."])
+    page:Credit(L["Sources: the game's settings API (C_CVar, SpellQueueWindow, its default); the 0-400 range of EllesmereUI's Lag Tolerance slider."])
 end)
 
 ---------------------------------------------------------------------------------------------------

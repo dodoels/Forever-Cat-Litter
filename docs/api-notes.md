@@ -367,3 +367,12 @@ not re-apply its stored position on unrelated refreshes, and should store its li
 - **Not yet seen in game** (Modules/ShiftFix.lua): our page state driver, the takeover alongside
   EllesmereUI's own override bindings, the bare-key release binding.
 
+## Spell queue window (2026-12-07)
+
+- `SpellQueueWindow` is a CVar: `C_CVar.GetCVar` / `SetCVar` / `GetCVarDefault` (default 400).
+  Blizzard's forever UI has no setting for it, only `C_Spell.GetSpellQueueWindow()` to read it.
+  *source: wow-ui-source forever, CVarDocumentation.lua, SpellDocumentation.lua.*
+- EllesmereUI offers 0-400 in steps of 1 ("Lag Tolerance") and writes it only out of combat.
+  *source: EUI__General_Options.lua 2180-2186, 1423-1426.*
+- **Not yet seen in game**: the default the Forever client reports, whether values above 400 are
+  clamped by the engine, the CVar's scope (account or character).

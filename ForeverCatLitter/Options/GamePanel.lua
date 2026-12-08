@@ -129,7 +129,7 @@ local function Build()
     footer:SetWidth(560)
     footer:SetPoint("TOPLEFT", open, "BOTTOMLEFT", 0, -22 - 4 * 30 - 10)
     local lines = {
-        L["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug"],
+        L["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug, /miao shiftfix"],
         "",
     }
     for _, link in ipairs(ns.Links()) do

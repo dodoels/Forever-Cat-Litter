@@ -471,12 +471,25 @@ C_AddOns = {
     end,
     DoesAddOnExist = function(name) return state.installed[name] or false end,
 }
-state.cvars = { cooldownViewerEnabled = false }
+state.cvars = { cooldownViewerEnabled = false, SpellQueueWindow = "400" }
+local cvarDefaults = { cooldownViewerEnabled = "1", SpellQueueWindow = "400" }
 C_CVar = {
     GetCVarBool = function(name) return state.cvars[name] and true or false end,
+    GetCVar = function(name)
+        local value = state.cvars[name]
+        if type(value) == "boolean" then
+            return value and "1" or "0"
+        end
+        return value
+    end,
+    GetCVarDefault = function(name) return cvarDefaults[name] end,
     SetCVar = function(name, value)
         if state.combat then error("SetCVar in combat") end
-        state.cvars[name] = value == "1" or value == 1 or value == true
+        if name == "cooldownViewerEnabled" then
+            state.cvars[name] = value == "1" or value == 1 or value == true
+        else
+            state.cvars[name] = tostring(value)
+        end
         return true
     end,
 }

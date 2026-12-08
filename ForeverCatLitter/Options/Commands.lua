@@ -122,8 +122,10 @@ local function Handle(message)
         ns.Print(L["Debug messages:"], tostring(ns.debug))
     elseif command == "status" then
         Status()
+    elseif command == "shiftfix" and ns.ShiftFix then
+        ns.ShiftFix.Report()
     else
-        ns.Print(L["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug"])
+        ns.Print(L["Commands: /miao, /miao unlock, /miao lock, /miao preview <form>, /miao reset, /miao status, /miao debug, /miao shiftfix"])
     end
 end
 

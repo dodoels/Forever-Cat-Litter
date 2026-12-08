@@ -171,3 +171,8 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Other keys on the bars behave exactly as before; switched off, every key is back.
 - [ ] Modifier key (e.g. SHIFT-1): letting go of SHIFT first still shifts back.
 
+## Spell queue window (experimental, 2026-12-07)
+
+- [ ] Off by default; `/dump C_CVar.GetCVar("SpellQueueWindow")` unchanged.
+- [ ] Switched on: the slider starts at the game's default; moving it changes the value above.
+- [ ] Switched off, and after a logout: the previous value is back.

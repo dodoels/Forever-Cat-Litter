@@ -364,23 +364,28 @@ local function section_10()
 
     -- Shapeshift fix (owner, 2026-12-07): which macros are reshifts, and when a press is split.
     local Fix = ns.ShiftFix
-    local forms = { ["Bear Form"] = 1, ["Cat Form"] = 3, ["Travel Form"] = 4 }
-    local plan = Fix.Plan(Fix.Parse("#showtooltip\n/cast !Cat Form"), forms, 4)
-    check(plan and plan[3] == "Cat Form" and not plan[0] and not plan[1],
-        "shift fix: /cast !Cat Form is split only in Cat Form")
-    plan = Fix.Plan(Fix.Parse("/cast [form:3] !Cat Form; [form:1] !Bear Form"), forms, 4)
-    check(plan and plan[3] == "Cat Form" and plan[1] == "Bear Form" and not plan[4] and not plan[0],
-        "shift fix: one key for every form reshifts the one you are in")
-    plan = Fix.Plan(Fix.Parse("/cast [noform:3] Cat Form"), forms, 4)
-    check(plan == nil, "shift fix: conditions it doesn't understand leave the macro alone")
-    plan = Fix.Plan(Fix.Parse("/cancelform\n/cast Bear Form"), forms, 4)
-    check(plan and plan[3] == "Bear Form" and plan[1] == "Bear Form" and not plan[0],
+    local forms = { ["Bear Form"] = 1, ["Aquatic Form"] = 2, ["Cat Form"] = 3, ["Travel Form"] = 4 }
+    local function ours(body) return Fix.Check(Fix.Parse(body), forms) end
+    local cat = Fix.Parse("#showtooltip\n/cast !Cat Form\n/equip Idol of Ferocity")
+    check(cat and ours("#showtooltip\n/cast !Cat Form\n/equip Idol of Ferocity") and cat.extra[1] == "/equip Idol of Ferocity",
+        "shift fix: the owner's cat macro, with its idol line kept for the press")
+    check(Fix.Decide("!Cat Form", forms, 3) == "Cat Form" and not Fix.Decide("!Cat Form", forms, 1)
+        and not Fix.Decide("!Cat Form", forms, 0), "shift fix: split only when already in that form")
+    check(ours("/cast [swimming] !Aquatic Form; [outdoors] !Travel Form; !Cat Form"),
+        "shift fix: any condition is fine, the game reads it at the press")
+    check(ours("/cast [form:3] !Cat Form; [form:1] !Bear Form"), "shift fix: one key for every form")
+    local cancel = Fix.Parse("/cancelform\n/cast Bear Form")
+    check(ours("/cancelform\n/cast Bear Form") and cancel.cancel and Fix.Decide("Bear Form", forms, 3, true) == "Bear Form",
         "shift fix: /cancelform then /cast is split in any form")
-    check(Fix.Plan(Fix.Parse("/cast !Rejuvenation"), forms, 4) == nil, "shift fix: only form spells")
-    check(Fix.Plan(Fix.Parse("/cast Cat Form"), forms, 4) == nil, "shift fix: a plain cast toggles, not ours")
-    check(Fix.Plan(Fix.Parse("/cast !Cat Form\n/cast Shred"), forms, 4) == nil, "shift fix: one line only")
-    check(Fix.Plan(Fix.Parse("/cast [form:1] !Bear Form; !Cat Form"), forms, 4)[3] == "Cat Form",
-        "shift fix: a branch without condition is the fallback")
+    check(not ours("/cast !Rejuvenation"), "shift fix: only form spells")
+    check(ours("#showtooltip\n/cast  [mod:shift]Swift Zhevra;[swimming] !Aquatic Form; [noswimming] !Travel Form;")
+        and not Fix.Decide("Swift Zhevra", forms, 4), "shift fix: the owner's travel macro, a mount on Shift left alone")
+    check(not ours("/cancelform\n/join World\n/dismount"), "shift fix: a macro that only cancels is not touched")
+    check(not ours("/cast Cat Form"), "shift fix: a plain cast toggles, not ours")
+    check(not ours("/cast !Cat Form\n/cast Shred"), "shift fix: one /cast line only")
+    check(not ours("/cast !Cat Form\n/script print(1)"), "shift fix: unknown lines leave the macro alone")
+    check(not ours("#showtooltip\n/startattack [nostealth]\n/cast [stealth] Ravage; [form:3] Claw"),
+        "shift fix: an attack macro is not touched")
     check(ns.db.shiftFix.enabled == false, "shift fix: off by default")
     ns.db.shiftFix.enabled = true
     ns.RefreshAll()
@@ -388,6 +393,38 @@ local function section_10()
     ns.db.shiftFix.enabled = false
     ns.RefreshAll()
     clean("shift fix switched on and off")
+    local Queue = ns.SpellQueue
+    check(ns.db.spellQueue.enabled == false and state.cvars.SpellQueueWindow == "400", "spell queue: off by default, game untouched")
+    check(Queue.Value() == 400, "spell queue: the game's default until moved")
+    state.cvars.SpellQueueWindow = "300"
+    ns.db.spellQueue.enabled = true
+    ns.RefreshAll()
+    check(state.cvars.SpellQueueWindow == "400", "spell queue: switched on, the default applies")
+    ns.UI.ShowPageByKey("experimental")
+    ns.db.spellQueue.value = 150
+    ns.RefreshAll()
+    check(state.cvars.SpellQueueWindow == "150", "spell queue: the slider value applies")
+    ns.db.spellQueue.value = 999
+    check(Queue.Value() == 400, "spell queue: clamped to 400")
+    ns.db.spellQueue.value = 150
+    setCombat(true)
+    ns.db.spellQueue.value = 200
+    ns.RefreshAll()
+    check(state.cvars.SpellQueueWindow == "150", "spell queue: not written in combat")
+    setCombat(false)
+    check(state.cvars.SpellQueueWindow == "200", "spell queue: written when combat ends")
+    ns.db.spellQueue.enabled = false
+    ns.RefreshAll()
+    check(state.cvars.SpellQueueWindow == "300", "spell queue: switched off, the player's value is back")
+    ns.db.spellQueue.enabled = true
+    ns.RefreshAll()
+    Mock.Fire("PLAYER_LOGOUT")
+    check(state.cvars.SpellQueueWindow == "300", "spell queue: put back at logout")
+    ns.db.spellQueue.enabled = false
+    ns.db.spellQueue.value = nil
+    state.cvars.SpellQueueWindow = "400"
+    ns.RefreshAll()
+    clean("spell queue switched on and off")
     ns.UI.ShowPageByKey("appearance")
     local general
     for _, entry in ipairs(ns.UI.Sidebar()) do

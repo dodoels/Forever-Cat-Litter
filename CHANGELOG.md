@@ -6,6 +6,9 @@
   shifts you into the form you are already in (/cast !Cat Form in Cat Form) no longer locks your
   abilities for two seconds. Press to leave the form, let go to shift back; your macros and key
   bindings stay as they are.
+- Experimental: a slider for the spell queue window (the setting changed with
+  /console SpellQueueWindow), off by default. Your previous value comes back when you switch it
+  off or log out.
 
 ## 1.8.2
 

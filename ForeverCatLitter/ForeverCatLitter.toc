@@ -47,6 +47,7 @@ Modules\Hints.lua
 Modules\HintsForms.lua
 Modules\CastSounds.lua
 Modules\ShiftFix.lua
+Modules\SpellQueue.lua
 Modules\Tracked.lua
 Modules\Layout.lua
 Modules\Swing.lua

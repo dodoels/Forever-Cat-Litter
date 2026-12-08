@@ -38,8 +38,10 @@
 -- (DruidShiftHold by PonP; Form Shift Control by SuiChi, MIT, CurseForge 1804581).
 --
 -- What this does, without changing the player's macros or key bindings:
---   * Out of combat, every action slot is read. A slot whose macro is a reshift (see Parse) gets,
---     for each form the player can be in, the form spell to shift back into.
+--   * Out of combat, every action slot is read. A slot whose macro is a reshift (see Parse and
+--     Check) is noted with its /cast line; at the press, the game picks the branch from the macro's
+--     own conditions (SecureCmdOptionParse) and the split happens only when that branch shifts
+--     into the form you are in (or the macro starts with /cancelform).
 --   * One hidden secure button per action bar binding command (ACTIONBUTTON1, MULTIACTIONBAR1BUTTON1,
 --     ...). While the slot that command points at holds such a macro, the command's own keys are
 --     taken over by that button (override bindings, set from a secure snippet so it also follows
@@ -82,141 +84,125 @@ local function Trim(text)
     return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- A condition block: nil (none), or { forms = { [n] = true } }, { noform = true }, { anyform = true }.
--- Anything else (targets, modifiers, ...) is not understood, so the macro is left alone.
-local function ParseCondition(text)
-    if text == nil or text == "" then
-        return {}
+-- Slash commands in every client language: the game's own alias lists (SLASH_CAST1, SLASH_CAST2,
+-- ... are localized globals), with the English names as a fallback. Nothing is written in one
+-- language here (owner, 2026-12-07: every client must work).
+local function Aliases(tokens, fallback)
+    local set = {}
+    for _, name in ipairs(fallback) do
+        set[name] = true
     end
-    local inner = text:match("^%[(.*)%]$")
-    if not inner then
-        return nil
+    for _, token in ipairs(tokens) do
+        for i = 1, 20 do
+            local alias = _G["SLASH_" .. token .. i]
+            if type(alias) == "string" then
+                set[alias:lower()] = true
+            end
+        end
     end
-    inner = Trim(inner)
-    if inner == "" then
-        return {}
-    end
-    if inner == "noform" or inner == "nostance" then
-        return { noform = true }
-    end
-    if inner == "form" or inner == "stance" then
-        return { anyform = true }
-    end
-    local list = inner:match("^form:([%d/]+)$") or inner:match("^stance:([%d/]+)$")
-    if not list then
-        return nil
-    end
-    local forms = {}
-    for n in list:gmatch("%d+") do
-        forms[tonumber(n)] = true
-    end
-    return { forms = forms }
+    return set
 end
 
-local CAST = { ["/cast"] = true, ["/施放"] = true }
+local CAST, CANCEL, EXTRA
+-- Other lines a reshift macro may carry (owner's macros: `/equip` an idol, 2026-12-07). They run
+-- with the press, after /cancelform; the release only shifts back.
+local function Commands()
+    if not CAST then
+        CAST = Aliases({ "CAST" }, { "/cast" })
+        CANCEL = Aliases({ "CANCELFORM" }, { "/cancelform" })
+        EXTRA = Aliases({ "EQUIP", "EQUIP_TO_SLOT", "USE", "STARTATTACK", "STOPATTACK", "CANCELAURA",
+            "DISMOUNT", "STOPCASTING" }, { "/equip", "/equipslot", "/use", "/startattack", "/stopattack",
+            "/cancelaura", "/dismount", "/stopcasting" })
+    end
+end
 
--- The branches of one /cast line: { { cond = ..., spell = name, bang = true|false } }, or nil.
+-- The branches of one /cast line: { { spell = name, bang = true|false } }. Conditions are kept in
+-- the line itself and read by the game when the key is pressed (SecureCmdOptionParse).
 local function ParseCast(args)
     local branches = {}
     for part in (args .. ";"):gmatch("([^;]*);") do
-        part = Trim(part)
-        if part == "" then
-            return nil
+        local rest = Trim(part)
+        while rest:sub(1, 1) == "[" do
+            local block = rest:match("^%b[]")
+            if not block then
+                return nil
+            end
+            rest = Trim(rest:sub(#block + 1))
         end
-        local cond, rest = part:match("^(%b[])%s*(.*)$")
-        if not cond then
-            cond, rest = nil, part
+        if rest ~= "" then
+            local bang = rest:sub(1, 1) == "!"
+            branches[#branches + 1] = { spell = Trim(bang and rest:sub(2) or rest), bang = bang }
         end
-        local parsed = ParseCondition(cond)
-        if not parsed then
-            return nil
-        end
-        local bang = rest:sub(1, 1) == "!"
-        local spell = Trim(bang and rest:sub(2) or rest)
-        if spell == "" then
-            return nil
-        end
-        parsed.spell, parsed.bang = spell, bang
-        branches[#branches + 1] = parsed
     end
     return #branches > 0 and branches or nil
 end
 
--- A macro body to a reshift description, or nil when it is not one we understand:
---   { branches = { ... } }               one `/cast` line whose every spell is a form (`!` for reshift)
---   { cancel = true, branches = { ... } } `/cancelform` then one plain `/cast` line
--- `#` lines (#showtooltip) are ignored. Spell names are checked against the forms later.
+-- A macro body to { args = the /cast line's arguments, branches, cancel = /cancelform first,
+-- extra = the other lines }, or nil and why. `#` lines (#showtooltip) are ignored.
 function Fix.Parse(body)
     if type(body) ~= "string" then
         return nil
     end
-    local lines = {}
+    Commands()
+    local cast, cancel, extra = nil, false, {}
     for line in (body .. "\n"):gmatch("([^\n]*)\n") do
         line = Trim(line)
         if line ~= "" and line:sub(1, 1) ~= "#" then
-            lines[#lines + 1] = line
+            local command, args = line:match("^(%S+)%s*(.*)$")
+            command = command:lower()
+            if CANCEL[command] and args == "" and not cast then
+                cancel = true
+            elseif CAST[command] then
+                if cast then
+                    return nil, "casts"
+                end
+                cast = args
+            elseif EXTRA[command] then
+                extra[#extra + 1] = line
+            else
+                return nil, "lines"
+            end
         end
     end
-    local cancel = false
-    if #lines == 2 and lines[1]:lower() == "/cancelform" then
-        cancel = true
-        table.remove(lines, 1)
+    if not cast then
+        return nil, "casts"
     end
-    if #lines ~= 1 then
-        return nil
-    end
-    local command, args = lines[1]:match("^(%S+)%s+(.+)$")
-    if not command or not CAST[command:lower()] then
-        return nil
-    end
-    local branches = ParseCast(args)
+    local branches = ParseCast(cast)
     if not branches then
-        return nil
+        return nil, "casts"
     end
-    return { cancel = cancel, branches = branches }
+    return { args = cast, branches = branches, cancel = cancel, extra = extra }
 end
 
--- For each form index the player can be in (0 = none .. count), the spell to shift back into when
--- the press must be split, else nothing. `index` maps a form spell's name to its stance index.
--- nil when a spell in the macro is not a form (so the macro is not ours to touch).
-function Fix.Plan(parsed, index, count)
+-- Whether a parsed macro is ours: at least one of its choices shifts into a form with `!` (a
+-- plain `/cast X` in a form toggles it off), or any form after /cancelform. Other choices (a mount
+-- on Shift in the owner's travel macro, 2026-12-07) are fine: when the game picks one of them at
+-- the press, the slot's action runs as usual. `index` maps form names to stance indexes.
+function Fix.Check(parsed, index)
     if not parsed then
-        return nil
+        return false
     end
     for _, branch in ipairs(parsed.branches) do
-        if not index[branch.spell] then
-            return nil
-        end
-        -- `/cast X` without `!` in a form toggles it off: only with /cancelform before it.
-        if not parsed.cancel and not branch.bang then
-            return nil
+        if index[branch.spell] and (branch.bang or parsed.cancel) then
+            return true
         end
     end
-    local plan, any = {}, false
-    for current = 0, count do
-        for _, branch in ipairs(parsed.branches) do
-            local matches
-            if branch.noform then
-                matches = current == 0
-            elseif branch.anyform then
-                matches = current > 0
-            elseif branch.forms then
-                matches = branch.forms[current] == true
-            else
-                matches = true
-            end
-            if matches then
-                local target = index[branch.spell]
-                local split = current > 0 and (parsed.cancel or target == current)
-                if split then
-                    plan[current] = branch.spell
-                    any = true
-                end
-                break
-            end
-        end
+    return false, "form"
+end
+
+-- What a press does, given what the macro's conditions pick now (`result`, as SecureCmdOptionParse
+-- returns it) and the current stance index: the form to shift back into on release when the press
+-- must be split, else nil. The PRE snippet below does the same in the restricted environment.
+function Fix.Decide(result, index, current, cancel)
+    if not result or result == "" or current == 0 then
+        return nil
     end
-    return any and plan or nil
+    local bang = result:sub(1, 1) == "!"
+    local name = Trim(bang and result:sub(2) or result)
+    local target = index[name]
+    if target and (cancel or (bang and target == current)) then
+        return name
+    end
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -249,10 +235,23 @@ local PRE = [[
     if down then
         if self:GetAttribute("pressed") then return false end
         local slot = self:GetAttribute("action")
-        local spell = slot and owner:GetAttribute("slot-" .. slot .. "-" .. (GetShapeshiftForm() or 0))
+        local args = slot and owner:GetAttribute("slot-" .. slot)
+        local current = GetShapeshiftForm() or 0
+        local spell
+        if args and current > 0 then
+            local result = SecureCmdOptionParse(args)
+            if result and result ~= "" then
+                local bang = strsub(result, 1, 1) == "!"
+                local name = strtrim(bang and strsub(result, 2) or result)
+                local target = owner:GetAttribute("form-" .. name)
+                if target and (owner:GetAttribute("slot-" .. slot .. "-cancel") or (bang and target == current)) then
+                    spell = name
+                end
+            end
+        end
         if spell then
             self:SetAttribute("type", "macro")
-            self:SetAttribute("macrotext", "/cancelform")
+            self:SetAttribute("macrotext", "/cancelform" .. (owner:GetAttribute("slot-" .. slot .. "-extra") or ""))
             self:SetAttribute("typerelease", "spell")
             self:SetAttribute("spell", spell)
             self:SetAttribute("pressed", true)
@@ -331,6 +330,7 @@ local function Build()
     end)
     if not ok then
         header = nil
+        Fix.lastError = "build: " .. tostring(err)
         ns.Debug("shiftfix: build failed", tostring(err))
         return false
     end
@@ -354,44 +354,65 @@ local function FormIndex()
     return index, count
 end
 
-local function MacroBody(slot)
+-- The macro in a slot: its body and name. GetActionInfo gives the macro's index only when it has
+-- no subtype; a macro showing a spell comes back as ("macro", spellID, "spell"), so it is found by
+-- its name (C_ActionBar.GetActionText), as Form Shift Control does (ShiftActionBar.lua 527-545).
+-- The first build read the spell ID as an index and found nothing (owner's test, 2026-12-07).
+local function MacroOf(slot)
     if not (GetActionInfo and GetMacroBody) then
         return nil
     end
-    local kind, id = GetActionInfo(slot)
+    local kind, id, subtype = GetActionInfo(slot)
     if kind ~= "macro" then
         return nil
     end
-    local body = id and GetMacroBody(id)
-    if not body and GetActionText and GetMacroIndexByName then
-        local name = GetActionText(slot)
-        local index = name and GetMacroIndexByName(name)
-        body = index and index > 0 and GetMacroBody(index) or nil
+    local index
+    if subtype == nil and type(id) == "number" and id > 0 then
+        index = id
+    else
+        local getText = C_ActionBar and C_ActionBar.GetActionText or GetActionText
+        local name = getText and getText(slot)
+        index = name and GetMacroIndexByName and GetMacroIndexByName(name)
     end
-    return body
+    if not index or index == 0 then
+        return nil
+    end
+    local name = GetMacroInfo and GetMacroInfo(index)
+    return GetMacroBody(index), name
 end
 
 -- Every slot the commands can point at: pages 1-15.
 local function Scan()
-    local index, count = FormIndex()
-    local plans, parts = {}, {}
+    local index = FormIndex()
+    local found, parts = {}, {}
     for slot = 1, 15 * 12 do
-        local plan = Fix.Plan(Fix.Parse(MacroBody(slot)), index, count)
-        if plan then
-            plans[slot] = plan
-            parts[#parts + 1] = slot
-            for current = 0, count do
-                parts[#parts + 1] = plan[current] or "-"
-            end
+        local parsed = Fix.Parse((MacroOf(slot)))
+        if parsed and Fix.Check(parsed, index) then
+            found[slot] = parsed
+            parts[#parts + 1] = slot .. "=" .. parsed.args .. (parsed.cancel and "!" or "") .. table.concat(parsed.extra, "|")
         end
     end
-    for _, entry in ipairs(buttons) do
-        parts[#parts + 1] = tostring(GetBindingKey(entry.command)) .. "/" .. tostring(select(2, GetBindingKey(entry.command)))
+    local names = {}
+    for name, i in pairs(index) do
+        names[#names + 1] = name .. i
     end
-    return plans, count, table.concat(parts, ",")
+    table.sort(names)
+    parts[#parts + 1] = table.concat(names, ",")
+    for _, entry in ipairs(buttons) do
+        -- An unbound command returns nothing at all, not nil (tostring() of no value errored and
+        -- stopped the takeover; owner's test, 2026-12-07).
+        local first, second = GetBindingKey(entry.command)
+        parts[#parts + 1] = tostring(first) .. "/" .. tostring(second)
+    end
+    return found, index, table.concat(parts, ",")
 end
 
-local function Apply()
+local function Set(name, value)
+    header:SetAttribute(name, value)
+    planned[#planned + 1] = name
+end
+
+local function ApplyNow()
     if not header then
         return
     end
@@ -401,7 +422,7 @@ local function Apply()
     end
     dirty = false
     local enabled = ns.db.shiftFix.enabled and true or false
-    local plans, count, sig = Scan()
+    local found, index, sig = Scan()
     sig = sig .. (enabled and "+" or "-")
     if sig == signature then
         return
@@ -412,21 +433,31 @@ local function Apply()
     end
     planned = {}
     if enabled then
-        for slot, plan in pairs(plans) do
-            header:SetAttribute("slot-" .. slot, true)
-            planned[#planned + 1] = "slot-" .. slot
-            for current = 0, count do
-                if plan[current] then
-                    local name = "slot-" .. slot .. "-" .. current
-                    header:SetAttribute(name, plan[current])
-                    planned[#planned + 1] = name
-                end
+        for name, i in pairs(index) do
+            Set("form-" .. name, i)
+        end
+        for slot, parsed in pairs(found) do
+            Set("slot-" .. slot, parsed.args)
+            if parsed.cancel then
+                Set("slot-" .. slot .. "-cancel", true)
+            end
+            if #parsed.extra > 0 then
+                Set("slot-" .. slot .. "-extra", "\n" .. table.concat(parsed.extra, "\n"))
             end
         end
     end
     header:SetAttribute("enabled", enabled)
+    Fix.slots = found
     header:Execute([[ self:RunAttribute("syncall") ]])
-    Fix.slots = plans
+end
+
+-- Errors are kept for /miao shiftfix (the first test showed nothing and said nothing).
+local function Apply()
+    local ok, err = pcall(ApplyNow)
+    if not ok then
+        Fix.lastError = "apply: " .. tostring(err)
+        ns.Debug("shiftfix:", Fix.lastError)
+    end
 end
 
 local queued = false
@@ -448,6 +479,54 @@ function Fix.Count()
         n = n + 1
     end
     return n
+end
+
+-- /miao shiftfix: every macro on the bars that looks like a shapeshift, and what was made of it.
+function Fix.Report()
+    local L = ns.L
+    local index = FormIndex()
+    local names = {}
+    for name, i in pairs(index) do
+        names[#names + 1] = i .. "=" .. name
+    end
+    table.sort(names)
+    ns.Print(L["Shapeshift fix:"], ns.db.shiftFix.enabled and L["on"] or L["off"], "|",
+        L["forms:"], table.concat(names, ", "))
+    local why = {
+        casts = L["not exactly one /cast line"],
+        lines = L["a line other than /cast, /cancelform, /equip, /use, /startattack, /stopattack"],
+        form = L["no choice shifts into a form with !"],
+    }
+    ns.Print("built:", tostring(header ~= nil), "enabled:", tostring(header and header:GetAttribute("enabled")),
+        "page:", tostring(header and header:GetAttribute("state-page")), "slots:", Fix.Count(),
+        "error:", tostring(Fix.lastError))
+    -- Which key each handled slot has, and whether it is taken over now.
+    for _, entry in ipairs(buttons) do
+        local button = entry.button
+        local slot = button:GetAttribute("action")
+        if slot and Fix.slots and Fix.slots[slot] then
+            local key = GetBindingKey(entry.command)
+            local action = key and GetBindingAction and GetBindingAction(key, true)
+            ns.Print(string.format("  %s -> %d, key %s, now %s", entry.command, slot, tostring(key), tostring(action)))
+        end
+    end
+    local shown = 0
+    for slot = 1, 15 * 12 do
+        local body, name = MacroOf(slot)
+        if body and (body:find("!", 1, true) or body:lower():find("cancelform", 1, true)) then
+            local parsed, reason = Fix.Parse(body)
+            local plan
+            if parsed then
+                plan, reason = Fix.Check(parsed, index)
+            end
+            ns.Print(string.format("%d %s: %s", slot, tostring(name),
+                plan and L["handled"] or (why[reason] or tostring(reason))))
+            shown = shown + 1
+        end
+    end
+    if shown == 0 then
+        ns.Print(L["No macro with ! or /cancelform on your action bars."])
+    end
 end
 
 function Fix.Available()

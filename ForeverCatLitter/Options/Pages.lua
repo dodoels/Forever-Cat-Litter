@@ -1203,7 +1203,7 @@ UI.RegisterPage("experimental", function() return ns.L["Experimental"] end, func
         end
     end
     page:Warning(L["Disclaimer: experimental. It uses only the game's own addon functions (one key press, one action; nothing is automated), but it is new and has only been tried by a few players. Pressing during the global cooldown leaves you in caster form, because the shift back is refused. If something goes wrong, switch it off: nothing is changed in your saved key bindings or macros. Use it at your own risk."])
-    page:Credit(L["Researched from: the NGA thread by PonP (tid 47963974) and his addon DruidShiftHold; Form Shift Control by SuiChi (CurseForge, MIT), whose way of following action bar pages this follows; Blizzard's action button code (forever branch)."])
+    page:Credit(L["Researched from: PonP - Druid Shift Hold / SuiChi - Form Shift Control (MIT)"])
 
     page:Header(L["SPELL QUEUE WINDOW"], L["How early the next spell can be pressed"])
     page:Note(L["The game lets you press the next spell a little before the current cast or global cooldown ends and queues it for you. This is the length of that window in milliseconds, the setting players change with /console SpellQueueWindow. A shorter window gives you more time to change your mind; too short, and a key pressed early is lost and leaves a gap."])
@@ -1216,13 +1216,23 @@ UI.RegisterPage("experimental", function() return ns.L["Experimental"] end, func
     end }, L["Off by default. When switched off, and when you log out, the value you had before is put back."])
     local Queue = ns.SpellQueue
     if ns.db.spellQueue.enabled and Queue then
+        -- The "in the game now" line follows the slider (the first build read it once, owner's
+        -- test 2026-12-07: the value was 30 and the line still said 400).
+        local now
+        local function ShowNow()
+            if now then
+                now.label:SetText(string.format(L["In the game now: %s ms."], tostring(Queue.Current() or "?")))
+            end
+        end
         page:Slider(L["Spell queue window (ms)"], { get = function()
             return Queue.Value()
         end, set = function(value)
             ns.db.spellQueue.value = math.floor((tonumber(value) or Queue.Default()) + 0.5)
-            ns.QueueRefresh()
+            Queue.Apply()
+            ShowNow()
         end }, Queue.MIN, Queue.MAX, 1, "%d", string.format(L["The game's default is %d. Changed in combat, it takes effect when combat ends."], Queue.Default()))
-        page:Note(string.format(L["In the game now: %s ms."], tostring(Queue.Current() or "?")))
+        now = page:Note("")
+        ShowNow()
     end
     page:Warning(L["Disclaimer: experimental. This changes one of the game's own settings while this character is logged in; the previous value is put back when you switch it off and when you log out. If the game closes without a logout (a crash), the value stays until this character logs in and out again, or type /console SpellQueueWindow 400. Use it at your own risk."])
     page:Credit(L["Sources: the game's settings API (C_CVar, SpellQueueWindow, its default); the 0-400 range of EllesmereUI's Lag Tolerance slider."])

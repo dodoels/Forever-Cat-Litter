@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0
 
 - New page "Experimental" above About, with the Shapeshift Fix (off by default): a macro that
   shifts you into the form you are already in (/cast !Cat Form in Cat Form) no longer locks your

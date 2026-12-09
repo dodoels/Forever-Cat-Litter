@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1
+
+- Moonfire and Insect Swarm timers show in every form that can cast them, caster form included,
+  not only in Moonkin Form.
+
 ## 1.9.0
 
 - New page "Experimental" above About, with the Shapeshift Fix (off by default): a macro that

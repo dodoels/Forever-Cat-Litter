@@ -1567,6 +1567,12 @@ local function section_caster_clearcasting()
     state.costs[8921] = { { type = MANA, cost = 120 } }
     state.costs[5176] = { { type = MANA, cost = 180 } }
     Mock.Fire("SPELLS_CHANGED") -- Moonfire learned
+    -- 2026-12-08: Moonfire / Insect Swarm timers go by the forms that can cast them.
+    local D = ns.modules.Hints.debuffs
+    check(D.moonfire.castable and D.insectSwarm.castable and not D.moonfire.form,
+        "dot timers: by castable form, not moonkin only")
+    check(ns.Spells.UsableInForm(8921, "caster") and ns.Spells.UsableInForm(5570, "caster")
+        and not ns.Spells.UsableInForm(8921, "cat"), "dot timers: caster and moonkin cast them, cat does not")
     setForm(nil)
     setCombat(false)
     Mock.Fire("UNIT_AURA", "player")

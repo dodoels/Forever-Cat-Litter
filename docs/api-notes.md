@@ -376,3 +376,15 @@ not re-apply its stored position on unrelated refreshes, and should store its li
   *source: EUI__General_Options.lua 2180-2186, 1423-1426.*
 - **Not yet seen in game**: the default the Forever client reports, whether values above 400 are
   clamped by the engine, the CVar's scope (account or character).
+
+## Holding the form page does not fix the reshift lock (2026-12-08)
+
+- Tried in game (owner): PowerShiftBar's idea (nerdegghead, MIT), keeping Action Bar 1 on the
+  form page through a reshift, built for Blizzard's bar and EllesmereUI's main bar. The page
+  change was refused as planned, yet the bar still showed the caster page for about 2 s and form
+  abilities could not be cast in that time. So the lock is not only the bar's page: PonP's reading
+  holds, and only the press/release split avoids it. The mode was removed, not released.
+- Details for anyone trying again: a Blizzard action button reads its own `actionpage` attribute
+  before its bar's page (SecureTemplates.lua 666-684); EllesmereUI's `EABBar_MainBar` pages from
+  its own state driver, and wrapping its OnAttributeChanged with a pre-body returning false skips
+  the handler (SecureHandlers.lua 380-395). State driver values reach `_onstate-*` as numbers.

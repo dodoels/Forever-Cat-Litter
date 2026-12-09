@@ -725,9 +725,12 @@ local debuffs = {
         end, window = function() return H().bear.debuffWindow end },
     demoRoar = { form = "bear", shared = true, ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
         on = function() return H().bear.demoRoar end, window = function() return H().bear.debuffWindow end },
-    moonfire = { form = "moonkin", ranks = RANKS.Moonfire, icons = RANKS.Moonfire, filter = "HARMFUL|PLAYER",
+    -- Moonfire and Insect Swarm: in every form that can cast them (game data, Core/Stances.lua:
+    -- caster and moonkin), not moonkin only (player report, 2026-12-08: a caster-form balance
+    -- spec saw the icons without the time left; owner: show them where they can be cast).
+    moonfire = { castable = true, ranks = RANKS.Moonfire, icons = RANKS.Moonfire, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.moonfire end, window = function() return H().moonkin.dotWindow end },
-    insectSwarm = { form = "moonkin", ranks = RANKS.InsectSwarm, icons = RANKS.InsectSwarm, filter = "HARMFUL|PLAYER",
+    insectSwarm = { castable = true, ranks = RANKS.InsectSwarm, icons = RANKS.InsectSwarm, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.insectSwarm end, window = function() return H().moonkin.dotWindow end },
     eclipse = { form = "moonkin", ranks = RANKS.EclipseTriggered, icons = RANKS.Starfire, unit = "player", filter = "HELPFUL",
         present = true, hint = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
@@ -1011,6 +1014,8 @@ local function AnchorDebuffs()
         -- hints and follow the form's hint switch too.
         if debuff.anyForm then
             here = debuff.on(kind)
+        elseif debuff.castable then
+            here = S.UsableInForm(debuff.ranks[1], kind) and debuff.on(kind)
         else
             here = debuff.form == kind and (not debuff.hint or FormOn(kind)) and debuff.on(kind)
         end

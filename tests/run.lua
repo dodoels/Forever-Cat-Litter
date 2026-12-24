@@ -2274,6 +2274,61 @@ local function section_tracked()
     check(anchorY(bars.holder) > layout.top, "tracked bars: or above it")
     ns.db.bars.place = "BELOW"
 
+    -- Fixed places (a player, 2026-12-24): off by default; a place per entry in the Cooldown
+    -- Manager's order, the player's additions last; no reload to switch.
+    check(ns.db.buffs.fixed == false and ns.db.bars.fixed == false and buffs.slots == nil and bars.slots == nil,
+        "fixed places: off by default, nothing built")
+    state.cdmTracked = { buff = { { spellID = 5217, linked = { 5218 } }, { spellID = 16886 } } }
+    Mock.Fire("COOLDOWN_VIEWER_DATA_LOADED")
+    Mock.Advance(0.5)
+    ns.db.buffs.extra = { 13494 }
+    ns.db.buffs.fixed = true
+    setCombat(true)
+    ns.RefreshAll()
+    check(buffs.slots == nil, "fixed places: not built in combat")
+    setCombat(false)
+    local own, theirs = buffs.slots and buffs.slots.player, buffs.slots and buffs.slots.target
+    check(own and own.__unit == "player" and theirs.__unit == "target" and own.__enabled and not buffs.container.__enabled
+        and buffs.container.__maxFrames == 0, "fixed places: their own containers; the flowing ones are off")
+    local one, two, three = own.__slots.place1, own.__slots.place2, own.__slots.place3
+    check(one.candidates.includeSpellIDs[5217] and one.candidates.includeSpellIDs[5218] and not one.candidates.includeSpellIDs[16886]
+        and two.candidates.includeSpellIDs[16886] and three.candidates.includeSpellIDs[13494] and not own.__slots.place4,
+        "fixed places: one entry each, in order, additions last")
+    check(one.filter == "HELPFUL" and theirs.__slots.place1.filter == "HARMFUL|PLAYER", "fixed places: the same filters")
+    local size, gap = ns.db.buffs.size, ns.db.buffs.gap
+    check(two.button.__points[1][2] == buffs.places[2] and theirs.__slots.place2.button.__points[1][2] == buffs.places[2]
+        and buffs.places[2].__points[1][4] - buffs.places[1].__points[1][4] == size + gap
+        and buffs.places[1].__points[1][4] == -(3 * size + 2 * gap) / 2 and two.button:GetWidth() == size,
+        "fixed places: side by side, centred, anchored and sized")
+    rereads = theirs.__rereads or 0
+    Mock.Fire("PLAYER_TARGET_CHANGED")
+    check((theirs.__rereads or 0) == rereads + 1, "fixed places: a new target is read again")
+    ns.db.buffs.hidden[5217] = true
+    ns.RefreshAll()
+    check(one.candidates.includeSpellIDs[16886] and two.enabled and not three.enabled and not theirs.__slots.place3.enabled,
+        "fixed places: a hidden entry gives up its place")
+    ns.db.buffs.hidden = {}
+    local mostWas = ns.db.buffs.max
+    ns.db.buffs.max = 1
+    ns.RefreshAll()
+    check(one.enabled and not two.enabled and not three.enabled, "fixed places: no more than the most shown")
+    ns.db.buffs.max = mostWas
+    ns.db.buffs.fixed = false
+    ns.RefreshAll()
+    check(not own.__enabled and not theirs.__enabled and not one.enabled and buffs.container.__enabled
+        and buffs.container.__maxFrames == mostWas, "fixed places: switched off, the line flows again")
+    ns.db.buffs.extra = {}
+    state.cdmTracked = nil
+    ns.db.bars.extra, ns.db.bars.fixed = { 5217, 13494 }, true
+    ns.RefreshAll()
+    local slot = bars.slots and bars.slots.player.__slots.place2
+    check(slot and slot.button.__durationBar ~= nil and slot.button.__points[1][2] == bars.places[2]
+        and bars.places[2].__points[1][5] == -(math.max(6, ns.db.bars.height) + ns.db.bars.gap),
+        "fixed places: the bars too, one under the other")
+    check(tracked.Diagnose()[2]:find("fixed places 2", 1, true) ~= nil, "fixed places: named in the status")
+    ns.db.bars.extra, ns.db.bars.fixed = {}, false
+    ns.RefreshAll()
+
     -- A look the buttons weren't built with asks for a reload.
     check(not tracked.NeedsReload(), "tracked: built with the current look")
     ns.db.bars.showName = false

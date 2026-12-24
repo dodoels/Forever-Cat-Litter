@@ -266,6 +266,19 @@ function Frame:SetAuraGroupMaxFrameCount(key, count) self.__maxFrames = count en
 function Frame:SetAuraGroupCandidateFilters(key, filters) self.__candidates = filters end
 function Frame:SetAuraGroupLayout(key, layout) self.__groupLayout = layout end
 function Frame:SetEnabled(on) self.__enabled = on end
+-- Slots: one button each, no layout; like the game's, a second one with the same key is refused.
+function Frame:AddAuraSlot(key, filter, options)
+    assert(not state.combat, "aura slot made in combat")
+    self.__slots = self.__slots or {}
+    assert(not self.__slots[key], "aura slot already exists")
+    self:AddAuraGroup(key, filter, options)
+    self.__slots[key] = { filter = filter, candidates = options.candidateFilters, enabled = true, button = self.__button }
+end
+function Frame:SetAuraSlotCandidateFilters(key, filters) self.__slots[key].candidates = filters end
+function Frame:SetAuraSlotEnabled(key, on)
+    assert(type(on) == "boolean", "enabled must be a boolean.")
+    self.__slots[key].enabled = on
+end
 function Frame:AddAuraGroup(key, filter, options)
     self.__groups = self.__groups or {}
     self.__groups[key] = options

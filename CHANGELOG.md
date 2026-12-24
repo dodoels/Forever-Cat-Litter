@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.6
+
+- Tracked Buffs and Tracked Bars: "Fixed places", off by default. Every buff keeps its own place, in
+  the order of the game's Cooldown Manager, instead of lining up in the order they went up.
+
 ## 1.9.5
 
 - New setting: the font of the cooldown and time left numbers on the icons (General and Appearance >

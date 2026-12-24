@@ -763,6 +763,8 @@ ns.RegisterLocale("zhCN", {
     ["TRACKED BUFFS"] = "追踪增益效果",
     ["A line of icons for the buffs that are up, above the top cooldown row (move it on the General page, Block order). The line keeps its room whatever is up, so nothing moves."] = "身上有的增益排成一排图标，在上排冷却图标的上方（可以在「常规与外观 → 模块顺序」里挪）。不管有几个增益，这一排的位置都留着，所以别的东西不会动。",
     ["Show tracked buffs"] = "显示追踪增益效果",
+    ["Fixed places"] = "固定位置",
+    ["Every buff keeps its own place, in the order of the game's Cooldown Manager, with your own additions at the end. A buff that isn't up leaves its place empty. Off: the buffs that are up close ranks, in the order they went up. Only as many places as the \"most shown\" setting below allows."] = "每个增益固定占一个位置，顺序和游戏的冷却管理器一致，你自己添加的排在最后。没触发的增益，位置空着。关闭时只排已触发的增益，先触发的在前。位置的数量不超过下面的“最多显示”设置。",
     ["Tracked buffs"] = "追踪增益效果",
     ["Most icons shown"] = "最多显示几个图标",
     ["Time left"] = "剩余时间",

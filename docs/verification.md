@@ -68,6 +68,10 @@ hints sat in their own row; paw combo points were tiny and bunched.
       display hidden too; nothing in the HUD moves when the line is switched on.
 - [ ] Tracked bars (same day): bars under the HUD with icon, name and time left, emptying as the
       buff runs out; past the cast bar; above / growing up.
+- [ ] Fixed places (2026-12-24, off by default): with three or more buffs ticked, each comes up in
+      its own place in the Cooldown Manager's order, in and out of combat, and the others don't move
+      when one ends; the player's own debuff on a target too, also after changing target; the switch
+      works without a reload; the same for the bars.
 - [ ] Preview mode shows sample buffs, bars and the five-second shade.
 - [ ] Bear (PR 1256 sync, 2026-11-29): Maul border as soon as Maul is affordable (not waiting
       for 20 rage); Frenzied Regeneration border at 28% health; no Enrage border by default.

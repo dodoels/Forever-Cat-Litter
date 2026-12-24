@@ -52,6 +52,10 @@
 --   * what a button looks like is fixed when it is built: NeedsReload() tells the options.
 -- A container only re-reads its unit on UNIT_AURA, so a new target is re-read by hand
 -- (UpdateAllAuras, which the source says is exposed for target changes; it works in combat).
+-- Fixed places (`fixed`, off by default; a player, 2026-12-24): the engine's flow layout puts the
+-- auras in the order they went up. The game's Cooldown Manager keeps a place for every entry instead
+-- (includeAsLayoutChildWhenHidden, CooldownViewer.xml). For that, a second pair of containers with one
+-- aura slot per entry (AddAuraSlot: one aura each, no layout, anchored by us) on plain frames of ours.
 -- Preview mode draws samples with plain frames, since no aura can be faked into a container.
 local ADDON, ns = ...
 if not ns.isDruid then
@@ -79,7 +83,7 @@ for _, key in ipairs(KEYS) do
     local demo = CreateFrame("Frame", nil, holder) -- preview samples
     demo:SetAllPoints(holder)
     demo:Hide()
-    blocks[key] = { holder = holder, live = live, demo = demo, samples = {} }
+    blocks[key] = { holder = holder, live = live, demo = demo, samples = {}, places = {} }
 end
 Tracked.blocks = blocks
 
@@ -357,6 +361,31 @@ local function Build(key)
     end
 end
 
+-- Where element `index` of `count` goes in a block that doesn't flow: fixed places and samples.
+local function PlaceElement(key, frame, parent, index, count, width, height, gap)
+    local cfg = ns.db[key]
+    frame:SetSize(width, height)
+    frame:ClearAllPoints()
+    if key == "buffs" then
+        local align = cfg.align or "CENTER"
+        local x = (index - 1) * (width + gap)
+        if align == "LEFT" then
+            frame:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
+        elseif align == "RIGHT" then
+            frame:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -x, 0)
+        else
+            frame:SetPoint("TOPLEFT", parent, "TOP", x - (count * (width + gap) - gap) / 2, 0)
+        end
+    else
+        local y = (index - 1) * (height + gap)
+        if cfg.grow == "UP" then
+            frame:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, y)
+        else
+            frame:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -y)
+        end
+    end
+end
+
 -- Width and height of one element, the gap between two, and how many at most.
 local function Metrics(key)
     local cfg, db = ns.db[key], ns.db
@@ -379,6 +408,7 @@ local function ApplyContainer(key)
     local cfg = ns.db[key]
     local width, height, gap, most = Metrics(key)
     local set, count = SpellSet(key)
+    local on = cfg.enabled and not cfg.fixed
     local right, down = AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down
     local ok, err = pcall(function()
         for _, unit in ipairs(UNITS) do
@@ -387,7 +417,7 @@ local function ApplyContainer(key)
             container:SetAuraGroupFilterString("main", FILTER[unit])
             container:SetAuraGroupCandidateFilters("main", { includeSpellIDs = set })
             -- An empty list must show nothing, not every aura.
-            container:SetAuraGroupMaxFrameCount("main", (cfg.enabled and count > 0) and most or 0)
+            container:SetAuraGroupMaxFrameCount("main", (on and count > 0) and most or 0)
             container:SetAuraGroupLayout("main", { elementWidth = width, elementHeight = height, elementSpacing = gap, lineSpacing = gap })
             container:ClearAllPoints()
             local first = unit == "player"
@@ -424,11 +454,82 @@ local function ApplyContainer(key)
                     container:SetPoint("TOPLEFT", player, "BOTTOMLEFT", 0, -gap)
                 end
             end
-            container:SetEnabled(cfg.enabled and true or false)
+            container:SetEnabled(on and true or false)
         end
     end)
     if not ok then
         Problem("tracked:", key, "container setup failed:", tostring(err))
+    end
+end
+
+-- Fixed places: entry 1 in place 1 and so on, whether it is up or not. Out of combat only (a slot's
+-- button can't be made or anchored in combat). Slots are never removed, only switched off.
+local function ApplyPlaces(key)
+    local block, cfg = blocks[key], ns.db[key]
+    local on = cfg.enabled and cfg.fixed
+    if not HAS_CONTAINER or not (on or block.slots) then
+        return
+    end
+    local width, height, gap, most = Metrics(key)
+    local entries = on and Entries(key) or {}
+    local count = math.min(most, #entries)
+    local init = key == "buffs" and InitIcon or InitBar
+    local ok, err = pcall(function()
+        if not block.slots then
+            local slots = {}
+            for _, unit in ipairs(UNITS) do
+                local container = CreateFrame("AuraContainer", nil, block.live, "CustomAuraContainerTemplate")
+                container:SetAllPoints(block.live)
+                container:SetUnit(unit)
+                slots[unit] = container
+            end
+            block.slots, block.slotsBuilt = slots, Signature(key)
+        end
+        for index = 1, count do
+            local place = block.places[index]
+            if not place then
+                place = CreateFrame("Frame", nil, block.live)
+                place.made = {}
+                block.places[index] = place
+            end
+            PlaceElement(key, place, block.live, index, count, width, height, gap)
+        end
+        for _, unit in ipairs(UNITS) do
+            local container = block.slots[unit]
+            for index = 1, math.max(count, #block.places) do
+                local place, slot = block.places[index], "place" .. index
+                if index <= count then
+                    local set = {}
+                    for _, id in ipairs(entries[index].ids) do
+                        set[id] = true
+                    end
+                    if place.made[unit] then
+                        container:SetAuraSlotCandidateFilters(slot, { includeSpellIDs = set })
+                    else
+                        container:AddAuraSlot(slot, FILTER[unit], {
+                            candidateFilters = { includeSpellIDs = set },
+                            initializeFrame = function(button)
+                                local okInit, errInit = pcall(function()
+                                    button:SetPoint("TOPLEFT", place, "TOPLEFT", 0, 0)
+                                    init(button)
+                                end)
+                                if not okInit then
+                                    Problem("tracked:", key, "button setup failed:", tostring(errInit))
+                                end
+                            end,
+                        })
+                        place.made[unit] = true
+                    end
+                end
+                if place.made[unit] then
+                    container:SetAuraSlotEnabled(slot, index <= count)
+                end
+            end
+            container:SetEnabled(on and true or false)
+        end
+    end)
+    if not ok then
+        Problem("tracked:", key, "fixed places failed:", tostring(err))
     end
 end
 
@@ -454,7 +555,6 @@ local function ShowSamples(key)
         block.samples, block.sampleLook = {}, signature
     end
     local count = math.min(most, #SAMPLE, key == "buffs" and 4 or 3)
-    local total = count * width + (count - 1) * gap
     for index = 1, count do
         local sample = block.samples[index]
         if not sample then
@@ -465,19 +565,9 @@ local function ShowSamples(key)
         local data = SAMPLE[index]
         local id = data.spell()
         local texture = id and S.Icon(id)
-        sample:SetSize(width, height)
-        sample:ClearAllPoints()
+        PlaceElement(key, sample, block.demo, index, count, width, height, gap)
         local part = sample.part
         if key == "buffs" then
-            local align = cfg.align or "CENTER"
-            local x = (index - 1) * (width + gap)
-            if align == "LEFT" then
-                sample:SetPoint("TOPLEFT", block.demo, "TOPLEFT", x, 0)
-            elseif align == "RIGHT" then
-                sample:SetPoint("TOPRIGHT", block.demo, "TOPRIGHT", -x, 0)
-            else
-                sample:SetPoint("TOPLEFT", block.demo, "TOP", x - total / 2, 0)
-            end
             if texture then
                 part.texture:SetTexture(texture)
             end
@@ -485,12 +575,6 @@ local function ShowSamples(key)
             part.count:SetText(cfg.showStacks and data.stacks or "")
             part.warn:SetShown(cfg.warn and index == 3)
         else
-            local y = (index - 1) * (height + gap)
-            if cfg.grow == "UP" then
-                sample:SetPoint("BOTTOMLEFT", block.demo, "BOTTOMLEFT", 0, y)
-            else
-                sample:SetPoint("TOPLEFT", block.demo, "TOPLEFT", 0, -y)
-            end
             if texture and part.icon then
                 part.icon.texture:SetTexture(texture)
             end
@@ -555,10 +639,11 @@ local function Apply()
     end
     pending = false
     for _, key in ipairs(KEYS) do
-        if ns.db[key].enabled then
+        if ns.db[key].enabled and not ns.db[key].fixed then
             Build(key)
         end
         ApplyContainer(key)
+        ApplyPlaces(key)
     end
     Show()
 end
@@ -578,7 +663,11 @@ function Tracked.Diagnose()
             names[#names + 1] = (S.Name(entries[index].id) or "?") .. " " .. entries[index].id
         end
         local frames = "-"
-        if block.container and block.container.GetAuraGroupFrameCount then
+        local built = block.container
+        if cfg.fixed then
+            built = block.slots
+            frames = "fixed places " .. math.min(cfg.max, #entries)
+        elseif block.container and block.container.GetAuraGroupFrameCount then
             local counts = {}
             for _, container in ipairs({ block.container, block.target }) do
                 local ok, n = pcall(container.GetAuraGroupFrameCount, container, "main")
@@ -589,7 +678,7 @@ function Tracked.Diagnose()
         local w, h = block.holder:GetSize()
         lines[#lines + 1] = string.format(
             "%s: on %s · container %s · game list %s · entries %d (aura IDs %d) %s · frames %s · shown %s/%s · size %dx%d",
-            key, tostring(cfg.enabled), HAS_CONTAINER and (block.container and "built" or "not built") or "no template",
+            key, tostring(cfg.enabled), HAS_CONTAINER and (built and "built" or "not built") or "no template",
             list and tostring(#list) or "unreadable", #entries, count, table.concat(names, ", "), frames,
             tostring(block.holder:IsShown()), tostring(block.live:IsShown()), math.floor(w or 0), math.floor(h or 0))
     end
@@ -599,8 +688,12 @@ end
 -- True when a block's buttons were built with another look than the current settings give.
 function Tracked.NeedsReload()
     for _, key in ipairs(KEYS) do
-        local block = blocks[key]
-        if block.container and ns.db[key].enabled and block.built ~= Signature(key) then
+        local block, cfg = blocks[key], ns.db[key]
+        local made, look = block.container, block.built
+        if cfg.fixed then
+            made, look = block.slots, block.slotsBuilt
+        end
+        if made and cfg.enabled and look ~= Signature(key) then
             return true
         end
     end
@@ -625,7 +718,11 @@ function Tracked:OnEnable()
     ns.Listen("PREVIEW_ENDED", Show)
     ns.On("PLAYER_TARGET_CHANGED", function()
         for _, key in ipairs(KEYS) do
-            local target = blocks[key].target
+            local block = blocks[key]
+            local target = block.target
+            if ns.db[key].fixed then
+                target = block.slots and block.slots.target
+            end
             if target and ns.db[key].enabled then
                 local ok, err = pcall(target.UpdateAllAuras, target)
                 if not ok then

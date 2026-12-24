@@ -3,12 +3,17 @@ on GitHub Actions, to save Actions minutes; the release workflow only packages a
 
     python tools/test_all.py            structure, translations, offline tests, every upgrade fixture
     python tools/test_all.py --save P   also upgrade a real saved-variables file (the owner's)
-    python tools/test_all.py --jobs N   upgrade fixtures N at a time (default 2: the machine is shared)
+    python tools/test_all.py --jobs N   upgrade fixtures N at a time (default and at most 4)
+
+The machine is shared, often with the game running (owner, 2026-12-24): everything runs at idle
+priority, on the last four CPU threads only, one thread per test process. glua is a Go program and
+would otherwise use every core for each process.
 
 Needs glua (gopher-lua) on PATH. Exits non-zero if anything failed.
 """
 import argparse
 import concurrent.futures
+import ctypes
 import glob
 import os
 import re
@@ -18,6 +23,29 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULT = re.compile(r"(\d+) passed, (\d+) failed")
+
+
+THREADS = 4
+
+
+def stay_light():
+    """Idle priority and the last THREADS CPU threads; child processes inherit both."""
+    os.environ["GOMAXPROCS"] = "1"
+    cores = os.cpu_count() or 1
+    keep = range(max(0, cores - THREADS), cores)
+    if os.name == "nt":
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        me = kernel.GetCurrentProcess()
+        done = kernel.SetPriorityClass(me, 0x40) and kernel.SetProcessAffinityMask(me, sum(1 << c for c in keep))
+        if not done:
+            sys.exit("could not limit the CPU use; not running the tests")
+    else:
+        os.nice(19)
+        if hasattr(os, "sched_setaffinity"):
+            os.sched_setaffinity(0, keep)
 
 
 def run(cmd):
@@ -33,8 +61,10 @@ def failed(code, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--save", action="append", default=[], help="a real ForeverCatLitter.lua to upgrade")
-    ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--jobs", type=int, default=THREADS)
     args = ap.parse_args()
+    args.jobs = min(max(1, args.jobs), THREADS)
+    stay_light()
 
     start = time.time()
     bad = []
@@ -54,7 +84,7 @@ def main():
             print("ok    %-14s %s" % (name, last))
 
     upgrades = sorted(glob.glob(os.path.join(ROOT, "tests", "fixtures", "sv_*.lua"))) + args.save
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = list(pool.map(lambda p: (p, run(["glua", "tests/run_upgrades.lua", p])), upgrades))
     for path, (code, out) in results:
         if failed(code, out):

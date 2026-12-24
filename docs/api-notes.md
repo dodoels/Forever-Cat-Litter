@@ -148,6 +148,14 @@ as wide as what it shows (ForeverAuras `BlizzardAuraDisplay.lua` centres a row b
 container by its middle). *source (Blizzard) and reported (ForeverAuras c421b5f);* used by
 `Modules/Tracked.lua`, **not yet seen in game** (2026-12-03).
 
+`AddAuraSlot(key, filter, { candidateFilters, initializeFrame })` makes one button for one aura.
+Slots take no part in the flow layout and must be anchored by hand, in `initializeFrame`
+(`Blizzard_AuraContainerShared.lua` / `Blizzard_CustomAuraContainer.lua`, forever e52e9b1; EllesmereUI
+notes that an unanchored slot never renders). `SetAuraSlotCandidateFilters` and `SetAuraSlotEnabled`
+change them later. *source, and reported (ForeverAuras `CDMAuraProgress.lua`);* used for "Fixed
+places", **not yet seen in game** (2026-12-24). The game's own viewers keep a hidden entry's place
+(`includeAsLayoutChildWhenHidden`, `CooldownViewer.xml`), *source*.
+
 The Cooldown Manager's aura lists: categories `TrackedBuff` (2) and `TrackedBar` (3), viewers
 `BuffIconCooldownViewer` / `BuffBarCooldownViewer`; an entry's aura IDs are `spellID`,
 `overrideSpellID` and `linkedSpellIDs`. *source (CooldownViewer.xml, generated docs);* read like

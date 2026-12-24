@@ -728,7 +728,7 @@ local function BuildRow(rowKey, entries)
         end
         icon.fclGCDLook = nil
         Style.ApplyTenths(icon.cooldown)
-        Style.ApplyCountdownSize(icon.cooldown)
+        Style.ApplyCountdownText(icon.cooldown)
         if icon.cooldown.SetDrawSwipe then
             icon.cooldown:SetDrawSwipe(ns.db.icons.showSwipe)
         end

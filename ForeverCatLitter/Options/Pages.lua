@@ -342,10 +342,11 @@ end)
 ---------------------------------------------------------------------------------------------------
 UI.ExtendPage("general", function(page)
     local L = ns.L
-    page:Header(L["TEXTURES AND FONTS"], L["The bars' texture, and the fonts for numbers and spell names"])
+    page:Header(L["TEXTURES AND FONTS"], L["The bars' texture, and the fonts for numbers, spell names and countdowns"])
     page:Dropdown(L["Bar texture"], "style.barTexture", ns.Media.BarOptions, nil, "bar")
     page:Dropdown(L["Number font"], "style.font", ns.Media.FontOptions, L["Used for numbers. Spell names have their own font below."])
     page:Dropdown(L["Spell name font"], "style.textFont", ns.Media.FontOptions, L["Spell names on the cast bar and the tracked bars (tracked bars: after a reload). Pick a font that has your language's characters, or names show as boxes; Game Default always works."])
+    page:Dropdown(L["Countdown font"], "style.countdownFont", ns.Media.FontOptions, L["The cooldown and time left numbers on the icons (aura timers: after a reload). Long times may carry a letter or character of your language: a font without it shows a box. Their size is on the Cooldowns page, Both rows."])
     page:Slider(L["Font size"], "style.fontSize", 8, 24, 1, "%d")
     page:Dropdown(L["Font outline"], "style.fontOutline", Choices("", "None (shadow)", "OUTLINE", "Outline", "THICKOUTLINE", "Thick outline"))
 
@@ -1328,6 +1329,8 @@ UI.RegisterPage("about", function() return ns.L["About"] end, function(page)
     page:Header(L["COMMANDS"])
     page:Note(L["/miao  open this window\n/miao unlock  ·  /miao lock  move the HUD\n/miao preview cat|bear|caster|moonkin|off\n/miao reset  reset the position\n/miao debug  toggle debug messages\n/miao status  what the addon detected"])
     page:Header(L["CREDITS"])
+    page:Note(L["The Druid Discord community, for its knowledge, reports and ideas."] .. "\n"
+        .. string.format(L["Contributors: %s."], "NerdEgghead, Nidjo"))
     page:Note(L["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."])
     page:Header(L["LICENCE"])
     page:Note(string.format(L["GNU General Public License, version 2. Copyright (C) 2026 %s."], ns.AuthorName()) .. "\n\n"

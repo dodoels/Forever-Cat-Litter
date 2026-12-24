@@ -109,6 +109,8 @@ ns.RegisterLocale("zhCN", {
     ["Used for numbers. Spell names have their own font below."] = "用于数字。技能名的字体在下面单独设置。",
     ["Spell name font"] = "技能名字体",
     ["Spell names on the cast bar and the tracked bars (tracked bars: after a reload). Pick a font that has your language's characters, or names show as boxes; Game Default always works."] = "施法条和追踪状态栏上的技能名（追踪状态栏重载后生效）。请选支持你的客户端语言的字体，否则会显示成方块；「游戏默认」一定能正常显示。",
+    ["Countdown font"] = "倒计时字体",
+    ["The cooldown and time left numbers on the icons (aura timers: after a reload). Long times may carry a letter or character of your language: a font without it shows a box. Their size is on the Cooldowns page, Both rows."] = "图标上的冷却和剩余时间数字（光环计时重载后生效）。较长的时间可能带有客户端语言的文字，字体不支持时会显示成方块。大小在冷却页的两排共用设置里调。",
     ["Font size"] = "字号",
     ["Font outline"] = "字体描边",
     ["None (shadow)"] = "无（阴影）",
@@ -330,6 +332,8 @@ ns.RegisterLocale("zhCN", {
     ["The cat in the icon is for Kuron, who died of illness a year ago and rests in Moonglade. In WoW Classic, Kuron helped maintain and share the community's feral druid knowledge, helping feral players around the world learn a great deal and have fun with the spec. Thank you for everything you did for the druid community."] = "图标里的猫是献给 Kuron 的。他一年前因病长眠于月光林地。在魔兽怀旧服中，Kuron帮助维护和分享关于野德的社区资讯，帮助全球野德玩家在这个职业专精里获取了大量的知识以及乐趣。感谢他对德鲁伊社区做的一切。",
     ["COMMANDS"] = "命令",
     ["CREDITS"] = "致谢",
+    ["The Druid Discord community, for its knowledge, reports and ideas."] = "德鲁伊 Discord 社区，感谢大家分享的知识、反馈和点子。",
+    ["Contributors: %s."] = "贡献者：%s。",
     ["Game data and rotation rules: wowsims Forever. API research: Catnip by Durts, ForeverAuras, EllesmereUI, Lychee Dev. Some textures and fonts come from ForeverAuras (see NOTICE.md)."] = "游戏数据与循环规则：wowsims Forever。API 调研：Durts 的 Catnip、ForeverAuras、EllesmereUI、Lychee Dev。部分材质和字体来自 ForeverAuras（见 NOTICE.md）。",
 
     -- Commands
@@ -423,7 +427,7 @@ ns.RegisterLocale("zhCN", {
     ["Where it sits and how big it is"] = "放在哪、有多大",
     ["When it shows and how see-through it is"] = "什么时候显示、透明度多少",
     ["Which part goes above which"] = "各部分从上到下的顺序",
-    ["The bars' texture, and the fonts for numbers and spell names"] = "状态条材质，数字和技能名的字体",
+    ["The bars' texture, and the fonts for numbers, spell names and countdowns"] = "状态条材质，数字、技能名和倒计时的字体",
     ["Edges and backgrounds of the bars"] = "边框和底色",
     ["One look for every icon"] = "所有图标统一的样子",
     ["Colours of the bars and the text"] = "各条和文字的颜色",

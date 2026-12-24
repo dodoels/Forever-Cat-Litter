@@ -7,7 +7,7 @@ truth for types and values. Global (not per profile): `language`, `debug`, `opti
 |---|---|
 | top level | `enabled`, `locked`, `theme`, `layout`, `themeEdited`, `layoutEdited` |
 | `hud` | `point`, `x`, `y`, `scale`, `width`, `gap`, `strata`, `alphaCombat`, `alphaIdle`, `visibility` (always / combat / target / combat_or_target), `hideMounted`, `order` |
-| `style` | `barTexture`, `font` (numbers), `textFont` (spell names on the cast bar and tracked bars), `fontSize`, `fontOutline`, `borderSize`, `borderColor`, `backdropColor`, `iconZoom`, `shadow` |
+| `style` | `barTexture`, `font` (numbers), `textFont` (spell names on the cast bar and tracked bars), `countdownFont` (cooldown and time left numbers on the icons), `fontSize`, `fontOutline`, `borderSize`, `borderColor`, `backdropColor`, `iconZoom`, `shadow` |
 | `colors` | `mana`, `energy`, `rage`, `combo1` ... `combo5` (one per point), `backgroundEnergy`, `health`, `text`, `accent` |
 | `primary` | `enabled`, `height`, `text` (none / value / percent / both), `textAlign`, `spark`, `smooth` |
 | `secondary` | `enabled`, `height` (the thin row under the main bar; same size in every form), `empty` (bar / gap: a form with nothing for it) |

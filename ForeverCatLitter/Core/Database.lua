@@ -102,6 +102,8 @@ ns.DEFAULTS = {
         barTexture = "smooth",
         font = "default",
         textFont = "default", -- spell names; "default" is the game's font for the client language
+        -- Countdown numbers on the icons; "default" is the font the game draws them with.
+        countdownFont = "default",
         fontSize = 12,
         fontOutline = "OUTLINE", -- "" | OUTLINE | THICKOUTLINE
         borderSize = 1,

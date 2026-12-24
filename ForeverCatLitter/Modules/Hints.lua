@@ -872,7 +872,7 @@ local function InitButton(button, key, size, window, color, path, present, stack
         cooldown:SetHideCountdownNumbers(present and true or false)
     end
     Style.ApplyTenths(cooldown)
-    Style.ApplyCountdownSize(cooldown)
+    Style.ApplyCountdownText(cooldown)
     if button.SetDurationCooldown then
         pcall(button.SetDurationCooldown, button, cooldown)
     end
@@ -928,7 +928,7 @@ local function EnsureContainer(key, debuff, size)
         debuff.container, debuff.size, debuff.builtWindow, debuff.builtShape = container, size, window, path
         debuff.builtStacks = stacks
         debuff.builtTenths = ns.db.icons.tenthsBelow
-        debuff.builtCountdown = ns.db.icons.countdownSize
+        debuff.builtCountdown = Style.CountdownLook()
         if debuff.shared then
             -- Someone else's (owner, 2026-11-20): a green + in the corner, the size of the bleed ?.
             -- "!PLAYER" leaves out our own casts, engine-side (EllesmereUI uses the same token).
@@ -1025,7 +1025,7 @@ function Hints.NeedsReload()
             timer.builtWindow ~= (timer.window and timer.window())
             or timer.builtShape ~= RingPath()
             or timer.builtTenths ~= ns.db.icons.tenthsBelow
-            or timer.builtCountdown ~= ns.db.icons.countdownSize
+            or timer.builtCountdown ~= Style.CountdownLook()
             or math.abs(timer.size - icon:GetWidth()) > 0.5) then
             return true
         end
@@ -1035,7 +1035,7 @@ function Hints.NeedsReload()
             if debuff.builtWindow ~= debuff.window() or debuff.builtShape ~= RingPath()
                 or debuff.builtStacks ~= (ns.db.hints.showStacks and true or false)
                 or debuff.builtTenths ~= ns.db.icons.tenthsBelow
-                or debuff.builtCountdown ~= ns.db.icons.countdownSize
+                or debuff.builtCountdown ~= Style.CountdownLook()
                 or math.abs(debuff.size - debuff.icon:GetWidth()) > 0.5 then
                 return true
             end

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.5
+
+- New setting: the font of the cooldown and time left numbers on the icons (General and Appearance >
+  Textures and Fonts > Countdown font). It stays on the game's font until you change it.
+- About: credits for the Druid Discord community and the addon's contributors.
+
 ## 1.9.4
 
 - Bear: a green check on Maul while it is queued (NerdEgghead). Maul's gold border now waits for a

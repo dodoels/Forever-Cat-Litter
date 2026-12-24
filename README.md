@@ -17,16 +17,14 @@ A Druid HUD for **WoW Forever** · interface 16001 · English & 简体中文
 
 ---
 
-> 🚧 **1.0.0 — early days.** It runs in the game and the basics are confirmed there (bars,
-> background energy, shapeshift counter, reading the Cooldown Manager). The rest is still being
-> checked: [`docs/verification.md`](docs/verification.md) keeps the list.
->
 > 🐱 **Made by the author for personal use.** Feedback is welcome, but nothing is promised.
 
 ## 🕯️ For Kuron
 
-The cat in the icon is for **Kuron**, a contributor to the Druid Discord community who passed away
-a year ago. Thank you for everything you gave to druids. This one's for you. 🧡
+The cat in the icon is for **Kuron**, who died of illness a year ago and rests in Moonglade. In WoW
+Classic, Kuron helped maintain and share the community's feral druid knowledge, helping feral
+players around the world learn a great deal and have fun with the spec. Thank you for everything
+you did for the druid community. 🧡
 
 ## 👀 A look
 
@@ -47,6 +45,10 @@ size in every form; only what's inside them changes.
 
 - 🌙 **Five-second rule** (off by default): the mana bar is shaded for five seconds after you
   spend mana (a shapeshift counts), and lights up again as full regeneration comes back.
+
+- ⚔️ **Swing timer** and **global cooldown** lines, thin and out of the way. The swing line turns
+  orange while Maul is queued.
+- ❤️ **Health bar** and 🪄 **cast bar** (both off by default).
 
 ### 🔴 Combo points
 Five points spread across the bar, following your target the way Forever counts them. Squares,
@@ -79,15 +81,21 @@ The numbers come from the wowsims feral rotation. Miao Litter works out whether 
 **Cat / Shred** or **Hybrid / Claw** from your talents (Shredding Attacks makes Shred cheaper) and
 uses the matching set; you can also pick one or type your own. Every hint has its own switch.
 
-Target an elemental, an undead or a mechanical and a red ❌ covers Rip, Rake and Lacerate: bleeds don't work on them (each type can be switched off).
+Target an elemental, an undead or a mechanical and Rip, Rake, Pounce and Lacerate get a yellow **?**
+until your own bleeds tell: a red ❌ means it's immune. It doesn't work inside instances.
 
 ### 🐻🌙 Bear and Moonkin hints
-The same idea in the other forms, from the wowsims bear and balance rotations: a gold border on
-**Primal Bite** when it's ready and affordable, on **Maul** once the rage is there (keeping enough
-for Primal Bite), on **Enrage** when you're short for the next attack, on **Barkskin** /
-**Frenzied Regeneration** when health drops; **Lacerate**, **Faerie Fire** and **Demoralizing Roar**
-timers that turn red before they fall off; marks on the rage bar. As a moonkin: **Moonfire** and
-**Insect Swarm** timers, **Starfire** glowing while Eclipse is up, **Innervate** at low mana.
+The same idea in the other forms, from the wowsims bear and balance rotations.
+
+- 🐻 **Bear**: a gold border on **Primal Bite** when it's ready and affordable, and on **Maul** once
+  the rage is there (keeping enough for Primal Bite), with a green check while Maul is queued.
+  **Barkskin** and **Frenzied Regeneration** light up when health drops. **Lacerate** and
+  **Demoralizing Roar** show their time left; other classes' equivalents of the Roar count too.
+- 🐻 Bear extras, off by default: the attack power reduction on your target always in the top row
+  (red when it's missing), and **Greater Stoneshield Potion**'s time left.
+- 🌙 **Moonkin**: **Moonfire** and **Insect Swarm** timers (in caster form too), **Starfire** glowing
+  while Eclipse is up, **Innervate** at low mana.
+- ✨ **Faerie Fire**'s time left, in every form. A green + means it's someone else's.
 
 ### 🔊 Cast sounds
 Your own sound files on your own spells: a click when Rip goes out, a chime on Shifting Power.
@@ -99,6 +107,8 @@ Icons above and below the bars, fed by **the game's own Cooldown Manager**: Esse
 on top, Utility below, in the order you set there. The top row is always one line growing from
 the centre, and it only shows what your current form can actually cast (no Primal Bite as a cat,
 no Starfire either). Prefer your own list? Add spell IDs and trinket slots.
+
+Abilities out of range change colour, and the icons can show your **keybinds** (off by default).
 
 Squares bore you? Make the icons ⚪ **round** or **rounded**, add shaded edges or a touch of gloss,
 and give them their own border.
@@ -120,6 +130,12 @@ item's effect. Both are off by default.
 - LibSharedMedia textures and fonts show up automatically
 - A **live preview** of every form right from the settings window
 - Profiles per character, with copy, reset, and text export / import
+
+### 🧪 Experimental
+Off by default, on a page of their own:
+- **Shapeshift fix**: shifting into the form you're already in (`/cast !Cat Form` as a cat) no
+  longer locks your abilities for two seconds. It goes away once Blizzard fixes the bug.
+- **Spell queue window**: a slider for how early the next spell can be pressed.
 
 ### 🤝 Plays nice with EllesmereUI
 Follows its accent colour, adds a page to its options, joins its unlock mode, and keeps its hands
@@ -177,12 +193,10 @@ The full story, with what's verified and what's still a guess, is in
 
 ## 🛠️ For developers
 
-[![CI](https://github.com/dodoels/Forever-Cat-Litter/actions/workflows/ci.yml/badge.svg)](https://github.com/dodoels/Forever-Cat-Litter/actions/workflows/ci.yml)
-
-Every push is checked and tested by GitHub Actions, which also builds the installable zip;
-a version tag publishes it as a release.
+The tests run locally, before every push and release. A version tag builds the zip and publishes it.
 
 ```bash
+python tools/test_all.py        # everything below that checks, plus an upgrade from every released version
 glua tests/run.lua              # offline tests (Lua 5.1; gopher-lua works)
 python tools/check.py           # toc, class gate, media files
 python tools/locales.py         # every string has a Chinese translation
@@ -203,16 +217,22 @@ Made by **@Elspeth** (**@SOSO财高八抖**).
 - 📺 [Bilibili](https://space.bilibili.com/919498) — the author's page
 - 💬 [Druid Discord](https://discord.com/invite/classicdruid) — the druid community
 
-This addon is made for the author's own play. Feedback is welcome, but nothing is promised.
-
 ## 💛 Credits
 
+- 💬 The [Druid Discord](https://discord.com/invite/classicdruid) community, for its knowledge,
+  reports and ideas
+- 🛠️ Contributors:
+  - [NerdEgghead](https://github.com/NerdEgghead): Maul's queue check, the bear's attack power
+    reduction and Stoneshield timers
+  - Nidjo: the global cooldown swipe on the icons, and the fix for the HUD showing late in combat
 - 🧮 Game data and rotation rules: [wowsims Forever](https://github.com/wowsims/forever)
 - 🔬 API research: [Catnip](https://github.com/DurtsGaming/Catnip) by Durts,
   [ForeverAuras](https://github.com/neroxrw/foreverauras),
   [EllesmereUI](https://github.com/EllesmereGaming/EllesmereUI),
   [Lychee Dev](https://github.com/Follen/Lychee-Dev)
-- 🖼️ Some textures and fonts come from ForeverAuras
+- 🧪 Shapeshift fix, researched from: PonP's Druid Shift Hold, SuiChi's Form Shift Control
+- 🖼️ Some textures and fonts come from ForeverAuras; the cat behind the settings window is by
+  [Alexandr Karpov](https://alexknightgr.artstation.com/)
 - 🐱 And Kuron, always
 
 ## 📜 Licence

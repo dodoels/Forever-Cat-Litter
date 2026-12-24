@@ -212,9 +212,10 @@ function Style.ApplyTenths(cooldown)
     pcall(cooldown.SetCountdownMillisecondsThreshold, cooldown, below > 0 and below or cooldown.__ownTenths)
 end
 
--- The countdown numbers' size (icons.countdownSize, owner 2026-11-26). The game's own font and
--- outline are kept; 0 puts its own size back.
-function Style.ApplyCountdownSize(cooldown)
+-- The countdown numbers' size (icons.countdownSize, owner 2026-11-26) and font
+-- (style.countdownFont, player request, 2026-12-24). 0 and "default" put the game's own back; its
+-- outline is always kept.
+function Style.ApplyCountdownText(cooldown)
     if not (cooldown and cooldown.GetCountdownFontString) then
         return
     end
@@ -231,7 +232,18 @@ function Style.ApplyCountdownSize(cooldown)
         return
     end
     local size = tonumber(ns.db.icons.countdownSize) or 0
-    pcall(fontString.SetFont, fontString, own[1], size > 0 and size or own[2], own[3] or "")
+    size = size > 0 and size or own[2]
+    local choice = ns.db.style.countdownFont or "default"
+    local path = choice ~= "default" and ns.Media.Font(choice) or own[1]
+    local done, set = pcall(fontString.SetFont, fontString, path, size, own[3] or "")
+    if path ~= own[1] and (not done or set == false or not fontString:GetFont()) then
+        pcall(fontString.SetFont, fontString, own[1], size, own[3] or "")
+    end
+end
+
+-- What the numbers of an aura timer were built with; its button can't be changed afterwards.
+function Style.CountdownLook()
+    return tostring(ns.db.icons.countdownSize) .. "|" .. tostring(ns.db.style.countdownFont)
 end
 
 function Style.ApplyIconLook(frame, extra)

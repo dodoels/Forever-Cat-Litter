@@ -1987,6 +1987,18 @@ local function section_countdown_size()
     ns.RefreshAll()
     _, size = fontString:GetFont()
     check(size == own, "countdown: 0 puts the game's size back")
+    -- Player request, 2026-12-24: their font too; the game's own by default.
+    local ownFont, _, ownFlags = fontString:GetFont()
+    check(ns.db.style.countdownFont == "default" and ownFont == "Fonts/FRIZQT__.TTF", "countdown: the game's font by default")
+    local look = ns.Style.CountdownLook()
+    ns.db.style.countdownFont = "fira"
+    ns.RefreshAll()
+    local font, sameSize, flags = fontString:GetFont()
+    check(font == ns.Media.Font("fira") and sameSize == own and flags == ownFlags, "countdown: numbers take the font, size and outline stay")
+    check(ns.Style.CountdownLook() ~= look, "countdown: another font asks the aura timers for a reload")
+    ns.db.style.countdownFont = "default"
+    ns.RefreshAll()
+    check(fontString:GetFont() == ownFont, "countdown: Game Default puts the game's font back")
     clean("countdown")
 end
 section_countdown_size()

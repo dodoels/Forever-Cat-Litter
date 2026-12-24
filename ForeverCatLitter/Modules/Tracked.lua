@@ -182,7 +182,7 @@ local function MakeIcon(parent)
     end
     Style.ApplyIconLook(icon)
     Style.ApplyTenths(icon.cooldown)
-    Style.ApplyCountdownSize(icon.cooldown)
+    Style.ApplyCountdownText(icon.cooldown)
     icon.texture:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     Style.CropIcon(icon.texture)
     icon.count = CountText(icon, icon, math.max(8, math.floor(cfg.size * 0.42 + 0.5)), "BOTTOMRIGHT")
@@ -252,7 +252,7 @@ local function Signature(key)
         parts = { cfg.height, cfg.width > 0 and cfg.width or db.hud.width, cfg.gap, cfg.showIcon, cfg.showName,
             cfg.showTime, cfg.showStacks, Style.Color(cfg.color) }
     end
-    for _, value in ipairs({ db.icons.shape, db.icons.overlay, db.icons.tenthsBelow, db.icons.countdownSize,
+    for _, value in ipairs({ db.icons.shape, db.icons.overlay, db.icons.tenthsBelow, Style.CountdownLook(),
         db.style.barTexture, db.style.font, db.style.textFont, db.style.fontSize, db.style.borderSize }) do
         parts[#parts + 1] = value
     end

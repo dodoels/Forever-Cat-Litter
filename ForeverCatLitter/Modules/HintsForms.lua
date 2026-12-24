@@ -36,7 +36,8 @@
 --
 --   Bear
 --     Primal Bite   ready and rage at its cost
---     Maul          check mark when queued; gold border when unqueued and affordable.
+--     Maul          check mark when queued (maulQueued); gold border when unqueued and
+--                   affordable (maul). Both only with a living enemy as the target.
 --                   While Primal Bite is ready, reserve rage for both. The player's own
 --                   rage floor (hints.bear.maulRage) applies too.
 --     Enrage        ready and too little rage for Lacerate. Off by default: PR 1256 took Enrage
@@ -133,7 +134,7 @@ end
 local DEFS = {
     { key = "primalBite", form = "bear", spell = PRIMAL_BITE, on = function() return Bear().primalBite end, power = RAGE,
         band = function() local c = Cost(PRIMAL_BITE, RAGE); return c, nil end },
-    { key = "maul", form = "bear", spell = MAUL, on = function() return Bear().maul end, power = RAGE,
+    { key = "maul", form = "bear", spell = MAUL, on = function() return Bear().maul or Bear().maulQueued end, power = RAGE,
         band = function() return MaulRage(), nil end },
     { key = "enrage", form = "bear", spell = ENRAGE, on = function() return Bear().enrage end, power = RAGE,
         band = function() local c = NextAttackCost(); if c then return 0, c end end },
@@ -215,9 +216,10 @@ local function UpdateMaulState(frame)
         local dead = UnitIsDeadOrGhost("target")
         target = not ns.IsSecret(dead) and not dead
     end
-    frame:SetShown(target and queued ~= nil)
-    maulQueuedMark:SetShown(target and queued == true)
-    if target and queued == false then
+    frame:SetShown(target)
+    maulQueuedMark:SetShown(target and queued == true and Bear().maulQueued)
+    -- A queue state that can't be read counts as not queued: the border then works without it.
+    if target and not queued and Bear().maul then
         return true
     end
     frame.ring:SetAlpha(0)
@@ -232,9 +234,10 @@ local function UpdateDef(def)
     if ns.Forms.IsPreview() then
         frame:Show()
         if def == maulHint then
-            maulQueuedMark:Hide()
+            -- Both can't be up at once: the border, or the check when only that is on.
+            maulQueuedMark:SetShown(not Bear().maul)
         end
-        frame.ring:SetAlpha((def == maulHint or def.key == "primalBite" or def.key == "innervate") and 1 or 0)
+        frame.ring:SetAlpha(((def == maulHint and Bear().maul) or def.key == "primalBite" or def.key == "innervate") and 1 or 0)
         return
     end
     if def == maulHint then

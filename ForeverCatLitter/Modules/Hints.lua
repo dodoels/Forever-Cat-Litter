@@ -726,6 +726,10 @@ local debuffs = {
             end
             return H().faerieFireIn[kind]
         end, window = function() return H().bear.debuffWindow end },
+    -- On the Roar icon the player added. With forceRoar on, that place belongs to the timer icon
+    -- of the cooldown row instead (bearTimers below).
+    demoRoar = { form = "bear", shared = true, ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
+        on = function() return H().bear.demoRoar and not H().bear.forceRoar end, window = function() return H().bear.debuffWindow end },
     -- Moonfire and Insect Swarm: in every form that can cast them (game data, Core/Stances.lua:
     -- caster and moonkin), not moonkin only (player report, 2026-12-08: a caster-form balance
     -- spec saw the icons without the time left; owner: show them where they can be cast).
@@ -748,8 +752,9 @@ local function WithSameSlot(ranks, extra)
     return list
 end
 debuffs.faerieFire.ranks = WithSameSlot(RANKS.FaerieFire, S.SAME_SLOT.FaerieFire)
+debuffs.demoRoar.ranks = WithSameSlot(RANKS.DemoralizingRoar, S.SAME_SLOT.DemoralizingRoar)
 local bearTimers = {
-    demoRoar = { shared = true, ranks = WithSameSlot(RANKS.DemoralizingRoar, S.SAME_SLOT.DemoralizingRoar),
+    demoRoar = { shared = true, ranks = debuffs.demoRoar.ranks,
         filter = "HARMFUL", window = function() return H().bear.debuffWindow end,
         sortMethod = AuraContainerSortMethod and AuraContainerSortMethod.ExpirationOnly,
         sortDirection = AuraContainerSortDirection and AuraContainerSortDirection.Reverse },

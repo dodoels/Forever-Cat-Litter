@@ -127,11 +127,14 @@ Each has a switch; each form has a master switch (`hints.bear.enabled`, `hints.m
 | Form | Hint | Shows | When (APL source) |
 |---|---|---|---|
 | Bear | Primal Bite | gold border | off cooldown and rage ≥ its cost |
-| Bear | Maul | gold border | Maul affordable (and rage ≥ `maulRage`, the player's own floor, 0 by default; upstream PR 1256 dropped "Maul minimum rage"); while Primal Bite is ready, rage ≥ Maul + Primal Bite ("Maul leaves rage for a nearby Primal Bite") |
+| Bear | Maul | gold border | Maul affordable (and rage ≥ `maulRage`, the player's own floor, 0 by default; upstream PR 1256 dropped "Maul minimum rage"); while Primal Bite is ready, rage ≥ Maul + Primal Bite ("Maul leaves rage for a nearby Primal Bite"). Only while Maul is not queued and the target is a living enemy |
+| Bear | Maul queued (`maulQueued`) | green check | Maul is the current spell (`IsCurrentSpell`), target a living enemy |
 | Bear | Enrage | gold border | off by default (upstream PR 1256: Enrage is prepull only). When on: off cooldown, Lacerate known and rage below Lacerate's cost |
 | Bear | Lacerate | time left, red border | ≤ `lacerateWindow` (3 s, "Lacerate refresh window") |
 | Bear | Faerie Fire, Demoralizing Roar | time left (anyone's), red border | ≤ `debuffWindow` |
 | Every form | Faerie Fire (`hints.faerieFireIn`, Bear: `bear.faerieFire`) | time left (anyone's), red border | ≤ `bear.debuffWindow` |
+| Bear | Attack power reduction (`forceRoar`, off by default) | its own icon in the top cooldown row, or in place of the player's Roar icon: longest time left (anyone's), red while an enemy target has none | works without the master switch |
+| Bear | Greater Stoneshield Potion (`stoneshieldTimer`, off by default) | its own icon in the top cooldown row: armor buff (17540) time left, dim while it is not up | works without the master switch |
 | Bear | Barkskin / Frenzied Regeneration | gold border | off cooldown and health ≤ 60% / ≤ 28% |
 | Bear | rage bar marks | Maul threshold, Primal Bite cost | |
 | Moonkin | Moonfire, Insect Swarm | time left, red border | ≤ `dotWindow` (APL recasts when gone) |

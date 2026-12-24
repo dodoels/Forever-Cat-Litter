@@ -286,6 +286,7 @@ ns.DEFAULTS = {
             enabled = true,
             primalBite = true, -- gold: ready and enough rage
             maul = true, -- gold: Maul affordable (with Primal Bite ready, enough rage for both)
+            maulQueued = true, -- a green check on Maul while it is queued
             -- The player's own extra floor. 0: as soon as Maul is affordable, as the APL has it
             -- since upstream PR 1256 dropped "Maul minimum rage" (20).
             maulRage = 0,
@@ -294,8 +295,11 @@ ns.DEFAULTS = {
             lacerate = true, -- timer, red border when about to expire
             lacerateWindow = 3, -- the addon's own: the APL no longer refreshes Lacerate on a window
             faerieFire = true, -- timer on the target (anyone's), red border when about to expire
-            demoRoar = true, -- shared attack power reduction timer and missing warning
-            stoneshield = true, -- Greater Stoneshield Potion armor buff
+            demoRoar = true, -- the same for Demoralizing Roar, on the icon the player added
+            -- Icons the addon puts in the top cooldown row by itself. Off: only the player adds
+            -- icons the Cooldown Manager does not offer (owner, 2026-12-24).
+            forceRoar = false, -- attack power reduction on the target, red while missing
+            stoneshieldTimer = false, -- Greater Stoneshield Potion armor buff
             debuffWindow = 3,
             defensives = true, -- Barkskin / Frenzied Regeneration when health is low
             barkskinHealth = GD.bear.barkskinHealth,

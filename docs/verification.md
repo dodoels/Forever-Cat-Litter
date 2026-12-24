@@ -55,6 +55,10 @@ hints sat in their own row; paw combo points were tiny and bunched.
 - [ ] Bear: Primal Bite, Maul, Enrage borders light at the right rage in combat; Maul waits for
       rage for both while Primal Bite is ready.
 - [ ] Bear: Lacerate, Faerie Fire, Demoralizing Roar timers sit on their icons; red near the end.
+- [ ] Bear: Maul's green check comes on when it is queued and goes after the swing; the gold border
+      is off meanwhile.
+- [ ] Bear, switched on: the Roar icon in the top row is red on an enemy without a reduction, shows
+      the time left with one; the Stoneshield icon counts down after the potion.
 - [ ] Bear: Barkskin / Frenzied Regeneration light at low health (`UnitHealthPercent` curve).
 - [ ] Five-second rule (2026-12-03, off by default): switch it on, cast in caster form, shift to
       cat inside five seconds: the shade follows to the second row's mana bar and ends on time.

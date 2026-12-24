@@ -944,6 +944,22 @@ local function section_bear_moonkin()
     check(maulMark:IsVisible() and alphaOf(defs.maul.frame.ring) == 0, "bear: a queued Maul rank replaces the border with a check")
     setPower(RAGE, 5, "RAGE")
     check(maulMark:IsVisible(), "bear: the check remains when rage falls below the queue threshold")
+    -- The check and the border have a switch each (owner, 2026-12-24).
+    ns.db.hints.bear.maulQueued = false
+    ns.RefreshAll()
+    check(not maulMark:IsShown() and alphaOf(defs.maul.frame.ring) == 0, "bear: check switched off: nothing on a queued Maul")
+    ns.db.hints.bear.maulQueued, ns.db.hints.bear.maul = true, false
+    ns.RefreshAll()
+    check(maulMark:IsVisible(), "bear: the check works with the border switched off")
+    state.currentSpell = nil
+    Mock.Fire("ACTIONBAR_UPDATE_STATE")
+    setPower(RAGE, 60, "RAGE")
+    check(not maulMark:IsShown() and alphaOf(defs.maul.frame.ring) == 0, "bear: border switched off: dark with rage to spare")
+    ns.db.hints.bear.maul = true
+    state.currentSpell = 6808
+    ns.RefreshAll()
+    Mock.Fire("ACTIONBAR_UPDATE_STATE")
+    setPower(RAGE, 5, "RAGE")
     state.targetDead = true
     Mock.Fire("UNIT_FLAGS", "target")
     check(not maulMark:IsVisible() and not defs.maul.frame:IsShown(), "bear: neither Maul indicator on a dead target")
@@ -2486,6 +2502,7 @@ local function section_others_mark()
     local plus = others and others.__button and others.__button.othersPlus
     check(plus ~= nil and plus:GetText() == "+", "others: its button shows a +")
     check(others and others.__maxFrames == 1, "others: on by default")
+    check(hints.debuffs.demoRoar.shared == true, "others: Demoralizing Roar too (built once its icon is in a row)")
     check(hints.debuffs.rip.othersContainer == nil, "others: not on our own bleeds")
     local function has(list, id)
         for _, v in ipairs(list) do
@@ -2495,6 +2512,9 @@ local function section_others_mark()
         end
         return false
     end
+    check(has(hints.debuffs.demoRoar.ranks, 11556) and has(hints.debuffs.demoRoar.ranks, 19285)
+        and has(hints.debuffs.demoRoar.ranks, 440667) and has(hints.debuffs.demoRoar.ranks, 9898),
+        "others: Roar's timer counts Demoralizing Shout, Hex of Weakness and Vindication (same slot in the sim)")
     check(has(ff.ranks, 11717) and has(ff.ranks, 770), "others: Faerie Fire's timer counts Curse of Recklessness")
     ns.db.hints.othersMark = false
     Mock.Fire("PLAYER_TARGET_CHANGED")
@@ -2511,6 +2531,32 @@ local function section_bear_timers()
     ns.db.cdTop.source = "custom"
     ns.db.cdTop.list = {}
     ns.db.cdBottom.enabled = false
+    local bear = ns.db.hints.bear
+    local roarTimer = ns.modules.Hints.debuffs.demoRoar
+    check(bear.forceRoar == false and bear.stoneshieldTimer == false and bear.maulQueued == true, "bear slots: both icons off by default, Maul's check on")
+    -- Owner, 2026-12-24: no icon in a row unless the player asks for it.
+    setForm(8)
+    check(#row.displayEntries == 0 and next(row.timerIcons) == nil, "bear slots: switched off, nothing is added in Bear Form")
+    local knewRoar = state.known[99]
+    state.known[99] = true
+    ns.db.cdTop.list = { 99 }
+    ns.RefreshAll()
+    local own = row.icons[1]
+    check(#row.displayEntries == 1 and not row.displayEntries[1].timer and roarTimer.icon == own and roarTimer.holder:IsShown(),
+        "bear slots: switched off, a Roar icon the player added keeps its own timer")
+    bear.forceRoar = true
+    ns.RefreshAll()
+    check(#row.displayEntries == 1 and row.displayEntries[1].timer == "demoRoar" and row.icons[1] == row.timerIcons.demoRoar
+        and not own:IsShown() and not roarTimer.holder:IsShown(), "bear slots: switched on, it takes that icon's place, one timer only")
+    check(#row.entries == 1 and not row.entries[1].timer, "bear slots: the player's list is left alone")
+    bear.forceRoar = false
+    ns.RefreshAll()
+    check(#row.displayEntries == 1 and row.icons[1] == own and own:IsShown() and not row.timerIcons.demoRoar:IsShown() and roarTimer.holder:IsShown(),
+        "bear slots: switched off again, the player's icon is back")
+    ns.db.cdTop.list = {}
+    state.known[99] = knewRoar
+    setForm(1)
+    bear.forceRoar, bear.stoneshieldTimer = true, true
     ns.RefreshAll()
     local roar, potion = row.timerIcons.demoRoar, row.timerIcons.stoneshield
     check(not roar:IsShown() and not potion:IsShown(), "bear slots stay hidden in Cat Form")
@@ -2541,6 +2587,9 @@ local function section_bear_timers()
     check(debuff.__rereads == rereads + 1 and roar.texture.__vertex[1] == 0.45, "target change refreshes AP aura and clears the warning")
     setForm(1)
     check(not roar:IsShown() and not potion:IsShown(), "bear slots disappear when leaving form")
+    setCombat(false)
+    bear.forceRoar, bear.stoneshieldTimer = false, false
+    ns.RefreshAll()
     clean("bear timers")
 end
 section_bear_timers()

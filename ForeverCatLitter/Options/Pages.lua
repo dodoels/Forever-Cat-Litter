@@ -570,20 +570,6 @@ end)
 ---------------------------------------------------------------------------------------------------
 UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(page)
     local L = ns.L
-    page:Header(L["TIMERS ON THE TARGET"], L["How long your bleeds and debuffs have left"])
-    page:Note(L["Time left on the target, on the icon of the ability in your cooldown rows. These don't depend on the rotation hints below: each has its own switch."])
-    page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
-    page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
-    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Shows once Pounce is in a cooldown row (Cooldowns > Add from the druid list)."])
-    page:Toggle(L["Lacerate: time left, red border when about to expire"], "hints.bear.lacerate")
-    page:Slider(L["Lacerate warning (seconds left)"], "hints.bear.lacerateWindow", 1, 8, 0.5, "%.1f")
-    page:Toggle(L["Demoralizing Roar: time left on the target (Demoralizing Shout, Hex of Weakness, Demoralizing Screech and Vindication count too)"], "hints.bear.demoRoar",
-        L["The Roar icon turns red when an enemy target has no attack power reduction."])
-    page:Slider(L["Faerie Fire / Demoralizing Roar warning (seconds left)"], "hints.bear.debuffWindow", 1, 8, 0.5, "%.1f")
-    page:Toggle(L["Moonfire: time left, red border when about to expire"], "hints.moonkin.moonfire")
-    page:Toggle(L["Insect Swarm: time left, red border when about to expire"], "hints.moonkin.insectSwarm")
-    page:Slider(L["Moonfire / Insect Swarm warning (seconds left)"], "hints.moonkin.dotWindow", 0.5, 6, 0.5, "%.1f")
-
     page:Header(L["FAERIE FIRE"], L["How long Faerie Fire has left"])
     page:Note(L["Faerie Fire's time left on the target on its icon, red border near the end. Anyone's counts, and Curse of Recklessness too (only one of them applies). The warning time is the one under Bear."])
     page:Toggle(L["In Cat Form"], "hints.faerieFireIn.cat")
@@ -595,8 +581,6 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Color(L["Colour of the +"], "hints.othersColor", false)
 
     page:Header(L["AURA TIMERS"], L["Stack counts on the timers"])
-    page:Toggle(L["Greater Stoneshield Potion: armor buff time left"], "hints.bear.stoneshield",
-        L["In Bear Form, the potion icon dims when the armor buff expires."])
     page:Toggle(L["Show stacks with the time left"], "hints.showStacks", L["On every aura timer whose aura stacks, such as Lacerate. Shown from 2 stacks. Takes effect after a /reload."])
 
     page:Header(L["NO BLEEDS"], L["Marks enemies that don't take bleeds"])
@@ -610,8 +594,12 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Header(L["RANGE"], L["Skills turn a colour when you're too far"])
     page:Toggle(L["Tint abilities the target is out of range of"], "hints.outOfRange", L["On the cooldown icons, in every form, with the colour the game's Cooldown Manager uses. Abilities without a range are left alone. In dungeons the game sometimes hides the range: then nothing is tinted."])
 
-    page:Header(L["CAT ROTATION HINTS"], L["What to press next in Cat Form"])
+    page:Header(L["CAT ROTATION HINTS"], L["Timers, and what to press next in Cat Form"])
     page:Note(L["A hint is a highlighted border on the cooldown icon of the ability it is about, plus marks on the energy bar. Nothing scrolls and there is no extra row. A hint only shows if its ability is in one of your cooldown rows: track Ferocious Bite and Shifting Power in the game's Cooldown Manager."])
+    page:Note(L["The timers show on the ability's icon in your cooldown rows. Each has its own switch and works without the rotation hints below."])
+    page:Toggle(L["Rip: time left, red border when about to expire"], "hints.showRip")
+    page:Toggle(L["Rake: time left, red border when about to expire"], "hints.showRake")
+    page:Toggle(L["Pounce: time left on its bleed"], "hints.showPounce", L["The game's Cooldown Manager can't show it (the bleed is another spell than Pounce). Shows once Pounce is in a cooldown row (Cooldowns > Add from the druid list)."])
     page:Toggle(L["Enable hints (Cat Form)"], "hints.enabled")
     page:Toggle(L["Bite: gold border when energy is reached for your combo points"], "hints.showBite")
     page:Toggle(L["Pool: blue border on Bite while energy is still short"], "hints.showPool", L["With 4 or more combo points and less energy than Bite needs: stop spending."])
@@ -633,12 +621,23 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Slider(L["Rip warning (seconds left)"], "hints.ripWindow", 1, 8, 0.5, "%.1f")
     page:Slider(L["Rake warning (seconds left)"], "hints.rakeWindow", 1, 8, 0.5, "%.1f")
 
-    page:Header(L["BEAR ROTATION HINTS"], L["What to press next in Bear Form"])
+    page:Header(L["BEAR ROTATION HINTS"], L["Timers, and what to press next in Bear Form"])
     page:Note(L["From the wowsims Forever bear rotation. Track the abilities in the game's Cooldown Manager for their borders to show."])
+    page:Note(L["The timers show on the ability's icon in your cooldown rows. Each has its own switch and works without the rotation hints below."])
+    page:Toggle(L["Always show Demoralizing Roar in the top cooldown row (time left)"], "hints.bear.forceRoar",
+        L["In Bear Form, even if you didn't add its icon. Anyone's attack power reduction counts, the longest one shows, and the icon turns red when an enemy target has none."])
+    page:Toggle(L["Show Greater Stoneshield Potion in the top cooldown row (armor buff time left)"], "hints.bear.stoneshieldTimer",
+        L["In Bear Form. The icon is dim while the buff is not up."])
+    page:Toggle(L["Lacerate: time left, red border when about to expire"], "hints.bear.lacerate")
+    page:Slider(L["Lacerate warning (seconds left)"], "hints.bear.lacerateWindow", 1, 8, 0.5, "%.1f")
+    page:Toggle(L["Demoralizing Roar: time left on the target (Demoralizing Shout, Hex of Weakness, Demoralizing Screech and Vindication count too)"], "hints.bear.demoRoar",
+        L["On the Demoralizing Roar icon you added to a cooldown row (Cooldowns > Add from the druid list)."])
+    page:Slider(L["Faerie Fire / Demoralizing Roar warning (seconds left)"], "hints.bear.debuffWindow", 1, 8, 0.5, "%.1f")
     page:Toggle(L["Enable hints (Bear Form)"], "hints.bear.enabled")
+    page:Toggle(L["Maul: green check while it is queued"], "hints.bear.maulQueued", L["Needs Maul in a cooldown row and a living enemy as your target."])
     page:Toggle(L["Primal Bite: gold border when ready and rage is enough"], "hints.bear.primalBite")
-    page:Toggle(L["Maul: green check when queued, gold border when you should queue it"], "hints.bear.maul",
-        L["While Primal Bite is ready, Maul waits until there is rage for both."])
+    page:Toggle(L["Maul: gold border at the rage threshold"], "hints.bear.maul",
+        L["While Primal Bite is ready, Maul waits until there is rage for both. Not while Maul is queued or without a living enemy as your target."])
     page:Slider(L["Maul rage threshold"], "hints.bear.maulRage", 0, 60, 1, "%d", L["0: as soon as Maul is affordable. With Primal Bite ready, the border always waits for enough rage for both."])
     page:Toggle(L["Enrage: gold border when rage is short for Lacerate"], "hints.bear.enrage", L["Off by default: the wowsims bear rotation only uses Enrage before the pull."])
     page:Toggle(L["Barkskin and Frenzied Regeneration when health is low"], "hints.bear.defensives")
@@ -646,7 +645,11 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Slider(L["Frenzied Regeneration at or below (health %)"], "hints.bear.frenziedHealth", 5, 100, 1, "%d")
     page:Toggle(L["Marks on the rage bar"], "hints.bear.ticks", L["The Maul threshold and Primal Bite's cost."])
 
-    page:Header(L["MOONKIN ROTATION HINTS"], L["What to press next in Moonkin Form"])
+    page:Header(L["MOONKIN ROTATION HINTS"], L["Timers, and what to press next in Moonkin Form"])
+    page:Note(L["The timers show on the ability's icon in your cooldown rows. Each has its own switch and works without the rotation hints below."])
+    page:Toggle(L["Moonfire: time left, red border when about to expire"], "hints.moonkin.moonfire", L["In caster form too."])
+    page:Toggle(L["Insect Swarm: time left, red border when about to expire"], "hints.moonkin.insectSwarm", L["In caster form too."])
+    page:Slider(L["Moonfire / Insect Swarm warning (seconds left)"], "hints.moonkin.dotWindow", 0.5, 6, 0.5, "%.1f")
     page:Toggle(L["Enable hints (Moonkin Form)"], "hints.moonkin.enabled")
     page:Toggle(L["Eclipse: gold border on Starfire while charges are up"], "hints.moonkin.eclipse", L["Needs Starfire in a cooldown row: Cooldowns, Add from the druid list."])
     page:Toggle(L["Innervate: gold border when ready and mana is low"], "hints.moonkin.innervate")

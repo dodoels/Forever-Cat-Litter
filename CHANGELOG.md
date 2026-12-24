@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.4
+
+- Bear: a green check on Maul while it is queued (NerdEgghead). Maul's gold border now waits for a
+  living enemy as your target and goes away once Maul is queued. A switch each.
+- Bear, off by default: Demoralizing Roar in the top cooldown row even if you didn't add its icon.
+  It shows the longest attack power reduction on the target, anyone's, and turns red when an enemy
+  has none (NerdEgghead).
+- Bear, off by default: the time left on Greater Stoneshield Potion's armor buff, in the top
+  cooldown row (NerdEgghead).
+- Options: the timers on the target moved to the cat, bear and moonkin sections of Rotation Hints.
+
 ## 1.9.3
 
 - Health bar: its text (value, percent, or both) now shows on a bar from 5 high, in a smaller

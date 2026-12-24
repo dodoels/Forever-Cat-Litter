@@ -59,10 +59,13 @@ local ROWS = {
     cdBottom = { native = "utility", catalogue = "bottom", up = false },
 }
 
+-- rowKey -> { holder, icons = {}, entries = {}, displayEntries = {}, lines = 0, ... }
+-- entries is the player's list; displayEntries adds the bear timers switched on below.
 local rows = {}
+-- Aura timers with an icon of their own in Bear Form; `switch` is the key in hints.bear.
 local BEAR_TIMERS = {
-    { key = "demoRoar", id = ns.GameData.ranks.DemoralizingRoar[1] },
-    { key = "stoneshield", id = S.GREATER_STONESHIELD },
+    { key = "demoRoar", switch = "forceRoar", id = ns.GameData.ranks.DemoralizingRoar[1] },
+    { key = "stoneshield", switch = "stoneshieldTimer", id = S.GREATER_STONESHIELD },
 }
 
 ---------------------------------------------------------------------------------------------------
@@ -649,7 +652,7 @@ local function PrepareBearTimerIcons(row, size)
         return
     end
     for _, timer in ipairs(BEAR_TIMERS) do
-        if ns.db.hints.bear[timer.key] then
+        if ns.db.hints.bear[timer.switch] then
             local icon = row.timerIcons[timer.key]
             if not icon then
                 icon = CreateIcon(row.holder)
@@ -770,7 +773,7 @@ local function BearTimerEntries(entries, fallback)
     end
     for _, timer in ipairs(BEAR_TIMERS) do
         local icon = rows[fallback].timerIcons[timer.key]
-        if ns.db.hints.bear[timer.key] and (timer.key ~= "demoRoar" or not PlaceRoarTimer(entries))
+        if ns.db.hints.bear[timer.switch] and (timer.key ~= "demoRoar" or not PlaceRoarTimer(entries))
             and icon and icon.timerReady then
             table.insert(entries[fallback], { kind = "aura", id = timer.id, timer = timer.key })
         end

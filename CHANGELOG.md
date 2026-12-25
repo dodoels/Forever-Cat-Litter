@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.7
 
 - New switch, off by default: "Use the Cooldown Manager's sounds" (Sound Settings). Plays the sound
   alerts you set in the game's Cooldown Manager, spell names read aloud included; the game stops

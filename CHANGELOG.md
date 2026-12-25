@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New switch, off by default: "Use the Cooldown Manager's sounds" (Sound Settings). Plays the sound
+  alerts you set in the game's Cooldown Manager, spell names read aloud included; the game stops
+  playing them once its own display is hidden.
+- The Cast Sounds page is now called Sound Settings.
+
 ## 1.9.6
 
 - Tracked Buffs and Tracked Bars: "Fixed places", off by default. Every buff keeps its own place, in

@@ -982,7 +982,7 @@ UI.RegisterPage("trackedbars", function() return ns.L["Tracked Bars"] end, funct
     TrackedForms(page, "bars")
 end)
 
-UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(page)
+UI.RegisterPage("sounds", function() return ns.L["Sound Settings"] end, function(page)
     local L = ns.L
     local Sounds = ns.modules.CastSounds
     local db = ns.db.sounds
@@ -993,7 +993,25 @@ UI.RegisterPage("sounds", function() return ns.L["Cast Sounds"] end, function(pa
 
     -- The intro never folds; the sounds the player added are drawn apart from the addon's own
     -- sections, and the "On your casts" header went (owner, 2026-12-04).
-    page:Header(L["CAST SOUNDS"], nil, { fixed = true })
+    page:Header(L["SOUND SETTINGS"], nil, { fixed = true })
+    page:Toggle(L["Use the Cooldown Manager's sounds"], { get = function() return db.inheritCDM end, set = function(value)
+        db.inheritCDM = value
+        Rebuild()
+    end }, L["Plays the sound alerts you set in the game's Cooldown Manager, spell names read aloud included. The game stops playing them once its own display is hidden. Change them in the game's Cooldown Manager; while the game's display is on, it plays them itself."])
+    if db.inheritCDM then
+        local count, limited, never = ns.modules.CdmAlerts.Summary()
+        if ns.modules.NativeCDM.DisplayEnabled() and count == 0 then
+            page:Note(L["The game's own cooldown display is on, so the game plays its alerts itself."])
+        else
+            page:Note(string.format(L["Sound alerts found in the Cooldown Manager: %d."], count))
+        end
+        if #limited > 0 then
+            page:Note(string.format(L["Can't be told in combat, so these may only sound out of combat: %s."], table.concat(limited, ", ")))
+        end
+        if #never > 0 then
+            page:Note(string.format(L["\"About to run out\" alerts can't be played, the game hides the time left from addons: %s."], table.concat(never, ", ")))
+        end
+    end
     page:Note(L["Play a sound file of your own: when you cast a spell (a click when Rip goes out), when a cooldown is ready again (a chime for Shifting Power), or when your target starts casting (time to interrupt). Each sound has a spell, a file, when it plays, a channel and a note of your own."])
     page:Note(string.format(L["Sound files: .ogg, .wav or .mp3, placed anywhere inside the game folder (_forever_). Write the path from there, for example %s. You can also paste the full path from Explorer; the part before \"Interface\" is removed. A file added while the game is running may need a /reload, or a restart of the game, before it plays."],
         Sounds.FOLDER .. "rip.ogg"))

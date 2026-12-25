@@ -174,7 +174,7 @@ Pages, in groups (owner, 2026-12-03; `ORDER` in `Options/Window.lua`):
 | Start | Welcome |
 | The HUD as a whole | General and Appearance (one page: HUD, position, visibility, block order, textures and fonts, borders, icons, colours, then language and window) |
 | What the HUD shows | Resource Bars, Cooldowns, Buffs (Tracked Buffs), Tracked Bars, Clearcasting Alert, Shapeshift Counter |
-| Help while playing | Rotation Hints, Cast Sounds |
+| Help while playing | Rotation Hints, Sound Settings |
 | Other addons and profiles | EllesmereUI Support, Profiles |
 | | About |
 
@@ -197,7 +197,8 @@ new to all this (owner, 2026-12-04). The sounds the player added are drawn apart
 own sections (grey title, a bar on the left) and keep their folded state by their place in the
 list; a sound just added starts open.
 
-Cast Sounds plays on four moments: the cast succeeds, the cast or channel starts, the spell's
+Sound Settings (Cast Sounds until 2026-12-25) starts with the switch for the Cooldown Manager's own
+sound alerts. Its sounds play on four moments: the cast succeeds, the cast or channel starts, the spell's
 cooldown is ready (isActive / isOnGCD are never secret), or a hostile target starts casting. The
 last has no spell to choose: an enemy's spell ID is secret while unit casts are restricted.
 What the player opened or folded stays so for the session. Opening the window starts on the welcome page.

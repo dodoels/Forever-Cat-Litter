@@ -54,6 +54,9 @@ local function Status()
     for _, line in ipairs(ns.modules.Tracked.Diagnose()) do
         ns.Print(line)
     end
+    local alerts, limited, never, held = ns.modules.CdmAlerts.Summary()
+    ns.Print(string.format("CDM sounds: %s, alerts %d, registered %d, out of combat only %d, unsupported %d",
+        tostring(ns.db.sounds.inheritCDM), alerts, held, #limited, #never))
     -- Aura timers: built, on an icon, shown; and any setup problem (for bug reports).
     local Hints = ns.modules.Hints
     local keys = {}

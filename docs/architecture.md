@@ -34,6 +34,7 @@ ForeverCatLitter/
   Modules/Cooldowns.lua      cdTop / cdBottom icon rows
   Modules/Hints.lua          cat hint borders, energy bar marks, aura timers of every form, no-bleed X
   Modules/HintsForms.lua     bear and moonkin borders from rage / mana / health, their bar marks
+  Modules/CdmAlerts.lua      the Cooldown Manager's sound alerts, played while its display is hidden
   Modules/CastSounds.lua     "when I cast X, play sound file Y" rules
   Modules/Layout.lua         stacks blocks around the main bar
   Modules/Mover.lua          unlock mode drag handle
@@ -43,7 +44,7 @@ ForeverCatLitter/
   Options/Window.lua   the window, sidebar in groups (ORDER), preview strip at the bottom, scrolling
   Options/Pages.lua    twelve pages: Welcome, General, Appearance (incl. Icons), Resource Bars (incl. combo
                        points), Shapeshift Counter, Clearcasting, Rotation Hints, Cooldowns,
-                       Cast Sounds, EllesmereUI, Profiles, About
+                       Sound Settings, EllesmereUI, Profiles, About
   Options/Onboarding.lua first-login prompt (turn overlapping displays off, this character only),
                        the game's display hidden per character, tracking reminder
   Options/Commands.lua /miao

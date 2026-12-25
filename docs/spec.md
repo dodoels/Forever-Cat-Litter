@@ -180,6 +180,16 @@ Dialog, Ambience, Music) and a free-text note. A master switch turns them all of
   stack. Casts whose spell ID is secret are ignored.
 - The sound files are the player's own; the addon ships none.
 
+## The Cooldown Manager's sounds
+
+`sounds.inheritCDM`, off by default, first on the Sound Settings page (owner, 2026-12-25). Plays the
+sound alerts, text to speech included, that the player set in the game's Cooldown Manager, for every
+list the game isn't showing; a shown list plays its own. Limits, told on the page: a spoken alert for
+a buff that isn't cast by the player (Clearcasting aside), or for any aura's end, needs readable auras
+(out of combat); "about to run out" can't be played. A sound on the player's debuff follows the cast,
+so it also plays on a refresh or a miss; the end of a debuff can be another druid's. Glows are not
+covered.
+
 ## Class gate
 
 Druid only. On any other class the addon creates no frame, registers no event, defines no slash

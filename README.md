@@ -99,7 +99,7 @@ The same idea in the other forms, from the wowsims bear and balance rotations.
 
 ### 🔊 Cast sounds
 Your own sound files on your own spells: a click when Rip goes out, a chime on Shifting Power.
-Add as many as you like in the **Cast Sounds** tab: pick the spell, point to an `.ogg`, `.wav` or `.mp3`
+Add as many as you like in the **Sound Settings** tab: pick the spell, point to an `.ogg`, `.wav` or `.mp3`
 inside the game folder, choose when it plays, test it, and leave yourself a note.
 
 ### ⏱️ Cooldown rows

@@ -294,6 +294,19 @@ game.*
 | `UnitCreatureType("target")` is plain (unit identity), second return the creature type ID (Elemental 4, Undead 6, Mechanical 9) | assumed; a secret or missing value is read as "not immune" |
 | `CreateMaskTexture` / `AddMaskTexture` on our own icon textures; `Cooldown:SetSwipeTexture(mask)`, `SetUseCircularEdge` | long-standing API; not yet seen on Forever |
 
+## The Cooldown Manager's sound alerts
+
+Used by `Modules/CdmAlerts.lua` (2026-12-25). Nothing here has been seen in game yet.
+
+| Fact | Source |
+|---|---|
+| A hidden viewer plays no alerts: `CooldownViewerMixin:OnHide` unregisters its events, and alerts fire from the viewer's items | source (`CooldownViewer.lua`, forever e52e9b1) |
+| `CooldownViewerSettings:GetLayoutManager():GetAlerts(cooldownID, AccessOnly)` returns `{ type, event, payload }` records | source (`CooldownViewerSettingsLayoutManager.lua`, `CooldownViewerAlert.lua`); EllesmereUI calls `GetLayoutManager` from addon code |
+| `C_UnitAuras.AddAuraSound(trigger, { unitToken, spellID, soundFileID, outputChannel })`: the client plays a file when an aura comes or goes, in combat too; no caster filter, no text to speech, no "about to run out" | source (generated docs) and reported (ForeverAuras `BlizzardAuraDisplay.lua`) |
+| Frames on AuraContainer buttons can't take OnShow / OnHide scripts, so a button can't tell Lua its aura is up | reported (Catnip `Cooldowns.lua`, `Proc.lua`) |
+| `C_VoiceChat.SpeakText` may be called by addons | source (`AllowedWhenTainted`), reported (ForeverAuras) |
+| The 26 "Short" sounds (kits 3533xx / 3534xx) are not in the Forever client's SoundKitEntry (1.60.1.71619); their files are taken from retail 12.1.7.71586 | wago.tools; whether the Forever client has the files is unverified |
+
 ## Cast events and sound files
 
 | Fact | Confidence |

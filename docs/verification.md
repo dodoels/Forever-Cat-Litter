@@ -6,6 +6,15 @@ What has been checked in the Forever client and what is still open. Record resul
 Setup: `/reload`, then `/miao status` and `/miao debug`. If the HUD is missing, `/miao status`
 prints the last error.
 
+## Cooldown Manager sounds (2026-12-25)
+
+- [ ] With the game's display hidden and "Use the Cooldown Manager's sounds" on, `/miao status` shows
+      the right number of alerts.
+- [ ] In combat: a cooldown's "ready" and "on cooldown" sounds, a buff's sound when it comes and when
+      it goes, a spell name read aloud on a cast and on Clearcasting.
+- [ ] A "Short" sound plays (cooldown and buff).
+- [ ] With the game's display on, every alert plays once.
+
 ## Confirmed by the owner (2026-11-17, version 0.1.0)
 
 - [x] The addon loads and the HUD shows in Cat Form.

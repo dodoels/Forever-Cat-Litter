@@ -356,6 +356,9 @@ ns.DEFAULTS = {
         rules = {},
         -- Fixed sounds (owner, 2026-11-22): a file of the player's own on these moments.
         clearcast = { enabled = false, path = "", channel = "Master" },
+        -- The sound alerts set in the game's Cooldown Manager (CdmAlerts.lua): off by default
+        -- (owner, 2026-12-25).
+        inheritCDM = false,
     },
     cdTop = Row(36, 6, "hide"),
     cdBottom = Row(28, 8, "dim"),

@@ -2661,6 +2661,116 @@ local function section_bear_timers()
 end
 section_bear_timers()
 
+local function section_cdm_sounds()
+    -- A player, 2026-12-25: the Cooldown Manager's sound alerts went silent with its display hidden.
+    local Alerts = ns.modules.CdmAlerts
+    local saved = { cdm = state.cdm, tracked = state.cdmTracked, display = state.cvars.cooldownViewerEnabled,
+        known = state.known[5217], info = C_CooldownViewer.GetCooldownViewerCooldownInfo }
+    check(ns.db.sounds.inheritCDM == false, "cdm sounds: off by default")
+    setCombat(false)
+    setForm(1)
+    Enum.CooldownViewerAlertEventType = { Available = 1, PandemicTime = 2, OnCooldown = 3, ChargeGained = 4, OnAuraApplied = 5, OnAuraRemoved = 6 }
+    Enum.CooldownViewerAlertType = { Sound = 1, Visual = 2 }
+    Enum.CooldownViewerSound = { TextToSpeech = 0, Cat = 1 }
+    Enum.UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 }
+    CooldownViewerSoundData = { [1] = { { soundEnum = 1, soundKitID = 316401 } } }
+    local alerts = {
+        [5217] = { { 1, 1, 1 }, { 1, 3, 0 }, { 2, 1, 1 } }, -- ready: cat; on cooldown: spoken; a glow
+        [16870] = { { 1, 5, 0 }, { 1, 6, 1 } }, -- Clearcasting: spoken when up, cat when gone
+        [1079] = { { 1, 5, 1 }, { 1, 2, 1 } }, -- Rip on the target: cat; about to run out
+        [777001] = { { 1, 5, 1 }, { 1, 6, 0 } }, -- a trinket's proc: cat; spoken when gone
+    }
+    CooldownViewerSettings = { GetLayoutManager = function()
+        return { GetAlerts = function(_, id) return alerts[id] end }
+    end }
+    C_CooldownViewer.GetCooldownViewerCooldownInfo = function(id)
+        local info = saved.info(id)
+        info.selfAura = id ~= 1079
+        return info
+    end
+    local held, handles, spoken, kits = {}, 0, {}, {}
+    C_UnitAuras.AddAuraSound = function(trigger, info)
+        if state.combat then error("AddAuraSound in combat") end
+        handles = handles + 1
+        held[handles] = string.format("%d %s %d %s", trigger, info.unitToken, info.spellID, tostring(info.soundFileID))
+        return handles
+    end
+    C_UnitAuras.RemoveAuraSound = function(handle) held[handle] = nil end
+    C_VoiceChat = { SpeakText = function(_, text) spoken[#spoken + 1] = text end }
+    C_Sound = { PlaySoundWithOptions = function(options) kits[#kits + 1] = options.soundKitID end }
+    local function holds(text)
+        for _, value in pairs(held) do
+            if value == text then return true end
+        end
+        return false
+    end
+    state.known[5217] = true
+    local knewRip = state.known[1079]
+    state.known[1079] = true
+    state.cdm = { essential = { 5217 }, utility = {} }
+    state.cdmTracked = { buff = { { spellID = 16870 }, { spellID = 777001 } }, bar = { { spellID = 1079 } } }
+    state.cvars.cooldownViewerEnabled = false
+
+    ns.RefreshAll()
+    check(next(held) == nil and Alerts.Summary() == 0, "cdm sounds: nothing read or registered while off")
+    ns.db.sounds.inheritCDM = true
+    ns.RefreshAll()
+    local count, limited, never = Alerts.Summary()
+    check(count == 8 and #never == 1 and #limited == 1, "cdm sounds: every sound alert found, the limits told (" .. count .. ")")
+    check(holds("0 player 777001 7466002") and holds("2 player 16870 7466002"), "cdm sounds: buff sounds registered with the client")
+    check(not holds("0 target 1079 7466002"), "cdm sounds: a debuff of ours waits for our cast, not anyone's")
+
+    ns.UI.RebuildPage("sounds")
+    clean("cdm sounds page")
+    Mock.Advance(3)
+    setCombat(true)
+    state.cooldowns[5217] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    check(#spoken == 0, "cdm sounds: the global cooldown is no cooldown")
+    state.cooldowns[5217] = { isActive = true, isOnGCD = false, start = Mock.time, duration = 30 }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    check(#spoken == 1 and spoken[1] == ns.Spells.Name(5217) and #kits == 0, "cdm sounds: on cooldown, the name is read aloud")
+    Mock.Advance(1)
+    state.cooldowns[5217] = nil
+    Mock.Advance(0.3)
+    check(#kits == 1 and kits[1] == 316401, "cdm sounds: ready again, the chosen sound plays once")
+    Mock.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1079)
+    check(#kits == 2, "cdm sounds: Rip cast, its sound plays")
+    ns.Fire("CLEARCAST_CHANGED", true, true)
+    check(#spoken == 2, "cdm sounds: Clearcasting read aloud in combat")
+    ns.Fire("CLEARCAST_CHANGED", false)
+    check(#kits == 2, "cdm sounds: its end is the client's to play, not twice")
+    local before = handles
+    ns.RefreshAll()
+    check(handles == before, "cdm sounds: nothing is registered in combat")
+    setCombat(false)
+    check(handles > before, "cdm sounds: a change in combat is applied after it")
+
+    Mock.Fire("UNIT_AURA", "player", { addedAuras = { { spellId = 777001, auraInstanceID = 5 } } })
+    Mock.Fire("UNIT_AURA", "player", { removedAuraInstanceIDs = { 5 } })
+    check(#spoken == 3 and #kits == 2, "cdm sounds: out of combat a readable buff's end is read aloud")
+
+    state.cvars.cooldownViewerEnabled = true
+    Mock.Fire("CVAR_UPDATE", "cooldownViewerEnabled", "1")
+    check(next(held) == nil and Alerts.Summary() == 0, "cdm sounds: silent while the game shows its own display")
+    state.cvars.cooldownViewerEnabled = false
+    Mock.Fire("CVAR_UPDATE", "cooldownViewerEnabled", "0")
+    check(next(held) ~= nil, "cdm sounds: back when it is hidden again")
+    ns.db.sounds.inheritCDM = false
+    ns.RefreshAll()
+    check(next(held) == nil, "cdm sounds: switched off, nothing stays registered")
+
+    state.known[5217], state.known[1079] = saved.known, knewRip
+    state.cdm, state.cdmTracked, state.cvars.cooldownViewerEnabled = saved.cdm, saved.tracked, saved.display
+    C_CooldownViewer.GetCooldownViewerCooldownInfo = saved.info
+    C_UnitAuras.AddAuraSound, C_UnitAuras.RemoveAuraSound = nil, nil
+    CooldownViewerSettings, CooldownViewerSoundData, C_VoiceChat, C_Sound = nil, nil, nil, nil
+    Enum.CooldownViewerAlertEventType, Enum.CooldownViewerAlertType, Enum.CooldownViewerSound, Enum.UnitAuraSoundTrigger = nil, nil, nil, nil
+    ns.RefreshAll()
+    clean("cdm sounds")
+end
+section_cdm_sounds()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

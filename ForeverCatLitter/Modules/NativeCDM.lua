@@ -169,6 +169,63 @@ function Native.Tracked(which)
     return entries
 end
 
+-- The entries of every list the game isn't showing, for their sound alerts (CdmAlerts.lua):
+-- { cooldownID, spell, slot (an equipped item), selfAura, ids = { every aura ID } }. A list the
+-- game shows plays its alerts itself. When the display's state can't be told, it counts as shown.
+local LISTS = {
+    { "EssentialCooldownViewer", "Essential" }, { "UtilityCooldownViewer", "Utility" },
+    { "BuffIconCooldownViewer", "TrackedBuff" }, { "BuffBarCooldownViewer", "TrackedBar" },
+}
+
+function Native.HiddenEntries()
+    local out = {}
+    if not Native.Available() then
+        return out
+    end
+    local off = Native.DisplayEnabled() == false
+    local hidden = Enum.CooldownViewerVisibleSetting and Enum.CooldownViewerVisibleSetting.Hidden
+    for _, names in ipairs(LISTS) do
+        local viewer, category = _G[names[1]], Enum.CooldownViewerCategory[names[2]]
+        local ids
+        -- "Hidden" in Edit Mode silences one list even with the display on.
+        if off or (viewer and hidden ~= nil and viewer.visibleSetting == hidden) then
+            local ok, list
+            if viewer and viewer.GetCooldownIDs then
+                ok, list = pcall(viewer.GetCooldownIDs, viewer)
+            end
+            if not (ok and type(list) == "table" and not ns.IsSecret(list) and #list > 0) and category ~= nil then
+                ok, list = pcall(C_CooldownViewer.GetCooldownViewerCategorySet, category, false)
+            end
+            ids = ok and type(list) == "table" and not ns.IsSecret(list) and list or nil
+        end
+        for _, cooldownID in ipairs(ids or {}) do
+            local ok, info = pcall(C_CooldownViewer.GetCooldownViewerCooldownInfo, cooldownID)
+            if ok and type(info) == "table" and not ns.IsSecret(info) and (ns.IsSecret(info.isKnown) or info.isKnown ~= false) then
+                local entry = { cooldownID = cooldownID, slot = ns.PlainNumber(info.equipSlot), ids = {},
+                    spell = ns.PlainNumber(info.overrideSpellID) or ns.PlainNumber(info.spellID),
+                    selfAura = ns.IsSecret(info.selfAura) or info.selfAura ~= false }
+                local have = {}
+                local function also(id)
+                    id = ns.PlainNumber(id)
+                    if id and id > 0 and not have[id] then
+                        have[id] = true
+                        entry.ids[#entry.ids + 1] = id
+                    end
+                end
+                also(info.spellID)
+                also(info.overrideSpellID)
+                if type(info.linkedSpellIDs) == "table" and not ns.IsSecret(info.linkedSpellIDs) then
+                    for _, linked in ipairs(info.linkedSpellIDs) do
+                        also(linked)
+                    end
+                end
+                out[#out + 1] = entry
+            end
+        end
+    end
+    return out
+end
+
 -- Is the game's own Cooldown Manager display switched on? nil if it can't be told.
 function Native.DisplayEnabled()
     if C_CVar and C_CVar.GetCVarBool then

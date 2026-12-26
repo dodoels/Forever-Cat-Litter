@@ -151,7 +151,7 @@ local function StopTicker()
     end
 end
 
-local function Tick()
+local Tick = ns.Guard("cast sounds", function()
     local any = false
     for rule in pairs(watching) do
         local info = CooldownOf(rule)
@@ -167,7 +167,7 @@ local function Tick()
     if not any then
         StopTicker()
     end
-end
+end)
 
 -- On SPELL_UPDATE_COOLDOWN (the only time isOnGCD is to be trusted): spells on a real cooldown
 -- start being watched.

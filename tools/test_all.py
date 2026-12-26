@@ -74,18 +74,20 @@ def main():
         ("offline tests", ["glua", "tests/run.lua"]),
         ("class gate", ["glua", "tests/run_other_class.lua"]),
     ]
-    for name, cmd in steps:
-        code, out = run(cmd)
-        last = out.strip().splitlines()[-1] if out.strip() else ""
-        if failed(code, out) or (name == "translations" and not re.search(r"zhCN: \d+ translated, 0 missing", out)):
-            bad.append(name)
-            print("FAIL  %s\n%s" % (name, out))
-        else:
-            print("ok    %-14s %s" % (name, last))
-
     upgrades = sorted(glob.glob(os.path.join(ROOT, "tests", "fixtures", "sv_*.lua"))) + args.save
+    # One pool for everything: the offline tests are the longest single run, so they start first.
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        results = list(pool.map(lambda p: (p, run(["glua", "tests/run_upgrades.lua", p])), upgrades))
+        running = [(name, pool.submit(run, cmd)) for name, cmd in steps]
+        upgrading = [(p, pool.submit(run, ["glua", "tests/run_upgrades.lua", p])) for p in upgrades]
+        for name, job in running:
+            code, out = job.result()
+            last = out.strip().splitlines()[-1] if out.strip() else ""
+            if failed(code, out) or (name == "translations" and not re.search(r"zhCN: \d+ translated, 0 missing", out)):
+                bad.append(name)
+                print("FAIL  %s\n%s" % (name, out), flush=True)
+            else:
+                print("ok    %-14s %s" % (name, last), flush=True)
+        results = [(p, job.result()) for p, job in upgrading]
     for path, (code, out) in results:
         if failed(code, out):
             bad.append(os.path.basename(path))

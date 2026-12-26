@@ -209,10 +209,11 @@ Bars.UpdateAll = UpdateAll
 -- Energy isn't the displayed power outside Cat Form, and power events for it aren't guaranteed
 -- there, so the background-energy bar is also polled while it shows.
 local ticker
+local PollEnergy = ns.Guard("background energy", UpdateEnergy)
 local function UpdateTicker()
     local need = (energy:IsShown() or underlay:IsShown()) and not ns.Forms.IsPreview()
     if need and not ticker then
-        ticker = C_Timer.NewTicker(0.2, UpdateEnergy)
+        ticker = C_Timer.NewTicker(0.2, PollEnergy)
     elseif not need and ticker then
         ticker:Cancel()
         ticker = nil

@@ -162,15 +162,16 @@ end
 Layout.Apply = Apply
 
 local queued = false
+local RunQueued = ns.Guard("layout", function()
+    queued = false
+    Apply()
+end)
 local function Queue()
     if queued then
         return
     end
     queued = true
-    C_Timer.After(0, function()
-        queued = false
-        Apply()
-    end)
+    C_Timer.After(0, RunQueued)
 end
 
 function Layout:Refresh()

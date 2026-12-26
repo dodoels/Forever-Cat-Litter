@@ -461,15 +461,16 @@ local function Apply()
 end
 
 local queued = false
+local RunQueued = ns.Guard("shapeshift fix", function()
+    queued = false
+    Apply()
+end)
 local function Queue()
     if queued or not (C_Timer and C_Timer.After) then
         return
     end
     queued = true
-    C_Timer.After(0.2, function()
-        queued = false
-        Apply()
-    end)
+    C_Timer.After(0.2, RunQueued)
 end
 
 -- What the options page shows: how many slots are taken over now.

@@ -92,6 +92,20 @@ function ns.Try(label, fn, ...)
     return ok, err
 end
 
+-- For what the client calls by itself (timers, OnUpdate): fn, with its first error kept for
+-- /miao status and handed once to the game's error handler, so an error grabber still sees it but
+-- a failing timer can't raise it over and over. Wrap once, where the function is made.
+function ns.Guard(label, fn)
+    return function(...)
+        local first = not reported[label]
+        local ok, err = ns.Try(label, fn, ...)
+        if not ok and first and geterrorhandler then
+            pcall(geterrorhandler(), ns.lastError)
+        end
+        return ok and err or nil
+    end
+end
+
 ---------------------------------------------------------------------------------------------------
 -- Game events: one frame, many listeners.
 ---------------------------------------------------------------------------------------------------
@@ -199,10 +213,10 @@ end
 
 -- Coalesces bursts of RefreshAll (slider drags) into one per frame.
 local refreshQueued = false
-local function RunRefresh()
+local RunRefresh = ns.Guard("refresh", function()
     refreshQueued = false
     ns.RefreshAll()
-end
+end)
 function ns.QueueRefresh()
     if refreshQueued then
         return

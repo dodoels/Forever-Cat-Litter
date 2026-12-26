@@ -111,7 +111,7 @@ centre, in the HUD's own scale.
 | Energy above / below a number | band curve -> `SetAlpha` on a group frame | Hints |
 | A and B | parent frame alpha = A, child alpha or fill = B | Hints |
 | Cooldown swipe | duration object -> `SetCooldownFromDurationObject` | Cooldowns, ShiftCounter |
-| On cooldown? | `isActive and isOnGCD ~= true` (plain) | Cooldowns |
+| On cooldown? | `isActive and isOnGCD ~= true` (plain), `isOnGCD` as kept from the last `SPELL_UPDATE_COOLDOWN` | Cooldowns |
 | Aura up, time left | AuraContainer button + `SetDurationCooldown` | Hints |
 | Aura below n seconds | `SetDurationText` with a texture as text and a colour curve | Hints |
 | Proc in combat | watched ability's cost reads 0 | Clearcasting |
@@ -135,3 +135,15 @@ reaches a setter that would reject it in the real client. `tests/run.lua` loads 
 `.toc` order and walks forms, combat, counter maths, hints, Clearcasting, cooldown sources,
 profiles, every options page, slash commands and languages. It proves logic and secret
 discipline, not rendering or real API behaviour.
+
+### Addon Mockery Forever (optional)
+
+`python tools/mockery.py --tool <its folder>` (or set `ADDON_MOCKERY`) plays a druid's session in
+github.com/Mortarworks/AddonMockeryForever (MIT, not included here; needs Node.js, and
+`node src/addonmock.js update-docs` once and after each game build). A few seconds. It adds what
+`tests/wow_mock.lua` lacks: every call is checked against Blizzard's API docs for Forever, errors in
+timers are reported like the game's, and `--page` draws the screens. `tests/mockery/druid.lua` adds
+the druid, combat and secret values; `scenario.lua` shifts, fights, swaps targets and runs cooldowns,
+once as installed and once with every switch on. `--addon <folder>` runs another version.
+
+It can't show: a secret in a plain `if`, AuraContainer drawing, taint, or real event timing.

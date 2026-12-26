@@ -272,10 +272,10 @@ HF.UpdateAll = UpdateAll
 
 -- SPELL_UPDATE_COOLDOWN fires many times a second in combat: update once a frame.
 local queued = false
-local function RunQueued()
+local RunQueued = ns.Guard("form hints", function()
     queued = false
     UpdateAll()
-end
+end)
 local function QueueUpdate()
     if not queued and layer:IsShown() then
         queued = true

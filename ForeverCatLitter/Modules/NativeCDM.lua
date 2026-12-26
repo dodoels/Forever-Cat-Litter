@@ -238,10 +238,10 @@ function Native.DisplayEnabled()
 end
 
 local changeQueued = false
-local function RunChanged()
+local RunChanged = ns.Guard("Cooldown Manager", function()
     changeQueued = false
     ns.Fire("CDM_CHANGED")
-end
+end)
 local function Changed()
     if changeQueued then
         return

@@ -191,7 +191,7 @@ local function StopTicker()
     end
 end
 
-local function Tick()
+local Tick = ns.Guard("Cooldown Manager sounds", function()
     local any = false
     for _, watch in ipairs(plan and plan.cooldowns or {}) do
         if watch.running then
@@ -206,7 +206,7 @@ local function Tick()
     if not any then
         StopTicker()
     end
-end
+end)
 
 -- On the cooldown events only: that is when isOnGCD can be trusted.
 local function CheckCooldowns(silent)

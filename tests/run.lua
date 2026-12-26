@@ -233,8 +233,10 @@ local function section_4()
     ns.RefreshAll()
     check(#cooldowns.rows.cdBottom.entries == 3, "cooldowns: bottom row keeps other forms' abilities (dimmed)")
     state.cooldowns[5229] = { isActive = true, isOnGCD = false }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
     check(cooldowns.SpellOnCooldown(5229) == true, "cooldowns: real cooldown detected")
     state.cooldowns[5229] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
     check(cooldowns.SpellOnCooldown(5229) == false, "cooldowns: GCD is not a cooldown")
     clean("cooldown rows")
 end
@@ -2101,20 +2103,24 @@ local function section_gcd_swipe()
     local cd = icon.cooldown
     check(ns.db.icons.gcdSwipe == true, "gcd swipe: on by default")
     state.cooldowns[id] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
     CDm.UpdateAll()
     check(cd.__durationObject ~= nil and cd.__durationObject.ignoreGCD == false, "gcd swipe: a spell the GCD holds sweeps for it")
     check(cd.__hideNumbers == true and cd.__bling == false and cd.__swipeColor[4] == ns.db.icons.gcdSwipeColor[4], "gcd swipe: own colour, no numbers, no flash")
     check(icon.onCooldown == false and icon:GetAlpha() == ns.db.icons.readyAlpha, "gcd swipe: the icon still counts as ready")
     check(CDm.SpellOnCooldown(id) == false, "gcd swipe: the hints' cooldown test is unchanged")
     state.cooldowns[id] = { isActive = true, isOnGCD = false, start = Mock.time, duration = 30 }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
     CDm.UpdateAll()
     check(cd.__durationObject.ignoreGCD == true and cd.__hideNumbers == (not ns.db.icons.showNumbers) and cd.__bling == true
         and cd.__swipeColor[4] == ns.db.icons.swipeAlpha, "gcd swipe: a real cooldown gets its own look back")
     state.cooldowns[id] = { isActive = false }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
     CDm.UpdateAll()
     check(cd.__durationObject == nil, "gcd swipe: nothing on a ready spell off the GCD")
     ns.db.icons.gcdSwipe = false
     state.cooldowns[id] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
     CDm.UpdateAll()
     check(cd.__durationObject == nil, "gcd swipe: off by its switch")
     ns.db.icons.gcdSwipe = true
@@ -2124,6 +2130,62 @@ local function section_gcd_swipe()
     clean("gcd swipe")
 end
 section_gcd_swipe()
+
+local function section_cooldown_event()
+    -- 1.9.8 (Discord, 2026-12-25: no numbers on cooldowns): isOnGCD is only right while
+    -- SPELL_UPDATE_COOLDOWN is answered, so a wrong reading elsewhere must change nothing.
+    local CDm = ns.modules.Cooldowns
+    ns.RefreshAll()
+    local icon, id
+    for index, entry in ipairs(CDm.rows.cdTop.entries) do
+        if entry.kind == "spell" and not id then
+            icon, id = CDm.rows.cdTop.icons[index], entry.id
+        end
+    end
+    local cd = icon.cooldown
+    state.cooldowns[id] = { isActive = true, isOnGCD = false, start = Mock.time, duration = 30 }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    state.cooldowns[id].isOnGCD = true
+    Mock.Advance(0.1)
+    check(icon.onCooldown == true and cd.__durationObject.ignoreGCD == true, "cooldown event: the countdown shows though the flag changed by the next frame")
+    Mock.Fire("SPELL_UPDATE_USABLE")
+    Mock.Advance(0.1)
+    check(icon.onCooldown == true and cd.__durationObject.ignoreGCD == true, "cooldown event: it stays after other events")
+    state.cooldowns[id] = { isActive = false }
+    Mock.Fire("SPELL_UPDATE_USABLE")
+    Mock.Advance(0.1)
+    check(icon.onCooldown == false and cd.__durationObject == nil, "cooldown event: an ended cooldown is gone without waiting for the event")
+    state.cooldowns[id] = { isActive = true, isOnGCD = true }
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    state.cooldowns[id].isOnGCD = false
+    Mock.Advance(0.1)
+    check(icon.onCooldown == false and cd.__durationObject.ignoreGCD == false, "cooldown event: the GCD doesn't turn into a cooldown a frame later")
+    state.cooldowns[id] = nil
+    Mock.Fire("SPELL_UPDATE_COOLDOWN")
+    ns.RefreshAll()
+    clean("cooldown event")
+end
+section_cooldown_event()
+
+local function section_guard()
+    -- Timer code: the first error is kept for /miao status and handed on once, never raised.
+    -- (Counted in a table: glua loses track of a local that an error passed through.)
+    local before, count = ns.lastError, { handed = 0, ran = 0 }
+    geterrorhandler = function() return function() count.handed = count.handed + 1 end end
+    local guarded = ns.Guard("test timer", function(value)
+        count.ran = count.ran + 1
+        if value then error("boom") end
+        return "ok"
+    end)
+    check(guarded() == "ok", "guard: passes the result on")
+    for _ = 1, 3 do C_Timer.After(0, function() guarded(true) end) end
+    Mock.Advance(0.1)
+    check(count.ran == 4 and count.handed == 1, "guard: a failing timer keeps running and reports once")
+    check(ns.lastError ~= nil and ns.lastError:find("test timer: ", 1, true) == 1 and ns.lastError:find("boom", 1, true) ~= nil, "guard: the error is kept for /miao status")
+    ns.lastError, geterrorhandler = before, nil
+    clean("guard")
+end
+section_guard()
 
 local function section_five_second()
     -- Player request, 2026-12-01: the bar showing mana is shaded for five seconds after mana is

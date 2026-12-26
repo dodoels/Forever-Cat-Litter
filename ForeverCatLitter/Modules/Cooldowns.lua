@@ -343,10 +343,10 @@ CD.ApplyKeybinds = ApplyKeybinds
 
 -- Slot changes come in storms (macros re-resolving): once a frame at most, and only when on.
 local keybindQueued = false
-local function RunKeybinds()
+local RunKeybinds = ns.Guard("key bindings", function()
     keybindQueued = false
     ApplyKeybinds()
-end
+end)
 local function QueueKeybinds()
     if keybindQueued or not ns.db.icons.keybind then
         return
@@ -411,6 +411,19 @@ local function ArmRange(wanted)
     end
 end
 
+-- isOnGCD is only right while SPELL_UPDATE_COOLDOWN is being answered (Blizzard's docs; a frame
+-- later a real cooldown can read as the global one, which cleared its countdown). So what it says
+-- is kept from the event, for every spell asked about, and used until the next one. isActive has
+-- no such limit and is always read fresh. A spell not seen yet is read once, wherever that is.
+local inEvent = false
+local realCooldown, onGlobal = {}, {} -- [spellID] = boolean, as of the last event
+local function Judge(spellID, active, onGCD)
+    if inEvent or realCooldown[spellID] == nil then
+        realCooldown[spellID] = active and onGCD ~= true or false
+        onGlobal[spellID] = active and onGCD == true or false
+    end
+end
+
 -- Is the spell on a real cooldown (not just the global cooldown)? Plain boolean, or nil.
 local function SpellOnCooldown(spellID)
     if not (C_Spell and C_Spell.GetSpellCooldown) then
@@ -435,9 +448,19 @@ local function SpellOnCooldown(spellID)
         end
         return nil
     end
-    return active and onGCD ~= true or false
+    Judge(spellID, active, onGCD)
+    return active and realCooldown[spellID] or false
 end
 CD.SpellOnCooldown = SpellOnCooldown
+
+-- Registered as the file loads, so it runs before every module's own handler of the event.
+ns.On("SPELL_UPDATE_COOLDOWN", function()
+    inEvent = true
+    for spellID in pairs(realCooldown) do
+        SpellOnCooldown(spellID) -- only assigns keys that are there: safe inside pairs
+    end
+    inEvent = false
+end)
 
 -- Held by the global cooldown right now: isActive and isOnGCD both plain and true. The engine
 -- decides which spells the GCD holds and whether it outlasts their own cooldown, so there is no
@@ -452,7 +475,8 @@ local function SpellOnGCD(spellID)
     if ns.IsSecret(active) or ns.IsSecret(onGCD) then
         return false
     end
-    return active == true and onGCD == true
+    Judge(spellID, active, onGCD)
+    return active == true and onGlobal[spellID] or false
 end
 CD.SpellOnGCD = SpellOnGCD
 
@@ -833,7 +857,7 @@ end
 -- Queued work uses two functions created once: nothing is allocated per event.
 local rebuildQueued, updateQueued = false, false
 
-local function RunRebuild()
+local RunRebuild = ns.Guard("cooldown rows", function()
     rebuildQueued = false
     if not ns.ready then
         return
@@ -843,7 +867,7 @@ local function RunRebuild()
     if top ~= RowHeight("cdTop") or bottom ~= RowHeight("cdBottom") then
         ns.Fire("LAYOUT_DIRTY")
     end
-end
+end)
 
 local function QueueRebuild()
     if rebuildQueued then
@@ -854,10 +878,10 @@ local function QueueRebuild()
 end
 CD.QueueRebuild = QueueRebuild
 
-local function RunUpdate()
+local RunUpdate = ns.Guard("cooldown rows", function()
     updateQueued = false
     UpdateAll()
-end
+end)
 
 -- SPELL_UPDATE_COOLDOWN fires 10-17 times a second in combat: mark dirty, update once a frame.
 local function QueueUpdate()

@@ -114,7 +114,7 @@ flash:Hide()
 local driver = CreateFrame("Frame")
 driver:Hide()
 local flashUntil = 0
-driver:SetScript("OnUpdate", function()
+driver:SetScript("OnUpdate", ns.Guard("clearcasting", function()
     local now = GetTime()
     local elapsed = now - ns.Clearcast.since
     local cfg = ns.db.omen
@@ -142,7 +142,7 @@ driver:SetScript("OnUpdate", function()
     elseif flash:IsShown() then
         flash:Hide()
     end
-end)
+end))
 
 ---------------------------------------------------------------------------------------------------
 -- State
@@ -196,10 +196,10 @@ local function Set(active, isNew)
             Show(isNew)
         end
         -- Safety net: if the buff's end is never seen, stop at its full duration.
-        endTimer = C_Timer.NewTimer(DURATION + 0.5, function()
+        endTimer = C_Timer.NewTimer(DURATION + 0.5, ns.Guard("clearcasting", function()
             endTimer = nil
             Set(false)
-        end)
+        end))
     else
         HideAll()
     end
@@ -377,11 +377,12 @@ function Omen:OnEnable()
         PickWatched()
         Check(false)
     end)
+    local CheckSoon = ns.Guard("clearcasting", function()
+        Check(false)
+    end)
     ns.OnUnit("UNIT_SPELLCAST_SUCCEEDED", function()
         -- The cast that spends Clearcasting: look again once the aura update has landed.
-        C_Timer.After(0.1, function()
-            Check(false)
-        end)
+        C_Timer.After(0.1, CheckSoon)
     end)
     ns.Listen("FORM_CHANGED", function()
         PickWatched()

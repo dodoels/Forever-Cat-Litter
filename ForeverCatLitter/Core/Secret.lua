@@ -97,6 +97,7 @@ local function Check()
     end
 end
 
+local CheckAgain = ns.Guard("restrictions", Check)
 for _, event in ipairs({
     "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
     "ADDON_RESTRICTION_STATE_CHANGED", "PLAYER_IN_COMBAT_CHANGED", "ENCOUNTER_STATE_CHANGED",
@@ -105,7 +106,7 @@ for _, event in ipairs({
     ns.On(event, function()
         Check()
         -- The flags can lag the event by a frame (seen by ForeverAuras); look again.
-        C_Timer.After(0, Check)
+        C_Timer.After(0, CheckAgain)
     end)
 end
 

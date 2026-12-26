@@ -125,14 +125,14 @@ local function Stop()
     end
 end
 
-local function OnUpdate()
+local OnUpdate = ns.Guard("global cooldown", function()
     local progress = length > 0 and (GetTime() - start) / length or 1
     if progress >= 1 then
         Stop()
         return
     end
     Draw(progress)
-end
+end)
 
 local function ClassicLength()
     local ok, powerType = pcall(UnitPowerType, "player")

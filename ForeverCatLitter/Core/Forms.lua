@@ -136,14 +136,15 @@ end
 -- Look once more shortly after a change: a powershift can leave the last event reading the
 -- in-between state.
 local again = false
+local RunAgain = ns.Guard("form", function()
+    again = false
+    Update()
+end)
 local function UpdateAndAgain()
     Update()
     if not again and C_Timer and C_Timer.After then
         again = true
-        C_Timer.After(0.2, function()
-            again = false
-            Update()
-        end)
+        C_Timer.After(0.2, RunAgain)
     end
 end
 

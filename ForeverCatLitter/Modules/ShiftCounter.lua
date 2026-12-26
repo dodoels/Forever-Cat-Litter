@@ -476,7 +476,7 @@ end
 -- Costs only (no layout change): the badges' spells stay, their prices may not. UNIT_AURA can
 -- come in bursts, so this runs once per frame.
 local costsQueued = false
-local function RunCostRefresh()
+local RunCostRefresh = ns.Guard("shapeshift cost", function()
     costsQueued = false
     local changed = false
     for _, badge in ipairs({ shiftBadge, powerBadge, otherBadges[1], otherBadges[2], otherBadges[3] }) do
@@ -491,7 +491,7 @@ local function RunCostRefresh()
     if changed then
         UpdateCounts()
     end
-end
+end)
 local function QueueCostRefresh()
     if not costsQueued then
         costsQueued = true

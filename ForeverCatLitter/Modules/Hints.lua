@@ -547,13 +547,13 @@ end
 
 -- The remaining time changes on its own: look again a few times a second while the marks show.
 local tickElapsed = 0
-tickLayer:SetScript("OnUpdate", function(_, elapsed)
+tickLayer:SetScript("OnUpdate", ns.Guard("power mark", function(_, elapsed)
     tickElapsed = tickElapsed + elapsed
     if tickElapsed >= 0.1 then
         tickElapsed = 0
         Hints.UpdatePowerTick()
     end
-end)
+end))
 
 ---------------------------------------------------------------------------------------------------
 -- Curves
@@ -1147,7 +1147,7 @@ local function OnBleedCast(_, unit, _, spellID)
     end
     -- Each cast decides on its own: a Rake right after the Rip mustn't cancel the Rip's verdict.
     local npc = bleedTarget.npc
-    C_Timer.After(WINDOW, function()
+    C_Timer.After(WINDOW, ns.Guard("bleed check", function()
         if bleedTarget.verdict or bleedTarget.npc ~= npc then
             return
         end
@@ -1161,7 +1161,7 @@ local function OnBleedCast(_, unit, _, spellID)
                 SetVerdict("takes")
             end
         end
-    end)
+    end))
 end
 
 -- The target's combat feedback (the text on its portrait).

@@ -91,7 +91,7 @@ local function RowHeight()
     return ns.db.swing.thickness + 2 * (ns.db.style.borderSize or 0)
 end
 
-local function OnUpdate()
+local OnUpdate = ns.Guard("swing timer", function()
     local progress = duration > 0 and (GetTime() - start) / duration or 1
     if progress >= 1 then
         line:SetValue(1)
@@ -99,16 +99,19 @@ local function OnUpdate()
         return
     end
     line:SetValue(progress)
-end
+end)
 
 local function Color()
     local cfg = ns.db.swing
     line:SetStatusBarColor(Style.Color(maulQueued and cfg.maulColor or cfg.color))
 end
 
+local CheckMaul = ns.Guard("swing timer", function()
+    Swing.UpdateMaul()
+end)
 local function OnSwing(_, swingDuration)
     if maulQueued then
-        C_Timer.After(0, Swing.UpdateMaul)
+        C_Timer.After(0, CheckMaul)
     end
     if not line:IsShown() then
         return

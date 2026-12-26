@@ -245,8 +245,11 @@ local function FormatTime()
 end
 
 local stepAside -- set below: hides the bar while the game's own shows
+local StepAsideSoon = ns.Guard("cast bar", function()
+    stepAside()
+end)
 
-local function OnUpdate()
+local OnUpdate = ns.Guard("cast bar", function()
     if ns.Forms.IsPreview() then
         return
     end
@@ -260,7 +263,7 @@ local function OnUpdate()
         bar:SetValue(channel and 1 - progress or progress)
     end
     FormatTime()
-end
+end)
 frame:SetScript("OnUpdate", OnUpdate)
 
 local function IsActive(infoFn)
@@ -338,7 +341,7 @@ local function Update()
     frame:SetShown(shown)
     if shown and cfg.mode == "auto" then
         -- The game's bar may show a moment after the cast event: look again next frame.
-        C_Timer.After(0, stepAside)
+        C_Timer.After(0, StepAsideSoon)
     end
 end
 Cast.Update = Update
@@ -358,9 +361,10 @@ function Cast.IsCasting()
     return casting
 end
 
+local Recheck = ns.Guard("cast bar", Update)
 local function RecheckSoon()
-    C_Timer.After(0.2, Update)
-    C_Timer.After(1, Update)
+    C_Timer.After(0.2, Recheck)
+    C_Timer.After(1, Recheck)
 end
 
 -- Under or above the whole HUD (Layout.bottom / top), with the player's offsets.

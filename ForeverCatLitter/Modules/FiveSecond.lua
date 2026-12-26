@@ -75,14 +75,14 @@ local function Stop()
     shade:Hide()
 end
 
-local function OnUpdate()
+local OnUpdate = ns.Guard("five second rule", function()
     local left = expires - GetTime()
     if left <= 0 then
         Stop()
         return
     end
     shade:SetValue(left / LENGTH)
-end
+end)
 
 -- Puts the shade on the bar that shows mana now, or takes it away. The time keeps running while
 -- no bar shows mana, so a shapeshift inside the five seconds carries the shade to the new bar.

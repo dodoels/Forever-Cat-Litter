@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.8
+
+- Cooldown icons: the countdown could go missing while a spell was still on cooldown, when the game
+  briefly mixed its cooldown up with the global one. The icons now read it at the moment the game
+  says it is right.
+- An error in one part of the addon no longer repeats over and over, and `/miao status` now shows
+  errors it used to miss. If something looks wrong, please send us that line.
+
 ## 1.9.7
 
 - New switch, off by default: "Use the Cooldown Manager's sounds" (Sound Settings). Plays the sound

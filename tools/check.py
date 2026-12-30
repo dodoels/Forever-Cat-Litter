@@ -80,7 +80,10 @@ def main():
         "ClearBindings": {"Modules/ShiftFix.lua"},
     }
     never = ["SetBinding(", "SetBindings", "SetOverrideBinding", "SaveBindings", "C_EditMode.", "ConsoleExec", "SetCVarBitfield", "SendChatMessage",
-             "PickupAction", "PlaceAction", "Settings.SetValue", "DisableAllAddOns", "ResetCVars"]
+             "PickupAction", "PlaceAction", "Settings.SetValue", "DisableAllAddOns", "ResetCVars",
+             # The game's own Cooldown Manager objects rebuild themselves when asked, tainted
+             # (NativeCDM.lua, "The copy").
+             "GetCooldownIDs", "GetDataProvider", "GetLayoutManager"]
     for path in sorted(on_disk):
         for number, line in enumerate(read(os.path.join(BASE, path)).splitlines(), 1):
             code = line.split("--", 1)[0]

@@ -253,6 +253,8 @@ ns.DEFAULTS = {
         showPounce = true, -- time left on Pounce's bleed
         -- Faerie Fire's time left on the target (anyone's), per form; Bear Form is bear.faerieFire.
         faerieFireIn = { cat = true, moonkin = true, caster = true, travel = true },
+        -- Where its own cooldown number goes while that timer is on the icon: CENTER | BOTTOM | HIDE.
+        faerieFireCooldown = "CENTER",
         showStacks = true, -- stack count on every aura timer that has stacks (Lacerate, ...)
         showBite = true,
         showPower = true,

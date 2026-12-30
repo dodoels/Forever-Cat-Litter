@@ -488,7 +488,7 @@ CD.SpellOnGCD = SpellOnGCD
 local function SetGCDLook(icon, gcd)
     local cooldown, cfg = icon.cooldown, ns.db.icons
     if cooldown.SetHideCountdownNumbers then
-        cooldown:SetHideCountdownNumbers(gcd or not cfg.showNumbers)
+        cooldown:SetHideCountdownNumbers(gcd or not cfg.showNumbers or icon.fclNumbers == "HIDE")
     end
     if cooldown.SetDrawBling then
         cooldown:SetDrawBling(not gcd)
@@ -501,6 +501,50 @@ local function SetGCDLook(icon, gcd)
         end
     end
     icon.fclGCDLook = gcd or nil
+end
+
+-- Where an icon's cooldown number goes: nil (the middle, as the game has it), "BOTTOM" (small, at
+-- the lower edge) or "HIDE". For an icon that also carries an aura timer, whose number is in the
+-- middle (player report, 2026-12-29: Faerie Fire's two numbers on top of each other).
+-- The number moves to a frame above the aura timer's swipe; that frame is a child of the cooldown
+-- because the engine re-centres a number whose parent is outside it (EllesmereUI, EUI_CDM_Icons.lua).
+function CD.PlaceNumbers(icon, mode)
+    local cooldown = icon.cooldown
+    if mode == icon.fclNumbers then
+        return
+    end
+    icon.fclNumbers = mode
+    if cooldown.SetHideCountdownNumbers then
+        cooldown:SetHideCountdownNumbers(icon.fclGCDLook or not ns.db.icons.showNumbers or mode == "HIDE")
+    end
+    local ok, text = pcall(function() return cooldown:GetCountdownFontString() end)
+    if not (ok and text) then
+        return
+    end
+    if mode == "BOTTOM" then
+        local above = icon.numberFrame
+        if not above then
+            above = CreateFrame("Frame", nil, cooldown)
+            above:SetAllPoints(cooldown)
+            icon.numberFrame = above
+        end
+        above:SetFrameLevel(icon:GetFrameLevel() + 8)
+        text:SetParent(above)
+        text:ClearAllPoints()
+        text:SetPoint("BOTTOM", cooldown, "BOTTOM", 0, 0)
+        local font, size, flags = text:GetFont()
+        local small = math.max(8, math.floor((icon:GetHeight() or 0) * 0.32 + 0.5))
+        if font and size and small < size then
+            text:SetFont(font, small, flags or "")
+        end
+        icon.numberMoved = true
+    elseif icon.numberMoved then
+        icon.numberMoved = nil
+        text:SetParent(cooldown)
+        text:ClearAllPoints()
+        text:SetPoint("CENTER", cooldown, "CENTER", 0, 0)
+        Style.ApplyCountdownText(cooldown)
+    end
 end
 
 local function UpdateSpell(icon, entry, cfg)
@@ -759,6 +803,7 @@ local function BuildRow(rowKey, entries)
         icon.fclGCDLook = nil
         Style.ApplyTenths(icon.cooldown)
         Style.ApplyCountdownText(icon.cooldown)
+        CD.PlaceNumbers(icon, nil) -- the hints place it again once the rows are built
         if icon.cooldown.SetDrawSwipe then
             icon.cooldown:SetDrawSwipe(ns.db.icons.showSwipe)
         end

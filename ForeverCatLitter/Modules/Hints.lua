@@ -1066,6 +1066,25 @@ local function FindIcon(spells)
 end
 Hints.FindIcon = FindIcon
 
+-- Faerie Fire is the one timer on an icon with a cooldown of its own: two numbers in one place.
+local numbersIcon
+local function PlaceCooldownNumber()
+    local PlaceNumbers = ns.modules.Cooldowns.PlaceNumbers
+    local debuff = debuffs.faerieFire
+    local icon = debuff.container and debuff.icon
+    if icon and debuff.anchoredTo ~= icon then
+        icon = nil -- the timer isn't on this icon yet
+    end
+    if numbersIcon and numbersIcon ~= icon then
+        PlaceNumbers(numbersIcon, nil)
+    end
+    numbersIcon = icon or nil
+    if icon then
+        local mode = ns.db.hints.faerieFireCooldown
+        PlaceNumbers(icon, (mode == "BOTTOM" or mode == "HIDE") and mode or nil)
+    end
+end
+
 local function AnchorDebuffs()
     local kind = ns.Forms.kind
     local allForms = ns.db.icons.allForms
@@ -1203,6 +1222,7 @@ local function Attachments()
     local powerIcon = cat and cfg.showPower and FindIcon({ S.SHIFTING_POWER }) or nil
     Attach(power.afford, powerIcon)
     AnchorDebuffs()
+    PlaceCooldownNumber()
     UpdateImmune()
 end
 

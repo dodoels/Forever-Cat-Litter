@@ -36,6 +36,11 @@
 -- Read only. The addon does not hide or touch the game's bars: fading them from addon code did not
 -- work in the Forever client (owner's test, 2026-11-17). The player turns the game's own display
 -- off in the game's settings; the tracked list stays readable with the display off (same test).
+--
+-- Never ask the game's own objects for the list (viewer:GetCooldownIDs(), the provider's getters):
+-- when their data is out of date they rebuild it on the spot, on our stack, and everything written
+-- is tainted until a /reload. The game then gets blocked in combat in our name
+-- (SetHiddenGroupBuffs, 2026-12-28). The list comes from a private copy instead, see "The copy".
 local ADDON, ns = ...
 if not ns.isDruid then
     return
@@ -51,28 +56,104 @@ function Native.Available()
     return true
 end
 
-local VIEWER = { essential = "EssentialCooldownViewer", utility = "UtilityCooldownViewer" }
-local CATEGORY = { essential = "Essential", utility = "Utility" }
+---------------------------------------------------------------------------------------------------
+-- The copy
+---------------------------------------------------------------------------------------------------
+-- Blizzard's own list code, run on objects of ours and fed the layout the game saved. Nothing is
+-- shared with the game's window or viewers: the copy tells nobody about changes and never saves.
+local storage = {
+    GetSerializedData = function()
+        return C_CooldownViewer.GetLayoutData()
+    end,
+    SetSerializedData = function() end,
+    ClearSerializedData = function() end,
+}
+local function Nothing() end
 
-local function CooldownIDs(which)
-    local viewer = _G[VIEWER[which]]
-    -- The viewer's own list follows the order and category the player set in the game's settings.
-    if viewer and viewer.GetCooldownIDs then
-        local ok, ids = pcall(viewer.GetCooldownIDs, viewer)
-        if ok and type(ids) == "table" and not ns.IsSecret(ids) and #ids > 0 then
-            return ids
+local manager, provider, builtFrom, builtAt
+
+local function NewCopy()
+    local newProvider = CreateFromMixins(CooldownViewerSettingsDataProviderMixin)
+    local newManager = CreateFromMixins(CooldownViewerLayoutManagerMixin)
+    local serializer = CreateFromMixins(CooldownViewerDataStoreSerializationMixin)
+    -- Both would send the game's own events.
+    newManager.NotifyListeners = Nothing
+    newManager.SetHasPendingChanges = Nothing
+    newManager:Init(newProvider, serializer)
+    newProvider:SetLayoutManager(newManager)
+    serializer:Init(newManager, storage)
+    return newManager, newProvider
+end
+
+local function Update()
+    local data = C_CooldownViewer.GetLayoutData()
+    local newManager, newProvider = manager, provider
+    if not newManager or data ~= builtFrom then
+        newManager, newProvider = NewCopy()
+    end
+    newManager:SwitchToBestLayoutForSpec()
+    newProvider:MarkDirty()
+    newProvider:CheckBuildDisplayData()
+    manager, provider, builtFrom = newManager, newProvider, data
+end
+
+-- Brings the copy up to date, at most once per frame. If that fails, the last good one stays.
+local function Copy()
+    if builtAt ~= GetTime() then
+        builtAt = GetTime()
+        if CreateFromMixins and CooldownViewerSettingsDataProviderMixin and CooldownViewerLayoutManagerMixin
+                and CooldownViewerDataStoreSerializationMixin and C_CooldownViewer.GetLayoutData then
+            pcall(Update)
         end
     end
-    local category = Enum.CooldownViewerCategory[CATEGORY[which]]
+    return manager, provider
+end
+
+local function Ordered(category)
+    local _, source = Copy()
+    local data = source and source:GetDisplayData()
+    if not data then
+        return nil
+    end
+    local out = {}
+    for _, cooldownID in ipairs(data.orderedCooldownIDs) do
+        local info = data.cooldownInfoByID[cooldownID]
+        if info and info.category == category and (ns.IsSecret(info.isKnown) or info.isKnown) then
+            out[#out + 1] = cooldownID
+        end
+    end
+    return out
+end
+
+-- The entries of a category (a name in Enum.CooldownViewerCategory), in the order and place the
+-- player gave them in the game's settings; the game's default list when that can't be read.
+local function CooldownIDs(name)
+    local category = Enum.CooldownViewerCategory[name]
     if category == nil then
         return nil
     end
-    local ok, ids = pcall(C_CooldownViewer.GetCooldownViewerCategorySet, category, false)
+    local ok, ids = pcall(Ordered, category)
+    if ok and ids and #ids > 0 then
+        return ids
+    end
+    ok, ids = pcall(C_CooldownViewer.GetCooldownViewerCategorySet, category, false)
     if ok and type(ids) == "table" and not ns.IsSecret(ids) then
         return ids
     end
     return nil
 end
+
+-- The alerts the player set on an entry, or nil. AccessOnly: nothing is made for being asked.
+function Native.Alerts(cooldownID)
+    local source = Copy()
+    if not source then
+        return nil
+    end
+    local ok, list = pcall(source.GetAlerts, source, cooldownID, Enum.CDMLayoutMode and Enum.CDMLayoutMode.AccessOnly)
+    return ok and type(list) == "table" and not ns.IsSecret(list) and list or nil
+end
+
+local CATEGORY = { essential = "Essential", utility = "Utility" }
 
 -- Spell IDs the native Cooldown Manager tracks in a category ("essential" or "utility"), in its
 -- order. nil when it can't be read (callers fall back to the built-in catalogue).
@@ -80,7 +161,7 @@ function Native.Spells(which)
     if not Native.Available() then
         return nil
     end
-    local ids = CooldownIDs(which)
+    local ids = CooldownIDs(CATEGORY[which])
     if not ids then
         return nil
     end
@@ -108,31 +189,15 @@ end
 -- The Cooldown Manager's two aura lists: "buff" (Tracked Buffs) or "bar" (Tracked Bars). Each
 -- entry is { id = the spell, ids = { the spell, its override and its linked aura IDs } }, in the
 -- player's order. nil when the list can't be read.
-local AURA_VIEWER = { buff = "BuffIconCooldownViewer", bar = "BuffBarCooldownViewer" }
 local AURA_CATEGORY = { buff = "TrackedBuff", bar = "TrackedBar" }
 
 function Native.Tracked(which)
     if not Native.Available() then
         return nil
     end
-    local ids
-    local viewer = _G[AURA_VIEWER[which]]
-    if viewer and viewer.GetCooldownIDs then
-        local ok, list = pcall(viewer.GetCooldownIDs, viewer)
-        if ok and type(list) == "table" and not ns.IsSecret(list) and #list > 0 then
-            ids = list
-        end
-    end
+    local ids = CooldownIDs(AURA_CATEGORY[which])
     if not ids then
-        local category = Enum.CooldownViewerCategory[AURA_CATEGORY[which]]
-        if category == nil then
-            return nil
-        end
-        local ok, list = pcall(C_CooldownViewer.GetCooldownViewerCategorySet, category, false)
-        if not (ok and type(list) == "table" and not ns.IsSecret(list)) then
-            return nil
-        end
-        ids = list
+        return nil
     end
     local entries, seen = {}, {}
     for index = 1, #ids do
@@ -185,18 +250,11 @@ function Native.HiddenEntries()
     local off = Native.DisplayEnabled() == false
     local hidden = Enum.CooldownViewerVisibleSetting and Enum.CooldownViewerVisibleSetting.Hidden
     for _, names in ipairs(LISTS) do
-        local viewer, category = _G[names[1]], Enum.CooldownViewerCategory[names[2]]
+        local viewer = _G[names[1]]
         local ids
         -- "Hidden" in Edit Mode silences one list even with the display on.
         if off or (viewer and hidden ~= nil and viewer.visibleSetting == hidden) then
-            local ok, list
-            if viewer and viewer.GetCooldownIDs then
-                ok, list = pcall(viewer.GetCooldownIDs, viewer)
-            end
-            if not (ok and type(list) == "table" and not ns.IsSecret(list) and #list > 0) and category ~= nil then
-                ok, list = pcall(C_CooldownViewer.GetCooldownViewerCategorySet, category, false)
-            end
-            ids = ok and type(list) == "table" and not ns.IsSecret(list) and list or nil
+            ids = CooldownIDs(names[2])
         end
         for _, cooldownID in ipairs(ids or {}) do
             local ok, info = pcall(C_CooldownViewer.GetCooldownViewerCooldownInfo, cooldownID)

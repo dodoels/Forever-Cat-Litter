@@ -325,20 +325,6 @@ auraFrame:SetScript("OnEvent", OnAuras)
 ---------------------------------------------------------------------------------------------------
 -- Reading the alerts
 ---------------------------------------------------------------------------------------------------
--- The alerts of one entry, or nil. AccessOnly: the game makes nothing new for being asked.
-local function AlertsOf(cooldownID)
-    local settings = rawget(_G, "CooldownViewerSettings")
-    if not (settings and settings.GetLayoutManager) then
-        return nil
-    end
-    local ok, manager = pcall(settings.GetLayoutManager, settings)
-    if not (ok and type(manager) == "table" and manager.GetAlerts) then
-        return nil
-    end
-    local okAlerts, list = pcall(manager.GetAlerts, manager, cooldownID, Enum.CDMLayoutMode and Enum.CDMLayoutMode.AccessOnly)
-    return okAlerts and type(list) == "table" and not ns.IsSecret(list) and list or nil
-end
-
 -- Every rank of a druid spell: the entry names one, the aura on the unit can be another.
 local function WithRanks(ids)
     local out, have = {}, {}
@@ -432,7 +418,7 @@ local function Build()
         limited = {}, never = {}, count = 0 }
     for _, entry in ipairs(ns.modules.NativeCDM.HiddenEntries()) do
         local watch, charge, ids
-        for _, alert in ipairs(AlertsOf(entry.cooldownID) or {}) do
+        for _, alert in ipairs(ns.modules.NativeCDM.Alerts(entry.cooldownID) or {}) do
             if type(alert) == "table" and alert[TYPE] == types.Sound then
                 local spoken = Enum.CooldownViewerSound and alert[PAYLOAD] == Enum.CooldownViewerSound.TextToSpeech
                 local job = { name = NameOf(entry), kit = not spoken and KitOf(alert[PAYLOAD]) or nil }

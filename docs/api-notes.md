@@ -116,8 +116,10 @@ Since 1.6.1 the aura wins out of combat, and in combat every known ability of th
 | Fact | Confidence |
 |---|---|
 | `C_CooldownViewer.GetCooldownViewerCategorySet(category, allowUnlearned)` and `GetCooldownViewerCooldownInfo(id)` (`spellID`, `overrideSpellID`, `isKnown`, ...) | source |
-| `viewer:GetCooldownIDs()` returns the player's ordered list for that viewer | source (`CooldownViewerMixin:GetCooldownIDs`); **verified 2026-11-17**: the rows match the game's lists |
-| Calling it from addon code doesn't taint | assumed (read-only; wrapped in `pcall`) |
+| `viewer:GetCooldownIDs()` returns the player's ordered list for that viewer | source (`CooldownViewerMixin:GetCooldownIDs`); **verified 2026-11-17**. Not used since 2026-12-29, see the next row |
+| Calling it from addon code doesn't taint | **wrong** (source, 2026-12-29): when the provider is dirty, `CheckBuildDisplayData` rebuilds the shared data on our stack and writes `displayData` and the layout manager's `notificationsCompletelyDisabled`, which `NotifyListeners` reads. Fits the owner's `ADDON_ACTION_BLOCKED` on `SetHiddenGroupBuffs` (2026-12-28, once; not reproduced). EllesmereUI's `EUI_CDM_Reconcile.lua` warns of the same |
+| The list can be computed on a private copy: `CreateFromMixins` of the data provider, layout manager and serializer mixins, fed `C_CooldownViewer.GetLayoutData()` | source; ForeverAuras does it (`CDMSetup.lua`). Offline, Blizzard's own three files gave the same lists through the copy, with no event sent and nothing saved. Not yet seen in game |
+| `CooldownViewerSettings:Show()` from addon code (our "open the Cooldown Manager" buttons) | runs `RefreshLayout` on our stack (source), so it can taint the same data until a `/reload`. Kept: EllesmereUI and ForeverAuras open it the same way |
 | The list stays readable with the game's own Cooldown Manager display switched off | **verified 2026-11-17** (owner) |
 | Fading a viewer from addon code (`SetAlpha(0)` + `EnableMouse(false)`, out of combat) hides it | **disproved 2026-11-17**: it did not hide the bars. The addon no longer touches them; the display is switched off in the game's settings |
 | `Hide`/`Show`/`SetParent`/moving a viewer taints | reported (EllesmereUI, Catnip) |
@@ -410,3 +412,10 @@ not re-apply its stored position on unrelated refreshes, and should store its li
   before its bar's page (SecureTemplates.lua 666-684); EllesmereUI's `EABBar_MainBar` pages from
   its own state driver, and wrapping its OnAttributeChanged with a pre-body returning false skips
   the handler (SecureHandlers.lua 380-395). State driver values reach `_onstate-*` as numbers.
+
+## Moving a cooldown's countdown number (2026-12-30)
+
+- The FontString from `Cooldown:GetCountdownFontString()` can be re-anchored and given another
+  parent, as long as that parent is a child of the Cooldown: under a frame outside it the engine
+  re-centres the number. *source: EllesmereUI, EUI_CDM_Icons.lua (Duration Above Glows carrier).*
+- **Not yet seen in game** with our icons (`CD.PlaceNumbers`).

@@ -578,6 +578,7 @@ UI.RegisterPage("hints", function() return ns.L["Rotation Hints"] end, function(
     page:Toggle(L["In Moonkin Form"], "hints.faerieFireIn.moonkin")
     page:Toggle(L["In caster form"], "hints.faerieFireIn.caster")
     page:Toggle(L["In Travel Form"], "hints.faerieFireIn.travel")
+    page:Dropdown(L["Cooldown number"], "hints.faerieFireCooldown", Choices("CENTER", "Centre", "BOTTOM", "Bottom", "HIDE", "Hide"), L["Faerie Fire has a cooldown and a time left, both in the middle of the icon. Bottom: the cooldown number is small and at the lower edge. Hide: only the time left, the cooldown keeps its swipe. It stays that way when the target has no Faerie Fire."])
     page:Toggle(L["Green + when it is someone else's"], "hints.othersMark", L["Faerie Fire and Demoralizing Roar: a green + in the corner of the icon when the one on the target isn't yours, or is another class's that takes the same place (Demoralizing Shout, Curse of Recklessness...)."])
     page:Color(L["Colour of the +"], "hints.othersColor", false)
 

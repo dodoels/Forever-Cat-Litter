@@ -133,6 +133,7 @@ Each has a switch; each form has a master switch (`hints.bear.enabled`, `hints.m
 | Bear | Lacerate | time left, red border | ≤ `lacerateWindow` (3 s, "Lacerate refresh window") |
 | Bear | Faerie Fire, Demoralizing Roar | time left (anyone's), red border | ≤ `debuffWindow` |
 | Every form | Faerie Fire (`hints.faerieFireIn`, Bear: `bear.faerieFire`) | time left (anyone's), red border | ≤ `bear.debuffWindow` |
+| Every form | Faerie Fire's own cooldown number (`hints.faerieFireCooldown`) | middle (default), small at the bottom, or hidden | while the timer is on the icon; not seen in game yet |
 | Bear | Attack power reduction (`forceRoar`, off by default) | its own icon in the top cooldown row, or in place of the player's Roar icon: longest time left (anyone's), red while an enemy target has none | works without the master switch |
 | Bear | Greater Stoneshield Potion (`stoneshieldTimer`, off by default) | its own icon in the top cooldown row: armor buff (17540) time left, dim while it is not up | works without the master switch |
 | Bear | Barkskin / Frenzied Regeneration | gold border | off cooldown and health ≤ 60% / ≤ 28% |

@@ -1050,6 +1050,38 @@ local function section_bear_moonkin()
     check(not hints.debuffs.faerieFire.holder:IsShown(), "cat: Faerie Fire timer has its own switch")
     ns.db.hints.faerieFireIn.cat = true
     ns.RefreshAll()
+    -- Player report, 2026-12-29: its cooldown number and its time left were on top of each other.
+    do
+        Mock.Advance(0.1)
+        local icon = hints.FindIcon(ns.GameData.ranks.FaerieFire)
+        local text = icon.cooldown:GetCountdownFontString()
+        local _, own = text:GetFont()
+        check(ns.db.hints.faerieFireCooldown == "CENTER" and text:GetParent() == icon.cooldown and not icon.fclNumbers,
+            "Faerie Fire: cooldown number untouched by default")
+        ns.db.hints.faerieFireCooldown = "BOTTOM"
+        ns.RefreshAll()
+        Mock.Advance(0.1)
+        local _, small = text:GetFont()
+        check(text:GetParent() == icon.numberFrame and icon.numberFrame:GetParent() == icon.cooldown and small <= own,
+            "Faerie Fire: cooldown number at the bottom, inside the cooldown")
+        ns.RefreshAll()
+        Mock.Advance(0.1)
+        check(icon.fclNumbers == "BOTTOM" and text:GetParent() == icon.numberFrame, "Faerie Fire: it stays there after a rebuild")
+        ns.db.hints.faerieFireIn.cat = false
+        ns.RefreshAll()
+        Mock.Advance(0.1)
+        local _, back = text:GetFont()
+        check(text:GetParent() == icon.cooldown and back == own, "Faerie Fire: back in the middle without the timer")
+        ns.db.hints.faerieFireIn.cat = true
+        ns.db.hints.faerieFireCooldown = "HIDE"
+        ns.RefreshAll()
+        Mock.Advance(0.1)
+        check(icon.cooldown.__hideNumbers == true, "Faerie Fire: cooldown number hidden")
+        ns.db.hints.faerieFireCooldown = "CENTER"
+        ns.RefreshAll()
+        Mock.Advance(0.1)
+        check(not icon.cooldown.__hideNumbers and text:GetParent() == icon.cooldown, "Faerie Fire: and shown again")
+    end
     -- Caster and Travel Form have no hints of their own, Faerie Fire's timer still shows there.
     for _, form in ipairs({ false, 3, 31 }) do
         setForm(form or nil)
@@ -2723,6 +2755,97 @@ local function section_bear_timers()
 end
 section_bear_timers()
 
+-- Blizzard's list code in small: the parts of its three mixins NativeCDM.lua runs on a copy.
+-- saved = { order = { cooldown IDs }, category = { [id] = category }, alerts = { [id] = list } }
+local layoutVersion = 0
+local function mockCDMCopy(saved)
+    CreateFromMixins = function(mixin)
+        local object = {}
+        for key, value in pairs(mixin) do object[key] = value end
+        return object
+    end
+    layoutVersion = layoutVersion + 1
+    C_CooldownViewer.GetLayoutData = function() return "1|" .. layoutVersion end
+    CooldownViewerDataStoreSerializationMixin = { Init = function(self, manager, storage)
+        assert(storage and storage:GetSerializedData() == "1|" .. layoutVersion, "the copy reads the saved layout")
+        manager.layout = saved
+        manager:SetHasPendingChanges(true)
+    end }
+    CooldownViewerLayoutManagerMixin = {
+        Init = function() end,
+        NotifyListeners = function() error("the copy sent the game's event") end,
+        SetHasPendingChanges = function() error("the copy sent the game's event") end,
+        SwitchToBestLayoutForSpec = function() end,
+        GetAlerts = function(self, id) return self.layout.alerts and self.layout.alerts[id] end,
+    }
+    CooldownViewerSettingsDataProviderMixin = {
+        SetLayoutManager = function(self, manager) self.manager = manager end,
+        MarkDirty = function(self) self.dirty = true end,
+        GetDisplayData = function(self) return self.data end,
+        CheckBuildDisplayData = function(self)
+            if saved.broken then error("not readable") end
+            local data = { orderedCooldownIDs = {}, cooldownInfoByID = {} }
+            local function add(id, category)
+                if data.cooldownInfoByID[id] then return end
+                local info = C_CooldownViewer.GetCooldownViewerCooldownInfo(id)
+                info.category = saved.category and saved.category[id] or category
+                data.cooldownInfoByID[id] = info
+                table.insert(data.orderedCooldownIDs, id)
+            end
+            local place = {}
+            for category = 0, 3 do
+                for _, id in ipairs(C_CooldownViewer.GetCooldownViewerCategorySet(category, false)) do
+                    place[id] = place[id] or category
+                end
+            end
+            for _, id in ipairs(saved.order or {}) do add(id, place[id]) end
+            for category = 0, 3 do
+                for _, id in ipairs(C_CooldownViewer.GetCooldownViewerCategorySet(category, false)) do add(id, category) end
+            end
+            self.data = data
+        end,
+    }
+    return function()
+        CreateFromMixins, C_CooldownViewer.GetLayoutData = nil, nil
+        CooldownViewerDataStoreSerializationMixin, CooldownViewerLayoutManagerMixin = nil, nil
+        CooldownViewerSettingsDataProviderMixin = nil
+    end, function() layoutVersion = layoutVersion + 1 end
+end
+
+local function section_cdm_copy()
+    -- Reading the game's own list object tainted it: SetHiddenGroupBuffs blocked in our name (2026-12-28).
+    local Native = ns.modules.NativeCDM
+    local savedCdm, savedTracked = state.cdm, state.cdmTracked
+    local touched = 0
+    local function trap() touched = touched + 1 return {} end
+    local names = { "EssentialCooldownViewer", "UtilityCooldownViewer", "BuffIconCooldownViewer", "BuffBarCooldownViewer" }
+    for _, name in ipairs(names) do _G[name] = { GetCooldownIDs = trap } end
+    CooldownViewerSettings = { GetLayoutManager = trap, GetDataProvider = trap }
+    state.cdm = { essential = { 5217, 1079 }, utility = { 22812 } }
+    state.cdmTracked = { buff = { { spellID = 16870 }, { spellID = 777001 } }, bar = {} }
+    local layout = { order = { 1079, 5217, 777001, 16870 }, category = { [22812] = 0 }, alerts = { [1079] = { { 1, 5, 1 } } } }
+    local drop, changed = mockCDMCopy(layout)
+    local function list(ids) return table.concat(ids or { "nil" }, " ") end
+    Mock.Advance(1)
+    check(list(Native.Spells("essential")) == "1079 5217 22812", "cdm copy: the player's order and rows")
+    local tracked = Native.Tracked("buff")
+    check(tracked[1].id == 777001 and tracked[2].id == 16870, "cdm copy: tracked buffs in the player's order")
+    check(#Native.Alerts(1079) == 1 and Native.Alerts(5217) == nil, "cdm copy: the player's alerts")
+    layout.order = { 5217, 1079 }
+    changed()
+    Mock.Advance(0.1)
+    check(list(Native.Spells("essential")) == "5217 1079 22812", "cdm copy: a saved change is picked up")
+    layout.broken = true
+    Mock.Advance(0.1)
+    check(list(Native.Spells("essential")) == "5217 1079 22812", "cdm copy: unreadable, the last good list stays")
+    ns.RefreshAll()
+    check(touched == 0, "cdm copy: the game's own objects are never asked")
+    drop()
+    for _, name in ipairs(names) do _G[name] = nil end
+    CooldownViewerSettings = nil
+    state.cdm, state.cdmTracked = savedCdm, savedTracked
+end
+
 local function section_cdm_sounds()
     -- A player, 2026-12-25: the Cooldown Manager's sound alerts went silent with its display hidden.
     local Alerts = ns.modules.CdmAlerts
@@ -2742,9 +2865,7 @@ local function section_cdm_sounds()
         [1079] = { { 1, 5, 1 }, { 1, 2, 1 } }, -- Rip on the target: cat; about to run out
         [777001] = { { 1, 5, 1 }, { 1, 6, 0 } }, -- a trinket's proc: cat; spoken when gone
     }
-    CooldownViewerSettings = { GetLayoutManager = function()
-        return { GetAlerts = function(_, id) return alerts[id] end }
-    end }
+    local dropCopy = mockCDMCopy({ alerts = alerts })
     C_CooldownViewer.GetCooldownViewerCooldownInfo = function(id)
         local info = saved.info(id)
         info.selfAura = id ~= 1079
@@ -2826,12 +2947,14 @@ local function section_cdm_sounds()
     state.cdm, state.cdmTracked, state.cvars.cooldownViewerEnabled = saved.cdm, saved.tracked, saved.display
     C_CooldownViewer.GetCooldownViewerCooldownInfo = saved.info
     C_UnitAuras.AddAuraSound, C_UnitAuras.RemoveAuraSound = nil, nil
-    CooldownViewerSettings, CooldownViewerSoundData, C_VoiceChat, C_Sound = nil, nil, nil, nil
+    dropCopy()
+    CooldownViewerSoundData, C_VoiceChat, C_Sound = nil, nil, nil
     Enum.CooldownViewerAlertEventType, Enum.CooldownViewerAlertType, Enum.CooldownViewerSound, Enum.UnitAuraSoundTrigger = nil, nil, nil, nil
     ns.RefreshAll()
     clean("cdm sounds")
 end
 section_cdm_sounds()
+section_cdm_copy()
 
 local function section_all_forms()
     -- A PvP player, 2026-12-27: every form's abilities and their time left in every form.

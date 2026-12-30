@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.10
+
+- New setting: Rotation Hints > Faerie Fire > "Cooldown number". Faerie Fire's cooldown and its time
+  left were drawn on top of each other; the cooldown number can now go to the bottom of the icon or be
+  hidden. Unchanged until you pick one.
+- Fixed a rare "action blocked" message in combat that named Miao Litter (SetHiddenGroupBuffs). The
+  addon now works out your Cooldown Manager lists on a copy of its own instead of asking the game's.
+
 ## 1.9.9
 
 - New switch, off by default: "Every ability and its time left in every form" (Cooldowns > Both rows).

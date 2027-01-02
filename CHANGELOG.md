@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.11
+
+- "Every ability and its time left in every form" (Cooldowns > Both rows) is now a choice: Off, Always
+  on, or BG only (battlegrounds). If you had it on, it is now "Always on".
+
 ## 1.9.10
 
 - New setting: Rotation Hints > Faerie Fire > "Cooldown number". Faerie Fire's cooldown and its time

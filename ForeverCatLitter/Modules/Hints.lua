@@ -1087,7 +1087,7 @@ end
 
 local function AnchorDebuffs()
     local kind = ns.Forms.kind
-    local allForms = ns.db.icons.allForms
+    local allForms = ns.modules.Cooldowns.AllForms()
     for key, debuff in pairs(debuffs) do
         local here
         -- Timers go by their own switch only; `hint` entries (Eclipse's border) are rotation

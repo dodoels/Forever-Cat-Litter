@@ -348,6 +348,8 @@ ns.DEFAULTS = {
         -- Every tracked ability with its time left in every form (a PvP player, 2026-12-27; owner:
         -- one switch, off by default). Overrides the rows' offForm while on.
         allForms = false,
+        -- The same, only while in a battleground (owner, 2026-12-31). allForms wins.
+        allFormsBattleground = false,
         -- The key bound to the ability on the action bars (player request, 2026-11-24; owner:
         -- an option, off by default).
         keybind = false,

@@ -3017,6 +3017,35 @@ local function section_all_forms()
     ns.RefreshAll()
     check(has(1235827) and not has(1079) and D.lacerate.holder:IsShown() and not D.rip.holder:IsShown()
         and not D.rejuvenation.holder:IsShown(), "all forms: switched off, everything is as before")
+
+    -- Owner, 2026-12-31: only in battlegrounds.
+    local place = IsInInstance
+    local function go(inside, kind)
+        IsInInstance = function() return inside, kind end
+        Mock.Fire("PLAYER_ENTERING_WORLD")
+        Mock.Advance(0.1)
+    end
+    check(ns.db.icons.allFormsBattleground == false, "battlegrounds only: off by default")
+    go(true, "pvp")
+    check(not has(1079), "battlegrounds only: off, a battleground changes nothing")
+    go(false, "none")
+    ns.db.icons.allFormsBattleground = true
+    ns.RefreshAll()
+    check(not has(1079) and not D.rip.holder:IsShown(), "battlegrounds only: nothing out in the world")
+    go(true, "party")
+    check(not has(1079), "battlegrounds only: nothing in a dungeon")
+    go(true, "pvp")
+    check(#row.displayEntries == #list and D.rip.holder:IsShown() and D.rejuvenation.holder:IsShown(),
+        "battlegrounds only: everything in a battleground")
+    go(false, "none")
+    check(has(1235827) and not has(1079) and not D.rip.holder:IsShown() and not D.rejuvenation.holder:IsShown(),
+        "battlegrounds only: gone after leaving")
+    ns.db.icons.allForms = true
+    ns.RefreshAll()
+    check(has(1079), "all forms: always on works outside too")
+    ns.db.icons.allForms, ns.db.icons.allFormsBattleground = false, false
+    IsInInstance = place
+    ns.RefreshAll()
     for _, id in ipairs(list) do
         state.known[id] = knew[id] or nil
     end

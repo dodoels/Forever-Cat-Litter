@@ -116,6 +116,22 @@ function CD.ActiveSource(rowKey)
     return "catalogue"
 end
 
+-- Every form's abilities and timers now? Always, or only in a battleground. Where the player is
+-- changes with a loading screen; it is kept here because every icon update asks.
+local inBattleground = false
+local function ReadPlace()
+    local ok, inside, kind = pcall(IsInInstance)
+    local now = ok and not ns.IsSecret(inside) and not ns.IsSecret(kind) and inside and kind == "pvp" or false
+    local changed = now ~= inBattleground
+    inBattleground = now
+    return changed
+end
+
+function CD.AllForms()
+    local cfg = ns.db.icons
+    return cfg.allForms or (cfg.allFormsBattleground and inBattleground) or false
+end
+
 local function BuildEntries(rowKey)
     local cfg = ns.db[rowKey]
     local preview = ns.Forms.IsPreview()
@@ -143,7 +159,7 @@ local function BuildEntries(rowKey)
     end
 
     local kind = ns.Forms.kind
-    local allForms = ns.db.icons.allForms
+    local allForms = CD.AllForms()
     local entries, seen = {}, {}
     for _, value in ipairs(raw) do
         local entry
@@ -599,7 +615,7 @@ local function UpdateSpell(icon, entry, cfg)
         if ok and not ns.IsSecret(usable) and not ns.IsSecret(noPower) then
             -- icons.allForms: another form's ability keeps its colours. "Not usable" says nothing
             -- then (some caster spells have no form data, Regrowth for one).
-            local all = cfg.allForms
+            local all = CD.AllForms()
             if noPower and not (all and entry.otherForm) then
                 r, g, b = NO_POWER[1], NO_POWER[2], NO_POWER[3]
             elseif not usable and not noPower and not all then
@@ -856,6 +872,7 @@ local function BearTimerEntries(entries, fallback)
 end
 
 local function BuildAll()
+    ReadPlace()
     local display, fallback = {}, nil
     for _, rowKey in ipairs({ "cdTop", "cdBottom" }) do
         local row, cfg = rows[rowKey], ns.db[rowKey]
@@ -973,6 +990,13 @@ function CD:OnEnable()
     end
     ns.On("PLAYER_REGEN_ENABLED", QueueRebuild)
     ns.On("SPELLS_CHANGED", QueueRebuild)
+    for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
+        ns.On(event, function()
+            if ReadPlace() and ns.db.icons.allFormsBattleground then
+                QueueRebuild()
+            end
+        end)
+    end
     ns.On("PLAYER_EQUIPMENT_CHANGED", QueueRebuild)
     for _, event in ipairs({ "UPDATE_BINDINGS", "ACTIONBAR_SLOT_CHANGED", "UPDATE_BONUS_ACTIONBAR", "ACTIONBAR_PAGE_CHANGED" }) do
         ns.On(event, QueueKeybinds)

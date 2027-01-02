@@ -142,7 +142,7 @@ Each has a switch; each form has a master switch (`hints.bear.enabled`, `hints.m
 | Moonkin | Eclipse | gold border on Starfire | while the Eclipse buff (408255) is up |
 | Moonkin | Innervate | gold border | off cooldown and mana ≤ 40% |
 | Moonkin | mana bar mark | Innervate threshold | |
-| Every form, with `icons.allForms` (off by default) | every timer above, plus the player's own Regrowth and Rejuvenation on the player | time left, red border | both rows also show every tracked ability, undimmed; Eclipse and the gold borders keep to their form |
+| Every form, with `icons.allForms` (off by default), or `icons.allFormsBattleground` while `IsInInstance()` says `pvp` | every timer above, plus the player's own Regrowth and Rejuvenation on the player | time left, red border | both rows also show every tracked ability, undimmed; Eclipse and the gold borders keep to their form |
 
 Left out: the APL's target count (Swipe priority with 2-3 targets, Hurricane at 4+), "missing
 debuff" prompts (an AuraContainer can show an aura that is there, not one that is not), Lacerate
